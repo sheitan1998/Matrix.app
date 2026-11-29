@@ -172,7 +172,8 @@ export function applyTheme(prefs) {
     image = `linear-gradient(rgba(10,5,15,0.55), rgba(10,5,15,0.55)), url(${JSON.stringify(ORIGINAL_BG_IMAGE)})`;
   } else if (mode === "custom" && prefs.bgImageUrl) {
     const shade = 1 - (prefs.bgOpacity ?? 0.5);
-    image = `linear-gradient(rgba(0,0,0,${shade}), rgba(0,0,0,${shade})), url(${JSON.stringify(prefs.bgImageUrl)})`;
+    const tint = lightCustom ? "255,255,255" : "0,0,0";
+    image = `linear-gradient(rgba(${tint},${shade}), rgba(${tint},${shade})), url(${JSON.stringify(prefs.bgImageUrl)})`;
   }
 
   document.getElementById("matrix-theme-bg")?.remove();

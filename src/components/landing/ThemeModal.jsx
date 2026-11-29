@@ -59,10 +59,11 @@ export default function ThemeModal({ open, onClose }) {
     }
     setUploadingSlot(index);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPrivateFile({ file });
+      const { file_url } = await base44.integrations.Core.      UploadFile({ file });
+            if (!file_url) throw new Error("Missing file_url");
       const next = [...slots];
       next[index] = file_url;
-      updatePrefs({ bgSlots: next, bgSlotIndex: index, bgImageUrl: file_url });
+            updatePrefs({ mode: "custom", bgSlots: next, bgSlotIndex: index, bgImageUrl: file_url });
     } catch (err) {
       console.error("Theme upload error:", err);
       setUploadError("L'import a échoué, réessaie.");
@@ -72,7 +73,7 @@ export default function ThemeModal({ open, onClose }) {
   };
 
   const selectSlot = (index) => {
-    if (slots[index]) updatePrefs({ bgImageUrl: slots[index], bgSlotIndex: index });
+    if (slots[index]) updatePrefs({ mode: "custom", bgImageUrl: slots[index], bgSlotIndex: index });
   };
 
   const clearSlot = (index) => {

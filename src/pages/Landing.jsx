@@ -20,7 +20,7 @@ const NEXUS_GAME_CARD = { path: "/nexus-game", label: "Nexus Game", desc: "Roule
 const TUTO_GAMING_CARD = { path: "/tuto-gaming", label: "Tuto Gaming Entraide", desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.", color: "#BF5AF2", bannerUrl: "/media/home/card-tuto-gaming.png" };
 const BEST_SERVEUR_CARD = { path: "/best-serveurs", label: "Best Serveur", desc: "Trouve des joueurs, recrute ou explore des serveurs de jeu.", color: "#8a4fff", logoUrl: `${LOGO_BASE}994590848_a2c9d5d40_BadgenonfuturisteBestServeur.png` };
 const BEST_CREATOR_CARD = { path: "/best-creator", label: "Best Creator", desc: "Explore et vote pour les meilleurs créateurs de contenu.", color: "#a855f7", Icon: Sparkles };
-const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", bannerUrl: "/media/home/card-nexus.png" };
+const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", bannerUrl: "/media/home/card-nexus.png", bannerPosition: "50% 18%" };
 
 function BestModule({ path, label, image, color, loading, latestName, latestTo, latestLogo, latestBanner, emptyText }) {
   return (

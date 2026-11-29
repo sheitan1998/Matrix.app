@@ -39,12 +39,13 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
       <div className="absolute left-0 top-0 bottom-0 w-1.5 z-10" style={{ background: color, boxShadow: `0 0 10px ${color}80` }} />
 
       {item.bannerUrl && (
-        <div className="relative w-full h-20 sm:h-24 overflow-hidden bg-black">
+        <div className="relative w-full h-24 sm:h-28 overflow-hidden bg-black">
           <img
             src={item.bannerUrl}
             alt={item.label}
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+            style={{ objectPosition: item.bannerPosition || "50% 50%" }}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent" />
         </div>
