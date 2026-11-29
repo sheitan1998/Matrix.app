@@ -39,7 +39,7 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
       <div className="absolute left-0 top-0 bottom-0 w-1.5 z-10" style={{ background: color, boxShadow: `0 0 10px ${color}80` }} />
 
       {item.bannerUrl && (
-        <div className="relative w-full aspect-[8/3] overflow-hidden bg-black">
+        <div className="relative w-full h-20 sm:h-24 overflow-hidden bg-black">
           <img
             src={item.bannerUrl}
             alt={item.label}
@@ -51,10 +51,10 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
       )}
 
       {item.bannerUrl ? (
-        <div className={`flex items-center w-full min-w-0 ${compact ? "gap-3 p-3" : "gap-4 p-4"}`}>
+        <div className={`flex items-center w-full min-w-0 ${compact ? "gap-3 px-3 py-2" : "gap-4 p-4"}`}>
           <div className="flex-1 min-w-0">
             <div className="text-sm font-black text-foreground">{item.label}</div>
-            <p className="text-xs leading-relaxed text-foreground/70 line-clamp-2">{item.desc}</p>
+            <p className="text-xs leading-snug text-foreground/70 line-clamp-1">{item.desc}</p>
           </div>
           <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" style={{ color }} />
         </div>
