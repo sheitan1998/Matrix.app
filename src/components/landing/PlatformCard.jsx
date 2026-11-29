@@ -24,7 +24,7 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
-      className={`platform-card relative w-full rounded-2xl overflow-hidden text-left group flex items-center ${compact ? "gap-3 p-3.5 min-h-[78px]" : "gap-4 p-4 min-h-[86px]"} ${stretch ? "h-full" : ""}`}
+      className={`platform-card relative w-full rounded-2xl overflow-hidden text-left group ${item.bannerUrl ? "flex flex-col" : "flex items-center"} ${item.bannerUrl ? "" : compact ? "gap-3 p-3.5 min-h-[78px]" : "gap-4 p-4 min-h-[86px]"} ${stretch ? "h-full" : ""}`}
       style={{
         background: "hsl(var(--card))",
         border: `1px solid ${color}55`,
@@ -36,9 +36,31 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
         "--pc-border-hover": `${color}cc`,
       }}
     >
-      <div className="absolute left-0 top-0 bottom-0 w-1.5" style={{ background: color, boxShadow: `0 0 10px ${color}80` }} />
+      <div className="absolute left-0 top-0 bottom-0 w-1.5 z-10" style={{ background: color, boxShadow: `0 0 10px ${color}80` }} />
 
-      {item.logoUrl ? (
+      {item.bannerUrl && (
+        <div className="relative w-full aspect-[8/3] overflow-hidden bg-black">
+          <img
+            src={item.bannerUrl}
+            alt={item.label}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+          />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent" />
+        </div>
+      )}
+
+      {item.bannerUrl ? (
+        <div className={`flex items-center w-full min-w-0 ${compact ? "gap-3 p-3" : "gap-4 p-4"}`}>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-black text-foreground">{item.label}</div>
+            <p className="text-xs leading-relaxed text-foreground/70 line-clamp-2">{item.desc}</p>
+          </div>
+          <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" style={{ color }} />
+        </div>
+      ) : null}
+
+      {item.bannerUrl ? null : item.logoUrl ? (
         <img
           src={item.logoUrl}
           alt={item.label}
@@ -64,6 +86,7 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
         </div>
       )}
 
+      {!item.bannerUrl && (
       <div className="flex-1 min-w-0">
         <div className={`${compact ? "text-sm" : "text-base"} font-black text-foreground`}>{item.label}</div>
         <p className={`leading-relaxed text-foreground/70 line-clamp-2 ${compact ? "text-xs" : "text-xs"}`}>{item.desc}</p>
@@ -80,10 +103,13 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
           </p>
         )}
       </div>
+      )}
+      {!item.bannerUrl && (
       <ArrowRight
         className={`${compact ? "w-4 h-4" : "w-5 h-5"} shrink-0 transition-transform group-hover:translate-x-1`}
         style={{ color }}
       />
+      )}
     </motion.a>
   );
 }

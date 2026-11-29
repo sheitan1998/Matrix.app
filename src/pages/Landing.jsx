@@ -9,19 +9,20 @@ import FaqPanel from "@/components/landing/FaqPanel";
 import ThemeModal from "@/components/landing/ThemeModal";
 import LandingSEO from "@/components/landing/LandingSEO";
 import PlatformCard from "@/components/landing/PlatformCard";
+import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
 import { User, Sparkles, Twitch, ArrowRight } from "lucide-react";
 
 const LOGO_BASE = "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/";
 
 const YOUTUBE_CARD = { path: "/stream", label: "YouTube", desc: "Vidéos, lives, shorts. Crée ta chaîne et partage ton contenu.", iconUrl: "/media/tuto-gaming/c4e71cf23_yt_icon_red_digital.png", color: "#FF0000" };
 const TWITCH_CARD = { path: "/twitch", label: "Twitch", desc: "Streams en direct, clips, discussions et rencontres.", color: "#9146FF", Icon: Twitch };
-const NEXUS_GAME_CARD = { path: "/nexus-game", label: "Nexus Game", desc: "Roulette, machines à sous, blackjack et plus encore.", color: "#F59E0B", logoUrl: `${LOGO_BASE}9556b64f1_bc107644a_EmblmedorNexusGamefuturiste.png` };
-const TUTO_GAMING_CARD = { path: "/tuto-gaming", label: "Tuto Gaming Entraide", desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.", color: "#BF5AF2", logoUrl: `${LOGO_BASE}8f647df05_0706208c7_EmblmenonTutosGamingunerquicklich.png` };
+const NEXUS_GAME_CARD = { path: "/nexus-game", label: "Nexus Game", desc: "Roulette, machines à sous, blackjack et plus encore.", color: "#F59E0B", bannerUrl: "/media/home/card-nexus-game.png" };
+const TUTO_GAMING_CARD = { path: "/tuto-gaming", label: "Tuto Gaming Entraide", desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.", color: "#BF5AF2", bannerUrl: "/media/home/card-tuto-gaming.png" };
 const BEST_SERVEUR_CARD = { path: "/best-serveurs", label: "Best Serveur", desc: "Trouve des joueurs, recrute ou explore des serveurs de jeu.", color: "#8a4fff", logoUrl: `${LOGO_BASE}994590848_a2c9d5d40_BadgenonfuturisteBestServeur.png` };
 const BEST_CREATOR_CARD = { path: "/best-creator", label: "Best Creator", desc: "Explore et vote pour les meilleurs créateurs de contenu.", color: "#a855f7", Icon: Sparkles };
-const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", logoUrl: `${LOGO_BASE}8756642f5_b119924b0_EmblmecosmiquefuturisteNEXUS1.png` };
+const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", bannerUrl: "/media/home/card-nexus.png" };
 
-function BestModule({ path, label, image, color, loading, latestName, latestTo, emptyText }) {
+function BestModule({ path, label, image, color, loading, latestName, latestTo, latestLogo, latestBanner, emptyText }) {
   return (
     <div
       className="rounded-2xl overflow-hidden flex flex-col"
@@ -30,13 +31,29 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
         <img src={image} alt={label} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105" />
       </Link>
       <div className="p-3 min-h-[64px]">
-        <p className="text-[10px] font-black uppercase tracking-wider text-foreground/60 mb-1">Dernier inscrit</p>
+        <p className="text-[10px] font-black uppercase tracking-wider text-foreground/60 mb-1.5">Dernier inscrit</p>
         {loading ?
-        <div className="h-4 w-1/2 rounded bg-foreground/10 animate-pulse" aria-busy="true" /> :
+        <div className="h-16 rounded-xl bg-foreground/10 animate-pulse" aria-busy="true" /> :
         latestName && latestTo ?
-        <Link to={latestTo} className="flex items-center justify-between gap-2 text-sm font-black text-foreground hover:underline">
-            <span className="truncate">{latestName}</span>
-            <ArrowRight className="w-4 h-4 shrink-0" style={{ color }} aria-hidden="true" />
+        <Link
+          to={latestTo}
+          className="relative flex items-center gap-3 rounded-xl overflow-hidden p-2.5 min-h-[64px] hover:brightness-110 transition"
+          style={{ border: `1px solid ${color}55`, background: `linear-gradient(135deg, ${color}33, hsl(var(--muted)))` }}>
+            {latestBanner &&
+          <>
+                <img src={latestBanner} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 w-full h-full object-cover" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/30" />
+              </>
+          }
+            <div
+            className="relative w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center text-sm font-black text-white shrink-0"
+            style={{ background: `linear-gradient(135deg, ${color}, #1a0a2e)`, border: `1px solid ${color}aa` }}>
+              {latestLogo ?
+            <img src={latestLogo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className="w-full h-full object-cover" /> :
+            latestName.charAt(0).toUpperCase()}
+            </div>
+            <span className={`relative flex-1 truncate text-sm font-black ${latestBanner ? "text-white" : "text-foreground"}`}>{latestName}</span>
+            <ArrowRight className="relative w-4 h-4 shrink-0" style={{ color: latestBanner ? "#fff" : color }} aria-hidden="true" />
           </Link> :
         <p className="text-xs text-foreground/60">{emptyText}</p>
         }
@@ -53,10 +70,20 @@ export default function Landing() {  const nav = useNavigate();
   const [showTheme, setShowTheme] = useState(false);
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
-    base44.entities.ServerAd.filter({ type: "server" }, "-created_date", 1)
-      .then((r) => setLatestServer((r?.items || r)?.[0] || null)).catch(() => setLatestServer(null));
-    base44.entities.CreatorChannel.list("-created_date", 1)
-      .then((r) => setLatestCreator((r?.items || r)?.[0] || null)).catch(() => setLatestCreator(null));
+    const load = () => {
+      base44.entities.ServerAd.filter({ type: "server" }, "-created_date", 1)
+        .then((r) => setLatestServer((r?.items || r)?.[0] || null)).catch(() => setLatestServer((prev) => prev === undefined ? null : prev));
+      base44.entities.CreatorChannel.list("-created_date", 1)
+        .then((r) => setLatestCreator((r?.items || r)?.[0] || null)).catch(() => setLatestCreator((prev) => prev === undefined ? null : prev));
+    };
+    load();
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", load);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", load);
+    };
   }, []);
 
   return (
@@ -98,12 +125,15 @@ export default function Landing() {  const nav = useNavigate();
           <div className="min-w-0">
             {/* Compact hero */}
             <section
-              className="w-full mb-6 rounded-2xl p-5 sm:p-6"
-              style={{ background: "hsl(var(--card))", border: "1px solid rgba(168,85,247,0.45)", boxShadow: "0 0 18px rgba(168,85,247,0.22)" }}>
-              <h1 className="text-xl sm:text-2xl font-black leading-tight text-foreground">
+              className="relative w-full mb-6 rounded-2xl p-5 sm:p-8 overflow-hidden min-h-[200px] sm:min-h-[240px] flex flex-col justify-center"
+              style={{ background: "#0a050f", border: "1px solid rgba(168,85,247,0.45)", boxShadow: "0 0 18px rgba(168,85,247,0.22)" }}>
+              <img src="/media/home/hero-gaming-room.png" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center" />
+              <div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.92) 0%, rgba(10,5,15,0.72) 55%, rgba(10,5,15,0.4) 100%)" }} />
+              <div className="relative max-w-xl">
+              <h1 className="text-xl sm:text-3xl font-black leading-tight text-white" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.8)" }}>
                 Tout ton univers gaming et streaming au même endroit
               </h1>
-              <p className="mt-2 text-sm text-foreground/70">
+              <p className="mt-2 text-sm text-white/85" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}>
                 Streams, serveurs, guides et mini-jeux : explore tout Matrix en un clic.
               </p>
               <span
@@ -111,6 +141,7 @@ export default function Landing() {  const nav = useNavigate();
                 style={{ background: "linear-gradient(135deg,#8a4fff,#a855f7)", boxShadow: "0 0 12px rgba(168,85,247,0.45)" }}>
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Explorer Matrix
               </span>
+              </div>
             </section>
 
             {/* Platform cards */}
@@ -135,6 +166,8 @@ export default function Landing() {  const nav = useNavigate();
               loading={latestCreator === undefined}
               latestName={latestCreator?.name}
               latestTo={latestCreator ? `/createur/${latestCreator.slug || latestCreator.id}` : null}
+              latestLogo={latestCreator ? resolveCreatorVisuals(latestCreator).avatar_url : null}
+              latestBanner={latestCreator ? resolveCreatorVisuals(latestCreator).banner_url : null}
               emptyText="Aucun créateur inscrit pour le moment." />
             <BestModule
               path="/best-serveurs"
@@ -144,6 +177,8 @@ export default function Landing() {  const nav = useNavigate();
               loading={latestServer === undefined}
               latestName={latestServer?.title}
               latestTo={latestServer ? `/servers/${latestServer.slug || latestServer.id}` : null}
+              latestLogo={latestServer?.logo_url || latestServer?.profile_image || latestServer?.server_icon}
+              latestBanner={latestServer?.banner_url || latestServer?.cover_image}
               emptyText="Aucun serveur inscrit pour le moment." />
           </aside>
         </div>
