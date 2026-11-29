@@ -271,12 +271,34 @@ export default function Sidebar({ noTopbar = false }) {
   const collapseBtnHoverColor = isLight ? "#111827" : "#ffffff";
   const collapseIconFilter = NEON_ICON_IDLE;
 
-  return (
-    <aside
-      className={cn("hidden lg:flex flex-col shrink-0 border-r border-border sticky z-30 overflow-y-auto scrollbar-thin py-4 px-3 gap-0.5 transition-all duration-300", positionClass)}
-      style={{ width: collapsed ? 64 : 256, background: sidebarBg, backdropFilter: isLight ? "none" : "blur(12px)" }}>
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setMobileOpen(false); };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
 
-      {/* Collapse toggle */}
+  const renderContent = (collapsed, mobile) => (
+    <>
+      {/* Collapse toggle (desktop) / close button (mobile) */}
+      {mobile &&
+      <button
+        type="button"
+        onClick={() => setMobileOpen(false)}
+        className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-lg"
+        style={{ color: collapseBtnColor }}
+        aria-label="Fermer le menu">
+        <X className="w-5 h-5" style={{ filter: collapseIconFilter }} />
+      </button>
+      }
+      {!mobile &&
       <button
         type="button"
         onClick={toggle}
@@ -288,6 +310,7 @@ export default function Sidebar({ noTopbar = false }) {
 
         {collapsed ? <PanelLeftOpen className="w-4 h-4" style={{ filter: collapseIconFilter }} /> : <PanelLeftClose className="w-4 h-4" style={{ filter: collapseIconFilter }} />}
       </button>
+      }
 
       {/* Logo + Subtitle */}
       <div className="px-3 pb-4 mb-1">
@@ -349,7 +372,44 @@ export default function Sidebar({ noTopbar = false }) {
 
       </div>
 
+    </>
+  );
+
+  return (
+    <>
+      <aside
+        className={cn("hidden lg:flex flex-col shrink-0 border-r border-border sticky z-30 overflow-y-auto scrollbar-thin py-4 px-3 gap-0.5 transition-all duration-300", positionClass)}
+        style={{ width: collapsed ? 64 : 256, background: sidebarBg, backdropFilter: isLight ? "none" : "blur(12px)" }}>
+        {renderContent(collapsed, false)}
+      </aside>
+
+      {/* Mobile trigger */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen(true)}
+        className={cn("lg:hidden fixed left-3 z-30 flex h-10 w-10 items-center justify-center rounded-xl border border-border shadow-lg", noTopbar ? "top-3" : "top-[72px]")}
+        style={{ background: sidebarBg === "#ffffff" ? "#ffffff" : "rgba(10, 8, 15, 0.85)", color: NEON_ICON_COLOR, backdropFilter: "blur(8px)" }}
+        aria-label="Ouvrir le menu"
+        aria-expanded={mobileOpen}>
+        <Menu className="w-5 h-5" style={{ filter: NEON_ICON_IDLE }} />
+      </button>
+
+      {/* Mobile drawer */}
+      {mobileOpen &&
+      <div className="lg:hidden fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+          className="absolute left-0 top-0 h-full w-[280px] max-w-[85vw] flex flex-col overflow-y-auto scrollbar-thin py-4 px-3 gap-0.5 border-r border-border shadow-2xl"
+          style={{ background: isLight ? LIGHT_SIDEBAR_BG : "rgba(10, 8, 15, 0.97)" }}>
+            {renderContent(false, true)}
+          </aside>
+        </div>
+      }
+
       <FaqPanel open={faqOpen} onClose={() => setFaqOpen(false)} />
-    </aside>);
+    </>);
 
 }

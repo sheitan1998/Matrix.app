@@ -96,8 +96,8 @@ export default function Landing() {  const nav = useNavigate();
       <div className="relative z-10 flex-1 flex flex-col min-w-0 px-4 sm:px-6 lg:px-8 py-4">
         {/* Top bar */}
         <header className="flex items-center justify-between mb-6 lg:mb-8">
-          <div className="lg:hidden">
-            <div className="text-2xl font-black text-foreground">MATRIX</div>
+          <div className="lg:hidden pl-12">
+            <div className="text-xl font-black text-foreground leading-none">MATRIX</div>
             <p className="text-[9px] tracking-[0.25em] uppercase text-foreground/40 font-mono">Explorez la plateforme</p>
           </div>
           <div className="hidden lg:block" />
