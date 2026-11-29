@@ -545,6 +545,12 @@ html[data-matrix-scheme="light"] :is([class*="backdrop-blur"], [style*="backdrop
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* Light theme + custom wallpaper: keep surfaces translucent so the image shows through. */
+html[data-matrix-scheme="light"][data-matrix-bg="image"] :is(.bg-black, .bg-zinc-800, .bg-zinc-900, .bg-zinc-950, .bg-gray-800, .bg-gray-900, .bg-gray-950, .bg-slate-800, .bg-slate-900, .bg-slate-950, [class*="bg-black/"], [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"], [class*="bg-[#3"], [class*="bg-card"], [class*="bg-popover"], [class*="bg-background/"], [class*="bg-secondary"], [class*="bg-muted"]):not(.fixed):not([class*="inset-0"]):not([data-theme-modal] *):not(#a) {
+  background-color: rgb(255 255 255 / var(--matrix-panel-opacity)) !important;
+  -webkit-backdrop-filter: blur(var(--matrix-panel-blur)) !important;
+  backdrop-filter: blur(var(--matrix-panel-blur)) !important;
+}
 html[data-matrix-scheme="light"] :is(input, textarea, select):not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([data-theme-modal] *) {
   background-color: #FFFFFF !important;
   border-color: #E2E8F0 !important;
