@@ -2,7 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-export default function PlatformCard({ item, index = 0, compact = false, stretch = false, onClick }) {
+export default function PlatformCard({ item, index = 0, compact = false, stretch = false, latest, showLatest = false, onClick }) {
   const Icon = item.Icon;
   const color = item.color;
   const box = compact ? "w-10 h-10" : "w-11 h-11";
@@ -66,7 +66,19 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
 
       <div className="flex-1 min-w-0">
         <div className={`${compact ? "text-sm" : "text-base"} font-black text-foreground`}>{item.label}</div>
-        <p className={`leading-relaxed text-foreground/50 line-clamp-2 ${compact ? "text-[11px]" : "text-xs"}`}>{item.desc}</p>
+        <p className={`leading-relaxed text-foreground/70 line-clamp-2 ${compact ? "text-xs" : "text-xs"}`}>{item.desc}</p>
+        {showLatest && (
+          <p className="mt-1 text-xs text-foreground/70 truncate">
+            Dernier inscrit :{" "}
+            {latest === undefined ? (
+              <span className="text-foreground/50">chargement…</span>
+            ) : latest ? (
+              <span className="font-bold" style={{ color }}>{latest}</span>
+            ) : (
+              <span className="text-foreground/50">Aucun inscrit pour le moment</span>
+            )}
+          </p>
+        )}
       </div>
       <ArrowRight
         className={`${compact ? "w-4 h-4" : "w-5 h-5"} shrink-0 transition-transform group-hover:translate-x-1`}
