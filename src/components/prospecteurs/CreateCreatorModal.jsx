@@ -435,8 +435,8 @@ export default function CreateCreatorModal({ channel, ownedCounts = {}, onClose,
             onChange={setGallery}
             onUploadingChange={setUploadingGallery}
             labelClass="text-[9px] font-bold uppercase tracking-wider text-white/40 mb-1 block"
+            scope="best-creator"
           />
-
           {quotaReached && (
             <p className="text-[10px] font-bold text-amber-400">
               Quota maximal de {MAX_PER_PLATFORM} chaînes atteint pour cette catégorie.

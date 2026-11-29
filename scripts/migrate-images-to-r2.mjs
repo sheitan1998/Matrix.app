@@ -77,12 +77,17 @@ if (args.rollback) {
   process.exit(0);
 }
 
-requireEnv(["R2_ENDPOINT", "R2_BUCKET", "R2_PUBLIC_URL", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"]);
+requireEnv(["R2_PUBLIC_URL", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"]);
+const R2_ENDPOINT = (process.env.R2_ENDPOINT || (process.env.R2_ACCOUNT_ID ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : "")).replace(/\/+$/, "");
+const BUCKET = process.env.R2_BUCKET_NAME || process.env.R2_BUCKET;
+if (!R2_ENDPOINT || !BUCKET) {
+  console.error("Missing environment variables: R2_ENDPOINT (or R2_ACCOUNT_ID) and R2_BUCKET (or R2_BUCKET_NAME)");
+  process.exit(1);
+}
 const PUBLIC_BASE = process.env.R2_PUBLIC_URL.replace(/\/+$/, "");
-const BUCKET = process.env.R2_BUCKET;
 const s3 = new S3Client({
   region: "auto",
-  endpoint: process.env.R2_ENDPOINT.replace(/\/+$/, ""),
+  endpoint: R2_ENDPOINT,
   credentials: { accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY },
 });
 

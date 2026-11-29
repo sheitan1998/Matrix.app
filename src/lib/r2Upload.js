@@ -11,6 +11,7 @@ export async function uploadToR2(file, folder = "cosmetics") {
     filename: file.name,
     folder,
     size: file.size,
+    contentType: file.type || undefined,
   });
   const data = res?.data || {};
   if (data.error) throw new Error(data.error);
