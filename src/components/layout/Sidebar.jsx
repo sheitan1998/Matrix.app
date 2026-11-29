@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Home,
@@ -19,7 +19,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
-  Sparkles } from
+  Sparkles,
+  Menu,
+  X } from
 "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
