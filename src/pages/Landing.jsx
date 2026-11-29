@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import AuthModal from "@/components/landing/AuthModal";
@@ -9,34 +9,10 @@ import LandingFooter from "@/components/landing/LandingFooter";
 import FaqPanel from "@/components/landing/FaqPanel";
 import ThemeModal from "@/components/landing/ThemeModal";
 import LandingSEO from "@/components/landing/LandingSEO";
-import PlatformCard from "@/components/landing/PlatformCard";
-import { User, Sparkles } from "lucide-react";
-
-const PLATFORM_CARDS = [
-{ path: "/stream", label: "YouTube", desc: "Vidéos, lives, shorts. Crée ta chaîne et partage ton contenu.", iconUrl: "/media/tuto-gaming/c4e71cf23_yt_icon_red_digital.png", color: "#FF0000" },
-{ path: "/twitch", label: "Twitch", desc: "Streams en direct, clips, discussions et rencontres.", color: "#9146FF" },
-{ path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", logoUrl: "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/8756642f5_b119924b0_EmblmecosmiquefuturisteNEXUS1.png" },
-{ path: "/nexus-game", label: "Nexus Game", desc: "Roulette, machines à sous, blackjack et plus encore.", color: "#F59E0B", badge: "18+", logoUrl: "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/9556b64f1_bc107644a_EmblmedorNexusGamefuturiste.png" },
-{ path: "/best-serveurs", label: "Best Serveur", desc: "Trouve des joueurs, recrute ou explore des serveurs de jeu.", color: "#8a4fff", logoUrl: "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/994590848_a2c9d5d40_BadgenonfuturisteBestServeur.png" },
-{ path: "/tuto-gaming", label: "Tuto Gaming Entraide", desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.", color: "#BF5AF2", logoUrl: "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/8f647df05_0706208c7_EmblmenonTutosGamingunerquicklich.png" }];
-
-
-const BEST_CREATOR_CARD = {
-  path: "/best-creator",
-  label: "Best Creator",
-  desc: "Explore et vote pour les meilleurs créateurs de contenu.",
-  color: "#a855f7",
-  Icon: Sparkles
-};
-
-const BEST_SERVEUR_CARD = PLATFORM_CARDS.find((card) => card.path === "/best-serveurs");
-const TUTO_GAMING_CARD = PLATFORM_CARDS.find((card) => card.path === "/tuto-gaming");
-const MAIN_PLATFORM_CARDS = PLATFORM_CARDS.filter(
-  (card) => card.path !== "/best-serveurs" && card.path !== "/tuto-gaming"
-);
+import HomeShowcase from "@/components/landing/HomeShowcase";
+import { User } from "lucide-react";
 
 export default function Landing() {
-  const nav = useNavigate();
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
   const [showFaq, setShowFaq] = useState(false);
@@ -80,24 +56,11 @@ export default function Landing() {
           </div>
         </header>
 
-        {/* Content grid */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-6 lg:gap-8">
-          {/* Platform list (center) */}
-          <div className="space-y-3 self-start min-w-0">
-            <h2 className="text-lg font-black text-foreground mb-2 hidden lg:block">Plateformes</h2>
-            {MAIN_PLATFORM_CARDS.map((card, i) =>
-            <PlatformCard key={card.path} item={card} index={i} onClick={() => nav(card.path)} />
-            )}
+        {/* Hero + platform cards */}
+        <HomeShowcase />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-3">
-              <PlatformCard item={BEST_SERVEUR_CARD} index={4} compact stretch onClick={() => nav(BEST_SERVEUR_CARD.path)} />
-              <PlatformCard item={BEST_CREATOR_CARD} index={5} compact stretch onClick={() => nav(BEST_CREATOR_CARD.path)} />
-            </div>
-
-            <PlatformCard item={TUTO_GAMING_CARD} index={6} onClick={() => nav(TUTO_GAMING_CARD.path)} />
-          </div>
-
-          {/* Affiliate partners (top right) */}
+        {/* Affiliate partners */}
+        <div className="mt-8">
           <div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -136,9 +99,7 @@ export default function Landing() {
             { to: "/fortnite-maps", label: "Fortnite Maps" }].
             map((link) =>
             <li key={link.to}>
-                
-
-              
+                <Link to={link.to} className="text-[11px] text-foreground/50 hover:text-foreground/80 transition">{link.label}</Link>
               </li>
             )}
           </ul>
