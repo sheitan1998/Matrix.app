@@ -22,7 +22,9 @@ const encodeRfc3986 = (value: string) =>
 const ALLOWED_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'mp4', 'webm', 'mov', 'm4v', 'ogg']);
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif']);
 const USER_FOLDERS = new Set(['gallery', 'listings', 'visuals', 'icons', 'thumbs', 'uploads']);
+const ANNOUNCEMENT_FOLDER_RE = /^announcements\/best-(server|creator)\/(logos|banners|gallery)$/;
 const SAFE_FOLDER_RE = /^[a-z0-9/_-]{1,80}$/i;
+const IMAGE_MIME_RE = /^image\/(png|jpe?g|gif|webp|avif)$/i;
 
 function extensionOf(filename: string) {
   const clean = String(filename || '').trim().toLowerCase();
@@ -49,8 +51,11 @@ export default async function (req) {
     // Non-admin users: image-only, whitelisted folders, mandatory size limit (enforced by signing Content-Length).
     const size = Number(body.size);
     if (!isAdmin) {
-      if (!USER_FOLDERS.has(dir)) return Response.json({ error: 'Forbidden' }, { status: 403 });
+      if (!USER_FOLDERS.has(dir) && !ANNOUNCEMENT_FOLDER_RE.test(dir)) return Response.json({ error: 'Forbidden' }, { status: 403 });
       if (!IMAGE_EXT.has(ext)) return Response.json({ error: 'Type de fichier non autorisé' }, { status: 400 });
+      if (body.contentType && !IMAGE_MIME_RE.test(String(body.contentType))) {
+        return Response.json({ error: 'Type MIME non autorisé' }, { status: 400 });
+      }
       const maxMb = Number(secrets.get('R2_MAX_UPLOAD_MB')) || 8;
       if (!Number.isFinite(size) || size <= 0 || size > maxMb * 1024 * 1024) {
         return Response.json({ error: `Fichier trop volumineux (max ${maxMb} Mo)` }, { status: 413 });
@@ -58,8 +63,9 @@ export default async function (req) {
     }
     const signSize = Number.isFinite(size) && size > 0;
 
-    const endpoint = (secrets.get('R2_ENDPOINT') || '').replace(/\/+$/, '');
-    const bucket = secrets.get('R2_BUCKET') || '';
+    const accountId = secrets.get('R2_ACCOUNT_ID') || '';
+    const endpoint = (secrets.get('R2_ENDPOINT') || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')).replace(/\/+$/, '');
+    const bucket = secrets.get('R2_BUCKET_NAME') || secrets.get('R2_BUCKET') || '';
     const publicBase = (secrets.get('R2_PUBLIC_URL') || '').replace(/\/+$/, '');
     const accessKeyId = secrets.get('R2_ACCESS_KEY_ID') || '';
     const secretKey = secrets.get('R2_SECRET_ACCESS_KEY') || '';

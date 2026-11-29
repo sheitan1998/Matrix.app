@@ -3,6 +3,7 @@ import { X, Gamepad2, Image as ImageIcon, Upload, Users, Globe, Link2, Radio } f
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { uploadImageWithToast } from "@/lib/imageModeration";
+import { announcementUpload } from "@/lib/announcementImages";
 import MultiTagSelect from "@/components/prospecteurs/MultiTagSelect";
 import TagSelector from "@/components/prospecteurs/TagSelector";
 import GalleryEditor, { MAX_GALLERY } from "@/components/prospecteurs/GalleryEditor";
@@ -85,7 +86,10 @@ export default function CreateAdModal({ onClose, onSubmit, initialType = "server
     if (!file) return;
     setUploadingField(type);
     try {
-      const result = await uploadImageWithToast(file, { usage: type === "profile" ? "icon" : "banner" });
+      const result = await uploadImageWithToast(
+        file,
+        announcementUpload("best-server", type === "profile" ? "logos" : "banners"),
+      );
       if (type === "profile") setProfileImage(result.file_url);
       else setCoverImage(result.file_url);
     } catch { /* error already toasted */ }
@@ -511,6 +515,7 @@ export default function CreateAdModal({ onClose, onSubmit, initialType = "server
               onChange={setGallery}
               onUploadingChange={(busy) => setUploadingField(busy ? "gallery" : "")}
               labelClass={labelClass}
+              scope="best-server"
             />
           )}
 

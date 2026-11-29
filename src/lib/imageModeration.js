@@ -64,7 +64,7 @@ export async function uploadImageModerated(file, options = {}) {
   validateImageFile(file);
 
   // Step 2: optimize (resize + WebP) and upload to Cloudflare R2 (falls back to platform storage)
-  const { file_url } = await uploadOptimizedImage(file, { usage: options.usage || "gallery" });
+  const { file_url } = await uploadOptimizedImage(file, { usage: options.usage || "gallery", folder: options.folder });
 
   if (options.skipModeration) {
     return { file_url };

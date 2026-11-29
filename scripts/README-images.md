@@ -27,3 +27,20 @@ les références ne sont mises à jour qu'après upload vérifié (taille R2 + H
 `migration-output/url-map.json` (ancien → nouveau), `rollback.json` (valeurs précédentes) et `report.json` (gains) sont écrits.
 Les images déjà sur R2, GIF/SVG/vidéos/animés et les images qui ne s'allègent pas sont ignorés.
 Entités/champs traités : voir `TARGETS` dans le script.
+
+## Annonces Best Serveur / Best Creator
+
+Les uploads passent par la fonction backend `r2Upload` (URL présignée ; aucune clé côté client). Dossiers R2 :
+`announcements/{best-server|best-creator}/{logos|banners|gallery}/<date>/<uuid>.<ext>` (helper `src/lib/announcementImages.js`).
+Non-admin : images uniquement (jpg, png, webp, gif, avif), taille max `R2_MAX_UPLOAD_MB` (8 Mo par défaut).
+Les secrets acceptent aussi `R2_ACCOUNT_ID` (endpoint dérivé) et `R2_BUCKET_NAME`. Galerie : 5 images, multi-upload, réordonnable.
+
+## Images statiques du site (public/media)
+
+```bash
+node scripts/publish-site-assets-to-r2.mjs --dry-run   # liste, rien n'est envoyé
+node scripts/publish-site-assets-to-r2.mjs             # -> site-assets/media/... + migration-output/site-assets-map.json
+```
+
+Puis définir `VITE_SITE_ASSETS_URL=<R2_PUBLIC_URL>/site-assets` au build : les `<img src="/media/...">` sont servies depuis R2,
+avec retour automatique au fichier local si l'image R2 est absente. Sans la variable, rien ne change.

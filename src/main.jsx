@@ -5,6 +5,7 @@ import '@/index.css'
 import 'leaflet/dist/leaflet.css'
 import '@/lib/pwa'
 import { initRuntimeAssetUrlPatch } from '@/lib/runtimeAssetUrlPatch'
+import { initSiteAssetsR2 } from '@/lib/siteAssets'
 import { initTheme, ThemeProvider } from '@/hooks/useTheme'
 
 const isTauriWebview = () => {
@@ -13,6 +14,7 @@ const isTauriWebview = () => {
 }
 
 initRuntimeAssetUrlPatch()
+initSiteAssetsR2()
 initTheme()
 
 ReactDOM.createRoot(document.getElementById('root')).render(

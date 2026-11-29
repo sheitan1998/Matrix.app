@@ -1,36 +1,36 @@
 import React, { useRef, useState } from "react";
 import { ImagePlus, Loader2, RotateCcw, Upload } from "lucide-react";
 import { uploadOptimizedImage } from "@/lib/imageStorage";
+import { validateImageFile } from "@/lib/imageModeration";
+import { announcementUpload } from "@/lib/announcementImages";
 import { CREATOR_DEFAULT_VISUALS } from "@/lib/creatorDefaults";
 import { normalizeAppAssetUrl } from "@/lib/urlUtils";
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
-
-async function uploadVisual(file, maxWidth) {
-  const { file_url } = await uploadOptimizedImage(file, { usage: maxWidth <= 500 ? "thumbnail" : "banner" });
+async function uploadVisual(file, kind) {
+  const { file_url } = await uploadOptimizedImage(file, announcementUpload("best-creator", kind));
   if (!file_url) throw new Error("no_url");
   return normalizeAppAssetUrl(file_url) || file_url;
 }
 
-function VisualSlot({ label, hint, customUrl, displayUrl, maxWidth, color, onUploaded, onReset }) {
+function VisualSlot({ label, hint, customUrl, displayUrl, kind, color, onUploaded, onReset }) {
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [broken, setBroken] = useState(false);
 
   const handleFile = async (file) => {
     if (!file) return;
     setError("");
-    if (!file.type.startsWith("image/")) {
-      setError("Choisis un fichier image.");
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setError("Image trop lourde (8 Mo maximum).");
+    try {
+      validateImageFile(file);
+    } catch (e) {
+      setError(e.message);
       return;
     }
     setLoading(true);
     try {
-      const publicUrl = await uploadVisual(file, maxWidth);
+      const publicUrl = await uploadVisual(file, kind);
+      setBroken(false);
       onUploaded(publicUrl);
     } catch {
       // En cas d'échec, le visuel cyberpunk par défaut reprend sa place immédiatement.
@@ -72,9 +72,9 @@ function VisualSlot({ label, hint, customUrl, displayUrl, maxWidth, color, onUpl
           border: `1px dashed ${color}66`,
         }}
       >
-        {displayUrl ? (
+        {displayUrl && !broken ? (
           <>
-            <img src={displayUrl} alt={label} className="absolute inset-0 w-full h-full object-cover" />
+            <img src={displayUrl} alt={label} onError={() => setBroken(true)} className="absolute inset-0 w-full h-full object-cover" />
             <span
               className="relative z-10 flex items-center gap-1 px-2 py-1 rounded text-[9px] font-black uppercase tracking-wider text-white"
               style={{ background: "rgba(10,5,15,0.7)", border: "1px solid rgba(255,255,255,0.15)" }}
@@ -128,7 +128,7 @@ export default function CreatorVisualFields({ platform, color, avatarUrl, banner
         hint="Ajouter le logo"
         customUrl={avatarUrl}
         displayUrl={avatarUrl || defaults.avatar_url}
-        maxWidth={500}
+        kind="logos"
         color={color}
         onUploaded={(url) => onChange({ avatar_url: url, banner_url: bannerUrl })}
         onReset={() => onChange({ avatar_url: "", banner_url: bannerUrl })}
@@ -139,7 +139,7 @@ export default function CreatorVisualFields({ platform, color, avatarUrl, banner
         hint="Ajouter la bannière"
         customUrl={bannerUrl}
         displayUrl={bannerUrl || defaults.banner_url}
-        maxWidth={1280}
+        kind="banners"
         color={color}
         onUploaded={(url) => onChange({ avatar_url: avatarUrl, banner_url: url })}
         onReset={() => onChange({ avatar_url: avatarUrl, banner_url: "" })}
