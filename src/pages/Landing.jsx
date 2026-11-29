@@ -3,14 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import AuthModal from "@/components/landing/AuthModal";
-import AffiliatePartners from "@/components/landing/AffiliatePartners";
 import Sidebar from "@/components/layout/Sidebar";
 import LandingFooter from "@/components/landing/LandingFooter";
 import FaqPanel from "@/components/landing/FaqPanel";
 import ThemeModal from "@/components/landing/ThemeModal";
 import LandingSEO from "@/components/landing/LandingSEO";
 import PlatformCard from "@/components/landing/PlatformCard";
-import { User, Sparkles, Twitch } from "lucide-react";
+import { User, Sparkles, Twitch, ArrowRight } from "lucide-react";
 
 const LOGO_BASE = "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/";
 
@@ -22,8 +21,30 @@ const BEST_SERVEUR_CARD = { path: "/best-serveurs", label: "Best Serveur", desc:
 const BEST_CREATOR_CARD = { path: "/best-creator", label: "Best Creator", desc: "Explore et vote pour les meilleurs créateurs de contenu.", color: "#a855f7", Icon: Sparkles };
 const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", logoUrl: `${LOGO_BASE}8756642f5_b119924b0_EmblmecosmiquefuturisteNEXUS1.png` };
 
-export default function Landing() {
-  const nav = useNavigate();
+function BestModule({ path, label, image, color, loading, latestName, latestTo, emptyText }) {
+  return (
+    <div
+      className="rounded-2xl overflow-hidden flex flex-col"
+      style={{ background: "hsl(var(--card))", border: `1px solid ${color}88`, boxShadow: `0 0 18px ${color}40` }}>
+      <Link to={path} aria-label={label} className="block relative aspect-[3/1] bg-black overflow-hidden">
+        <img src={image} alt={label} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105" />
+      </Link>
+      <div className="p-3 min-h-[64px]">
+        <p className="text-[10px] font-black uppercase tracking-wider text-foreground/60 mb-1">Dernier inscrit</p>
+        {loading ?
+        <div className="h-4 w-1/2 rounded bg-foreground/10 animate-pulse" aria-busy="true" /> :
+        latestName && latestTo ?
+        <Link to={latestTo} className="flex items-center justify-between gap-2 text-sm font-black text-foreground hover:underline">
+            <span className="truncate">{latestName}</span>
+            <ArrowRight className="w-4 h-4 shrink-0" style={{ color }} aria-hidden="true" />
+          </Link> :
+        <p className="text-xs text-foreground/60">{emptyText}</p>
+        }
+      </div>
+    </div>);
+}
+
+export default function Landing() {  const nav = useNavigate();
   const [latestServer, setLatestServer] = useState(undefined);
   const [latestCreator, setLatestCreator] = useState(undefined);
   const [user, setUser] = useState(null);
@@ -33,9 +54,9 @@ export default function Landing() {
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
     base44.entities.ServerAd.filter({ type: "server" }, "-created_date", 1)
-      .then((r) => setLatestServer((r?.items || r)?.[0]?.title || null)).catch(() => setLatestServer(null));
+      .then((r) => setLatestServer((r?.items || r)?.[0] || null)).catch(() => setLatestServer(null));
     base44.entities.CreatorChannel.list("-created_date", 1)
-      .then((r) => setLatestCreator((r?.items || r)?.[0]?.name || null)).catch(() => setLatestCreator(null));
+      .then((r) => setLatestCreator((r?.items || r)?.[0] || null)).catch(() => setLatestCreator(null));
   }, []);
 
   return (
@@ -73,56 +94,59 @@ export default function Landing() {
           </div>
         </header>
 
-        {/* Compact hero */}
-        <section
-          className="w-full lg:w-[58%] mb-6 rounded-2xl p-5 sm:p-6"
-          style={{ background: "hsl(var(--card))", border: "1px solid rgba(168,85,247,0.45)", boxShadow: "0 0 18px rgba(168,85,247,0.22)" }}>
-          <h1 className="text-xl sm:text-2xl font-black leading-tight text-foreground">
-            Tout ton univers gaming et streaming au même endroit
-          </h1>
-          <p className="mt-2 text-sm text-foreground/70">
-            Streams, serveurs, guides et mini-jeux : explore tout Matrix en un clic.
-          </p>
-          <span
-            className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold text-white select-none cursor-default"
-            style={{ background: "linear-gradient(135deg,#8a4fff,#a855f7)", boxShadow: "0 0 12px rgba(168,85,247,0.45)" }}>
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Explorer Matrix
-          </span>
-        </section>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-6 items-start">
+          <div className="min-w-0">
+            {/* Compact hero */}
+            <section
+              className="w-full mb-6 rounded-2xl p-5 sm:p-6"
+              style={{ background: "hsl(var(--card))", border: "1px solid rgba(168,85,247,0.45)", boxShadow: "0 0 18px rgba(168,85,247,0.22)" }}>
+              <h1 className="text-xl sm:text-2xl font-black leading-tight text-foreground">
+                Tout ton univers gaming et streaming au même endroit
+              </h1>
+              <p className="mt-2 text-sm text-foreground/70">
+                Streams, serveurs, guides et mini-jeux : explore tout Matrix en un clic.
+              </p>
+              <span
+                className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold text-white select-none cursor-default"
+                style={{ background: "linear-gradient(135deg,#8a4fff,#a855f7)", boxShadow: "0 0 12px rgba(168,85,247,0.45)" }}>
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Explorer Matrix
+              </span>
+            </section>
 
-        {/* Platform cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-3 lg:w-[58%]">
-          <PlatformCard item={YOUTUBE_CARD} index={0} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />
-          <PlatformCard item={TWITCH_CARD} index={1} compact stretch onClick={() => nav(TWITCH_CARD.path)} />
-          <PlatformCard item={NEXUS_GAME_CARD} index={2} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />
-          <PlatformCard item={TUTO_GAMING_CARD} index={3} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />
-          <PlatformCard item={BEST_SERVEUR_CARD} index={4} compact stretch latest={latestServer} showLatest onClick={() => nav(BEST_SERVEUR_CARD.path)} />
-          <PlatformCard item={BEST_CREATOR_CARD} index={5} compact stretch latest={latestCreator} showLatest onClick={() => nav(BEST_CREATOR_CARD.path)} />
-          <div className="sm:col-span-2">
-            <PlatformCard item={NEXUS_CARD} index={6} compact onClick={() => nav(NEXUS_CARD.path)} />
-          </div>
-        </div>
-
-        {/* Affiliate partners */}
-        <div className="mt-8">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-              className="mb-3 flex items-center gap-2">
-              
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(168,85,247,0.1)", border: "1px solid rgba(168,85,247,0.2)" }}>
-                <span className="text-base">🌌</span>
+            {/* Platform cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-3">
+              <PlatformCard item={YOUTUBE_CARD} index={0} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />
+              <PlatformCard item={TWITCH_CARD} index={1} compact stretch onClick={() => nav(TWITCH_CARD.path)} />
+              <PlatformCard item={NEXUS_GAME_CARD} index={2} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />
+              <PlatformCard item={TUTO_GAMING_CARD} index={3} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />
+              <div className="sm:col-span-2">
+                <PlatformCard item={NEXUS_CARD} index={4} compact onClick={() => nav(NEXUS_CARD.path)} />
               </div>
-              <h2 className="text-base font-black text-foreground">Nos offres chez nos partenaires affiliés</h2>
-            </motion.div>
-            <div className="grid grid-cols-2 gap-3">
-              <AffiliatePartners compact />
             </div>
           </div>
-        </div>
 
+          {/* Best modules */}
+          <aside aria-label="Best Creator et Best Serveur" className="min-w-0 flex flex-col gap-4">
+            <BestModule
+              path="/best-creator"
+              label="Best Creator"
+              image="/media/best-creator-banner.png"
+              color="#a855f7"
+              loading={latestCreator === undefined}
+              latestName={latestCreator?.name}
+              latestTo={latestCreator ? `/createur/${latestCreator.slug || latestCreator.id}` : null}
+              emptyText="Aucun créateur inscrit pour le moment." />
+            <BestModule
+              path="/best-serveurs"
+              label="Best Serveur"
+              image="/media/best-server-banner.jpg"
+              color="#8a4fff"
+              loading={latestServer === undefined}
+              latestName={latestServer?.title}
+              latestTo={latestServer ? `/servers/${latestServer.slug || latestServer.id}` : null}
+              emptyText="Aucun serveur inscrit pour le moment." />
+          </aside>
+        </div>
         {/* SEO content */}
         <LandingSEO />
 
