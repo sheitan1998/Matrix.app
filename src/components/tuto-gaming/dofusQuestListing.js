@@ -18,7 +18,7 @@ const RAW_SECTIONS = [
       ['Camps des Bworks et des Gobelins', ['Le théâtre des gobelins', 'Kaïra']],
       ['Cania', ['La voyageuse imprudente', 'Caniablanca', 'Ça en valait la plaine']],
       ['Cauchemar des Ravageurs', ['Démons et merveilles']],
-      ["Île d'Otomaï", ['Le nouveau monde', "L'île des naufragés", 'La grande kradoc', 'Scaéroplane à très grande vitesse', 'Un autre moyen de transport', 'Haute voltige', 'Service de dépannage', 'Sacrée Tourbière']],
+      ["Île d'Otomaï", ['Le nouveau monde', "L'île des naufragés", 'La grande kradoc', 'Scaéroplane à très grande vitesse', 'Un autre moyen de transport', 'Haute voltige', 'Service de dépannage', 'Paulette Pain-bèche la boulangère', 'Polka Merer a besoin de vous', 'La Potion Bulbique', 'Le fils caché', 'La femme perdue', 'Les Chasses de Crocodaille Dandi', 'Sacrée Tourbière']],
       ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne']],
       ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
       ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
@@ -98,7 +98,7 @@ const CANONICAL_OVERRIDES = {
 };
 // Succès : pages servies sous /dofus/succes/<slug> au lieu de /dofus/quetes/<slug>.
 export const SUCCESS_BASE = '/dofus/succes';
-export const SUCCESS_SLUGS = ['la-grande-kradoc', 'haute-voltige'];
+export const SUCCESS_SLUGS = ['la-grande-kradoc', 'haute-voltige', 'service-de-depannage'];
 export const QUEST_SLUG_ALIASES = {
   'dofus-emeraude': 'vert-emeraude',
   'dofus-pourpre': 'pourpre-profond',
@@ -112,6 +112,9 @@ export const QUEST_SLUG_ALIASES = {
   'licircle-des-naufrageacutes': 'l-ile-des-naufragés',
   'l-ile-des-naufrages': 'l-ile-des-naufragés',
   'scaeacuteroplane-agrave-tregraves-grande-vitesse': 'scaeroplane-a-tres-grande-vitesse',
+  'paulette-pain-begraveche-la-boulangegravere': 'paulette-pain-beche-la-boulangere',
+  'le-fils-cacheacute': 'le-fils-cache',
+  'service-de-deacutepannage': 'service-de-depannage',
 };
 
 export const QUEST_LISTING_BANNERS = [
