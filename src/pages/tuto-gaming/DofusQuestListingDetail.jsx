@@ -47,11 +47,11 @@ export default function DofusQuestListingDetail() {
         {details ? <><p>{details.level}</p><ul className="list-disc pl-5 mt-1">{details.prerequisites.map((line) => <li key={line}><RichText text={line} /></li>)}</ul></> : legacy?.prerequisites ? <ul className="list-disc pl-5">{legacy.prerequisites.map((line) => <li key={line}>{line}</li>)}</ul> : FALLBACK}
       </InfoRow>
       <InfoRow label="Positionnement de lancement">{details?.launch || FALLBACK}</InfoRow>
-      <InfoRow label="Récompense">{details?.reward || FALLBACK}</InfoRow>
+      <InfoRow label="Récompenses">{details?.reward || FALLBACK}</InfoRow>
       <InfoRow label="À prévoir">{details?.plan || FALLBACK}</InfoRow>
     </dl></section>
-    <section aria-label="Important" className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 mb-4"><h2 className="font-bold mb-1">IMPORTANT</h2><p className="text-sm">{details?.important || FALLBACK}</p></section>
-    <section aria-label="Étapes" className="rounded-xl border border-border bg-card p-4 mb-3"><h2 className="font-bold mb-2">ÉTAPES</h2>
+    <section aria-label="Important" className="    rounded-xl border border-primary/60 bg-primary/10 shadow-[0_0_18px_hsl(var(--primary)/0.35)] p-4 mb-4"><h2 className="font-bold mb-1">IMPORTANT</h2><p className="text-sm"><RichText text={details?.important || FALLBACK} /></p></section>
+        <section aria-label="Étapes" className="rounded-xl border border-border bg-card p-4 mb-3"><h2 className="font-bold mb-2">TOUTES LES ÉTAPES</h2>
       {details ? <ol className="list-decimal pl-5 text-sm space-y-2">{details.steps.map((step) => <li key={step}><RichText text={step} /></li>)}</ol> : legacy?.steps ? <ul className="list-disc pl-5 text-sm space-y-1">{legacy.steps.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="text-sm text-muted-foreground">{FALLBACK}</p>}
     </section>    {related.length > 0 && <section className="mt-6"><h2 className="font-bold mb-2">Autres quêtes : {quest.category}</h2><ul className="flex flex-wrap gap-2 text-sm">{related.map((other) => <li key={other.slug}><Link to={questListingPath(other.slug)} className="inline-block rounded-lg bg-secondary px-3 py-1 hover:underline">{other.title}</Link></li>)}</ul></section>}
     <div className="flex flex-wrap gap-2 mt-8 text-sm font-semibold">

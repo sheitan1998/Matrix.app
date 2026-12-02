@@ -22,7 +22,7 @@ const RAW_SECTIONS = [
       ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne']],
       ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
       ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
-      ['Incarnam', ["En route pour l'aventure", 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam']],
+      ['Incarnam', ["En route pour l'aventure", 'Réponses à tout', 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam']],
       ['Montagne des Koalaks', ['Convoyeur de fond en comble']],
       ["Royaume d'Amakna", ['Le vallon du château', 'Destinations Aventure', 'Être plus royaliste que le roi', 'Léchage de bottes', "L'arbre qui cache la forêt"]],
       ['Nimotopia', ['La chasse aux chasseurs']],
@@ -104,6 +104,7 @@ export const QUEST_SLUG_ALIASES = {
   'dofus-ebene': 'noir-debene',
   'chasse-au-tresor-archeologique': 'chasse-au-tresor-archeologique-tablette-de-totankama',
   'je-revais-dun-autre-monde': 'je-revais-dun-autre-monde-nebuleux',
+  'l-anneau-de-tous-les-dangers': 'lanneau-de-tous-les-dangers',
 };
 
 export const QUEST_LISTING_BANNERS = [

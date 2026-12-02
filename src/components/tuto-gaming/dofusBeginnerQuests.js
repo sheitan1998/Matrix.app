@@ -1,10 +1,10 @@
 // Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
 const q = (slug) => (title) => `[${title}](/dofus/quetes/${slug})`;
-const BIEN_DEBUTER = q('bien-debuter')('Bien débuter');
 const PREMIERS_PAS = q('premiers-pas')('Premiers pas');
 const PREMIERES_ARMES = q('premieres-armes')('Premières armes');
 const ANNEAU = q('lanneau-de-tous-les-dangers')("L'anneau de tous les dangers");
 const REGARD = q('sous-le-regard-des-dieux')('Sous le regard des dieux');
+const REPONSES = q('reponses-a-tout')('Réponses à tout');
 const EN_ROUTE = q('en-route-pour-laventure')("En route pour l'aventure");
 const MILICE = q('service-dans-la-milice')('Service dans la milice');
 const CITOYEN = q('un-citoyen-modele')('Un citoyen modèle');
@@ -23,44 +23,64 @@ export const BEGINNER_QUESTS = {
   },
   'premiers-pas': {
     level: 'Niveau 1 et +',
-    prerequisites: [`Quête : ${BIEN_DEBUTER}.`],
-    launch: "Devant la statue du Dieu de votre classe / salle d'entraînement du Temple céleste (Ganymède).",
-    reward: 'Aucun.',
-    plan: '1 x combat (seul) contre un Poutch Céleste.',
-    important: 'Pensez à bien vous placer sur une case bleue avant de lancer le combat contre le Poutch Céleste et à reparler à Ganymède une fois terminé.',
-    steps: ['Passer sur la map à droite et parler à Ganymède.', 'Cliquer sur le Poutch Céleste, se placer sur une case bleue, valider le combat et le vaincre.', `Reparler à Ganymède, valider les récompenses/succès en attente et répartir les points pour débloquer ${PREMIERES_ARMES}.`],
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Devant la statue du Dieu de votre classe (Tutoriel guidé).',
+    reward: 'Aucune',
+    plan: '1 x combat (seul)',
+    important: "Cette quête fait partie du tutoriel guidé (suite linéaire de 4 quêtes en parallèle de la quête Bien débuter). Le tutoriel guidé peut être passé à tout moment via le bouton en haut à droite après le premier dialogue (attention : quitter le tutoriel empêche d'y revenir et valide automatiquement les quêtes liées dans le journal). Pour les personnages créés avant la 3.6, la quête se valide directement au fond du Temple Céleste d'Incarnam sur la map du Dofusarium en [1,1].",
+    steps: [
+      'Dès votre incarnation devant la statue de votre Dieu, écoutez la Voix mystérieuse et avancez de 3 cases devant vous pour valider l\'apprentissage du déplacement.',
+      'Reparlez à la Voix mystérieuse qui vous présente la statue de votre Dieu et évoque les Dofus, puis changez de map en allant sur la droite.',
+      'Parlez à Ganymède qui vous accueille sur Incarnam et vous propose un premier entraînement.',
+      'Cliquez sur le Poutch Céleste pour lancer le combat (combat solo très simple : utilisez vos sorts, le Poutch ne réplique pas).',
+      `Une fois le Poutch vaincu, la quête se termine et débloque la quête suivante : ${PREMIERES_ARMES}.`,
+    ],
   },
   'premieres-armes': {
     level: 'Niveau 1 et +',
-    prerequisites: [`Quête : ${PREMIERS_PAS}.`],
-    launch: 'Dans le tutoriel guidé du Temple céleste (Ganymède).',
-    reward: 'Premiers équipements et bouclier (Aucun pour le succès de base).',
-    plan: '1 x combat (seul).',
-    important: "Pour les personnes ayant déjà un personnage avant la 3.6, vous pouvez valider cette quête en allant simplement tout au fond du Temple Céleste d'Incarnam sur la map du Dofusarium en [1,1].",
+    prerequisites: [`Quête prérequise : ${PREMIERS_PAS}.`],
+    launch: 'Dans le tutoriel guidé du Temple Céleste (auprès de Ganymède).',
+    reward: 'Aucune',
+    plan: '1 x combat (seul)',
+    important: "Pour les personnages créés avant la 3.6, vous pouvez valider cette quête directement en allant tout au fond du Temple Céleste d'Incarnam sur la map du Dofusarium en [1,1].",
     steps: [
-      'Après avoir mis une rouste au poutch, reparlez à Ganymède qui vous félicite et vous confie vos premiers équipements.',
-      'Ouvrez votre inventaire à l\'aide du bouton en forme de sac (ou du raccourci I) et équipez tous les items qu\'il vous a donnés (coiffe, cape, amulette, bague, ceinture, bottes).',
-      'Une fois bien équipé, allez sur la prochaine map directement à droite pour combattre deux monstres (Bouftou Céleste et Tiboufton Céleste en un seul combat).',
-      `Lancez le combat contre le Bouftou Céleste et le Tiboufton Céleste et tentez d'en sortir victorieux. En terminant le combat vous droperez le bouclier qui va avec votre panoplie, puis enchaînez sur ${ANNEAU}.`,
+      'Après avoir vaincu le Poutch, reparlez à Ganymède qui vous félicite et vous remet vos premiers équipements (coiffe, cape, amulette, bague, ceinture, bottes).',
+      'Ouvrez votre inventaire (icône sac ou raccourci I) et équipez tous les objets reçus.',
+      'Une fois équipé, passez sur la map directement à droite pour affronter deux monstres.',
+      'Lancez et remportez le combat solo contre le Bouftou Céleste et le Tiboufton Céleste (vous dropez le bouclier assorti à votre panoplie à la fin du combat).',
+      'Reparlez à Ganymède pour valider la quête et débloquer le succès Premier temps. Récupérez la récompense du succès et ouvrez l\'onglet des caractéristiques à droite pour répartir vos points.',
+      `Poursuivez avec la quête suivante : ${ANNEAU}.`,
     ],
   },
   'lanneau-de-tous-les-dangers': {
     level: 'Niveau 1 et +',
-    prerequisites: [`Quête : ${PREMIERES_ARMES}.`],
-    launch: 'Temple céleste / Incarnam (Ganymède / Maître Hoboulo).',
-    reward: "XP et découverte de la récolte / artisanat.",
-    plan: "Récolte de ressources locales (Blé, Ortie, Frêne, Fer, Goujon) et craft à l'atelier.",
-    important: "Suivez bien les indications de récolte et de craft pour fabriquer l'anneau avant de valider la suite.",
-    steps: ['Récolter une ressource de chaque métier indiqué dans la salle.', "Se rendre à l'atelier, double-cliquer sur la recette et cliquer sur fusionner pour fabriquer l'anneau.", `Valider auprès des PNJ pour débloquer ${REGARD}.`],
+    prerequisites: [`Quête prérequise : ${PREMIERES_ARMES}.`],
+    launch: 'Dans le tutoriel guidé du Temple Céleste (auprès de Ganymède puis Maître Hoboulo).',
+    reward: 'Aucune',
+    plan: "Récolte de ressources de base et confection d'un anneau à l'atelier.",
+    important: "Aucun prérequis de métier préalable n'est nécessaire : toutes les ressources se récoltent directement dans la salle auprès de Maître Hoboulo.",
+    steps: [
+      'Parlez à Ganymède pour lancer la leçon suivante, puis allez sur la map à droite pour parler à Maître Hoboulo qui vous initie aux métiers et vous demande de fabriquer un anneau.',
+      'Récoltez 1 ressource de chaque type directement dans la salle (positions indiquées sur la map) jusqu\'à obtenir dans votre inventaire : 1 x Ortie, 1 x Goujon, 1 x Bois de Frêne, 1 x Fer, 1 x Blé.',
+      "Approchez-vous de l'atelier dans la salle, double-cliquez sur la recette de l'anneau à gauche pour placer automatiquement les ressources dans les cases, puis cliquez sur Fusionner.",
+      `Reparlez à Maître Hoboulo pour lui montrer votre anneau : la quête se termine et en poursuivant le dialogue vous débloquez la quête suivante : ${REGARD}.`,
+    ],
   },
   'sous-le-regard-des-dieux': {
     level: 'Niveau 1 et +',
-    prerequisites: [`Quête : ${ANNEAU}.`],
-    launch: 'Temple céleste (Maître Hoboulo / Maître Darm).',
-    reward: "Épée de départ, accès à la suite d'Incarnam et Trousseau de Clef via le succès associé.",
-    plan: '1 x combat (seul) épaulé par Maître Darm.',
-    important: "Tant que vous êtes novice à l'entrée du temple, vous pouvez encore changer de classe auprès d'Andrée Inkarnay avant de quitter le tutoriel.",
-    steps: ['Parler à Maître Darm puis engager le combat contre les monstres de la salle.', 'Reparler à Maître Darm puis à Ganymède.', `Poursuivre vers ${EN_ROUTE}.`],
+    prerequisites: [`Quête prérequise : ${ANNEAU}.`],
+    launch: 'Dans le tutoriel guidé du Temple Céleste (auprès de Maître Hoboulo).',
+    reward: 'Aucune (débloque le succès Sur de bonnes bases offrant le Trousseau de Clef, utilisable une fois par semaine pour entrer dans tous les donjons sans clef).',
+    plan: '1 x combat (seul, accompagné de Maître Darm)',
+    important: `Tant que vous restez novice, vous pouvez changer de classe à volonté auprès d'Andrée Inkarnay à l'entrée du Temple Céleste. À l'issue de cette quête, Ganymède vous oriente vers la suite des Dofus avec la quête ${REPONSES}.`,
+    steps: [
+      'Parlez à Maître Hoboulo pour lancer la quête : il vous invite à éprouver votre équipement en combat aux côtés de Maître Darm.',
+      'Passez dans la salle de combat à droite et parlez à Maître Darm, qui vous propose d\'affronter un groupe ensemble.',
+      'Parlez au Chafer Éclaireur Céleste en face de vous et choisissez « Engager le combat contre les trois monstres ».',
+      'Remportez le combat contre les Chafers Célestes avec l\'aide de Maître Darm (qui dispose de fortes résistances pour vous soutenir).',
+      'Une fois les monstres vaincus, reparlez à Maître Darm qui vous félicite, puis discutez avec Ganymède qui réapparaît.',
+      `Validez la quête auprès de Ganymède : vous débloquez le succès Sur de bonnes bases (et le Trousseau de Clef), et vous pouvez enchaîner sur la suite vers les Dofus : ${REPONSES}.`,
+    ],
   },
   'en-route-pour-laventure': {
     level: 'Niveau 1 à 20',
