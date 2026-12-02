@@ -212,6 +212,7 @@ const AuthenticatedApp = () => {
         <Route path="/dofus/quetes" element={<DofusQuestListingPage />} />
         <Route path="/dofus/quetes/:slug" element={<DofusQuestListingDetail />} />
         <Route path="/dofus/quete/:slug" element={<DofusQuestListingDetail />} />
+        <Route path="/dofus/succes/:slug" element={<DofusQuestListingDetail />} />
         <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
         <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
         <Route path="/rocket-league" element={<RocketLeague />} />

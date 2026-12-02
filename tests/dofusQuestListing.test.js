@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {BEGINNER_QUESTS} from '../src/components/tuto-gaming/dofusBeginnerQuests.js';
-import {ALL_LISTED_QUESTS,QUEST_LISTING,findListedQuest,resolveQuestSlug,searchListedQuests,slugify} from '../src/components/tuto-gaming/dofusQuestListing.js';
+import {ALL_LISTED_QUESTS,QUEST_LISTING,findListedQuest,questListingPath,resolveQuestSlug,searchListedQuests,slugify} from '../src/components/tuto-gaming/dofusQuestListing.js';
 
 test('quest listing has 4 sections and unique slugs even for homonyms',()=>{
   assert.equal(QUEST_LISTING.length,4);
@@ -44,6 +44,18 @@ test('beginner quest pages are complete and every internal quest link resolves',
     assert.ok(findListedQuest(slug),slug);
     for(const k of ['level','launch','reward','plan','important'])assert.ok(d[k],slug+' '+k);
     assert.ok(d.steps.length>0&&d.prerequisites.length>0,slug);
-    for(const m of JSON.stringify(d).matchAll(/\]\(\/dofus\/quetes\/([a-z0-9-]+)\)/g))assert.ok(findListedQuest(m[1]),slug+' -> '+m[1]);
+    for(const m of JSON.stringify(d).matchAll(/\]\(\/dofus\/(?:quetes|succes)\/([a-z0-9\u00e0-\u00ff-]+)\)/g))assert.ok(findListedQuest(m[1]),slug+' -> '+m[1]);
   }
+});
+test('Otomai quests/successes: success routes, accented slug and 301 aliases',async()=>{
+  assert.ok(findListedQuest('l-ile-des-naufragés'));
+  assert.equal(resolveQuestSlug('l-ile-des-naufrages'),'l-ile-des-naufragés');
+  assert.equal(resolveQuestSlug('licircle-des-naufrageacutes'),'l-ile-des-naufragés');
+  assert.equal(resolveQuestSlug('scaeacuteroplane-agrave-tregraves-grande-vitesse'),'scaeroplane-a-tres-grande-vitesse');
+  assert.equal(questListingPath('haute-voltige'),'/dofus/succes/haute-voltige');
+  assert.equal(questListingPath('le-nouveau-monde'),'/dofus/quetes/le-nouveau-monde');
+  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+  assert.match(app,/path="\/dofus\/succes\/:slug"/);
+  const redirects=await readFile(new URL('../public/_redirects',import.meta.url),'utf8');
+  for(const r of ['/dofus/quetes/la-grande-kradoc  /dofus/succes/la-grande-kradoc','/dofus/quetes/haute-voltige  /dofus/succes/haute-voltige','/dofus/quetes/licircle-des-naufrageacutes  /dofus/quetes/l-ile-des-naufragés','/dofus/quetes/scaeacuteroplane-agrave-tregraves-grande-vitesse  /dofus/quetes/scaeroplane-a-tres-grande-vitesse'])assert.ok(redirects.includes(r+'  301'),r);
 });
