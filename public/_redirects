@@ -18,6 +18,7 @@
 /dofus/quetes/dofus-ebene  /dofus/quetes/noir-debene  301
 /dofus/quetes/chasse-au-tresor-archeologique  /dofus/quetes/chasse-au-tresor-archeologique-tablette-de-totankama  301
 /dofus/quetes/je-revais-dun-autre-monde  /dofus/quetes/je-revais-dun-autre-monde-nebuleux  301
+/dofus/quetes/l-anneau-de-tous-les-dangers  /dofus/quetes/lanneau-de-tous-les-dangers  301
 
 # Fallback SPA (routes React)
 /*            /index.html       200
