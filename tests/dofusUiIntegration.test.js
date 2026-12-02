@@ -70,7 +70,7 @@ test('Dofus Quêtes entry opens the quest listing by achievement and legacy ques
   assert.match(source,/\['map', 'Carte'\]\];/);
   assert.match(source,/role="tablist"/);
   assert.match(source,/ArrowLeft', 'ArrowRight', 'Home', 'End/);
-  assert.match(source,/<Link to="\/dofus\/quetes-par-succes"[^>]*>Quêtes<\/Link>/);
+  assert.match(source,/<Link to="\/dofus\/quetes"[^>]*>Quêtes<\/Link>/);
   assert.doesNotMatch(source,/DofusAchievements|DofusQuests|xpSources/);
   for(const file of ['DofusQuests','DofusQuestDetail','DofusAchievements','DofusAchievementDetail','DofusXpCalculator','DofusPrerequisiteTree'])assert.equal(existsSync(new URL('../src/components/tuto-gaming/'+file+'.jsx',import.meta.url)),false,file);
 });

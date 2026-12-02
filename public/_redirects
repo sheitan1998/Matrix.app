@@ -6,5 +6,18 @@
 /assets/*     /assets/:splat     200
 /icons/*      /icons/:splat      200
 
+# Quetes Dofus : URL canonique /dofus/quetes/<slug> (les alias et anciens slugs
+# sont resolus cote client par la page de detail).
+/dofus/quetes-par-succes  /dofus/quetes  301
+/dofus/quete/*  /dofus/quetes/:splat  301
+/dofus/quetes/dofus-emeraude  /dofus/quetes/vert-emeraude  301
+/dofus/quetes/dofus-pourpre  /dofus/quetes/pourpre-profond  301
+/dofus/quetes/dofus-turquoise  /dofus/quetes/bleu-turquoise  301
+/dofus/quetes/dofus-ocre  /dofus/quetes/ocre-dambre  301
+/dofus/quetes/dofus-ivoire  /dofus/quetes/blanc-ivoire  301
+/dofus/quetes/dofus-ebene  /dofus/quetes/noir-debene  301
+/dofus/quetes/chasse-au-tresor-archeologique  /dofus/quetes/chasse-au-tresor-archeologique-tablette-de-totankama  301
+/dofus/quetes/je-revais-dun-autre-monde  /dofus/quetes/je-revais-dun-autre-monde-nebuleux  301
+
 # Fallback SPA (routes React)
 /*            /index.html       200
