@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {buildDofusMarkers,clusterResourceMarkers,enumerateWorldTiles,gamePositionToLeaflet,worldTileIndex} from '../src/components/tuto-gaming/dofusMapData.js';
 
 test('full-body artwork component crops official sprite by selected gender',async()=>{
@@ -51,7 +52,7 @@ test('world tile helpers fill the initial bank without index gaps',()=>{
 test('map helpers transform coordinates, filter resources, cluster density and retain positioned NPC fixtures',()=>{
   const world={originX:0,originY:0,mapWidth:1,mapHeight:1,totalWidth:1000,totalHeight:1000,minScale:0.2};
   const resources=[
-    {id:303,name:'Bois de Frêne',jobId:2,jobName:'Bûcheron',count:28},
+    {id:303,name:'Bois de FrÃªne',jobId:2,jobName:'BÃ»cheron',count:28},
     {id:312,name:'Fer',jobId:24,jobName:'Mineur',count:8},
   ];
   const areas=[{id:1,name:'Zone',center:{x:2,y:3},dungeonPosition:{x:4,y:5},dungeonId:9,resources,resourceCount:36,harvestableCount:2,npcs:[{id:7,name:'Kerubim'}],npcCount:1}];
@@ -64,24 +65,12 @@ test('map helpers transform coordinates, filter resources, cluster density and r
   assert.equal(clusterResourceMarkers(markers,0).length,3);
 });
 
-test('Dofus navigation exposes keyboard tabs for achievements and quests',async()=>{
+test('Dofus Quêtes entry opens the quest listing by achievement and legacy quest UI is gone',async()=>{
   const source=await readFile(new URL('../src/pages/tuto-gaming/Dofus.jsx',import.meta.url),'utf8');
-  assert.match(source,/\['map','Carte'\],\['achievements','Succès'\],\['quests','Quêtes'\]/);
+  assert.match(source,/\['map', 'Carte'\]\];/);
   assert.match(source,/role="tablist"/);
-  assert.match(source,/ArrowLeft','ArrowRight','Home','End/);
-  assert.match(source,/DofusAchievements/);
-  assert.match(source,/DofusQuests/);
-});
-
-test('progression catalogues paginate and expose loading, error and empty states',async()=>{
-  const achievements=await readFile(new URL('../src/components/tuto-gaming/DofusAchievements.jsx',import.meta.url),'utf8');
-  const quests=await readFile(new URL('../src/components/tuto-gaming/DofusQuests.jsx',import.meta.url),'utf8');
-  assert.match(achievements,/const PAGE_SIZE=24/);
-  assert.match(achievements,/query\.isFetching/);
-  assert.match(achievements,/query\.isError/);
-  assert.match(achievements,/Aucun succès/);
-  assert.match(quests,/const PAGE_SIZE=24/);
-  assert.match(quests,/DofusPrerequisiteTree/);
-  assert.match(quests,/DofusXpCalculator/);
-  assert.match(quests,/aucun champ de série distinct/);
+  assert.match(source,/ArrowLeft', 'ArrowRight', 'Home', 'End/);
+  assert.match(source,/<Link to="\/dofus\/quetes-par-succes"[^>]*>Quêtes<\/Link>/);
+  assert.doesNotMatch(source,/DofusAchievements|DofusQuests|xpSources/);
+  for(const file of ['DofusQuests','DofusQuestDetail','DofusAchievements','DofusAchievementDetail','DofusXpCalculator','DofusPrerequisiteTree'])assert.equal(existsSync(new URL('../src/components/tuto-gaming/'+file+'.jsx',import.meta.url)),false,file);
 });
