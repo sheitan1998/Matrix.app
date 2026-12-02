@@ -105,6 +105,8 @@ const FortniteShop = lazy(() => import('@/pages/fortnite/FortniteShop'));
 const FortniteCosmetics = lazy(() => import('@/pages/fortnite/FortniteCosmetics'));
 const FortniteStats = lazy(() => import('@/pages/fortnite/FortniteStats'));
 const Dofus = lazy(() => import('@/pages/tuto-gaming/Dofus'));
+const DofusQuestListingPage = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingPage'));
+const DofusQuestListingDetail = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingDetail'));
 const GTA6 = lazy(() => import('@/pages/tuto-gaming/GTA6'));
 const Rust = lazy(() => import('@/pages/tuto-gaming/Rust'));
 const Valheim = lazy(() => import('@/pages/tuto-gaming/Valheim'));
@@ -207,6 +209,8 @@ const AuthenticatedApp = () => {
         <Route path="/fortnite-cosmetics/:cosmeticId" element={<FortniteCosmetics />} />
         <Route path="/fortnite-stats" element={<FortniteStats />} />
         <Route path="/dofus" element={<Dofus />} />
+        <Route path="/dofus/quetes-par-succes" element={<DofusQuestListingPage />} />
+        <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
         <Route path="/rocket-league" element={<RocketLeague />} />
         <Route path="/creator/:username" element={<CreatorProfile />} />
         <Route path="/page/:slug" element={<DynamicPage />} />

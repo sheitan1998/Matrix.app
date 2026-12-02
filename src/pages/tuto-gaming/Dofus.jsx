@@ -36,6 +36,7 @@ export default function Dofus() {
   return <main className="min-h-screen bg-background text-foreground px-4 py-6"><div className="max-w-7xl mx-auto">
     <Link to="/tuto-gaming" className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-5"><ArrowLeft className="w-4 h-4" />Retour au Hub</Link>
     <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, builder de stuff, classes et sorts : </p>
+        <Link to="/dofus/quetes-par-succes" className="inline-block mb-6 text-sm font-semibold text-primary underline">Listing des quêtes par succès</Link>
     <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}</nav>
     {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder /></div>}
     {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-labelledby="dofus-tab-classes"><DofusClasses /></div>}
