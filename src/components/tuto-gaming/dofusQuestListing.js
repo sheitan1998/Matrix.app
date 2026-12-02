@@ -86,7 +86,25 @@ const RAW_SECTIONS = [
   },
 ];
 
-export const QUEST_LISTING_BASE = '/dofus/quetes-par-succes';
+export const QUEST_LISTING_BASE = '/dofus/quetes';
+export const LEGACY_QUEST_LISTING_BASE = '/dofus/quetes-par-succes';
+export const QUEST_SINGULAR_BASE = '/dofus/quete';
+
+// Slugs canoniques du catalogue non deductibles du titre, et alias historiques (301).
+const CANONICAL_OVERRIDES = {
+  'chasse au tresor archeologique': 'chasse-au-tresor-archeologique-tablette-de-totankama',
+  'je revais d un autre monde': 'je-revais-dun-autre-monde-nebuleux',
+};
+export const QUEST_SLUG_ALIASES = {
+  'dofus-emeraude': 'vert-emeraude',
+  'dofus-pourpre': 'pourpre-profond',
+  'dofus-turquoise': 'bleu-turquoise',
+  'dofus-ocre': 'ocre-dambre',
+  'dofus-ivoire': 'blanc-ivoire',
+  'dofus-ebene': 'noir-debene',
+  'chasse-au-tresor-archeologique': 'chasse-au-tresor-archeologique-tablette-de-totankama',
+  'je-revais-dun-autre-monde': 'je-revais-dun-autre-monde-nebuleux',
+};
 
 export const QUEST_LISTING_BANNERS = [
   { id: 'nowel', title: 'Île de Nowel', text: "L'événement de fin d'année est en cours.", cta: 'Voir le guide complet' },
@@ -108,6 +126,10 @@ export function slugify(value) {
   return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[œŒ]/g, 'oe').replace(/[æÆ]/g, 'ae').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'quete';
 }
 
+export function questSlug(value) {
+  return slugify(String(value).replace(/['\u2019]/g, ''));
+}
+
 function parseEntry(raw) {
   const [title, note = '', badge = ''] = raw.split(' ~ ').map((part) => part.trim());
   return { title, note, badge };
@@ -115,6 +137,7 @@ function parseEntry(raw) {
 
 export function buildQuestListing(rawSections = RAW_SECTIONS) {
   const used = new Set();
+  const usedLegacy = new Set();
   return rawSections.map((section) => ({
     ...section,
     categories: section.categories.map(([name, entries]) => {
@@ -125,11 +148,17 @@ export function buildQuestListing(rawSections = RAW_SECTIONS) {
       for (const raw of entries) {
         if (raw.startsWith('# ')) { current = { name: raw.slice(2), quests: [] }; groups.push(current); continue; }
         const entry = parseEntry(raw);
-        const base = `${section.id}-${categorySlug}-${slugify(entry.title + (entry.note ? ` ${entry.note}` : ''))}`;
+        const legacyBase = `${section.id}-${categorySlug}-${slugify(entry.title + (entry.note ? ` ${entry.note}` : ''))}`;
+        let legacySlug = legacyBase;
+        for (let n = 2; usedLegacy.has(legacySlug); n += 1) legacySlug = `${legacyBase}-${n}`;
+        usedLegacy.add(legacySlug);
+        const plain = questSlug(entry.title);
+        let base = CANONICAL_OVERRIDES[slugify(entry.title).replace(/-/g, ' ')] || plain;
+        if (used.has(base)) base = `${plain}-${categorySlug}`;
         let slug = base;
         for (let n = 2; used.has(slug); n += 1) slug = `${base}-${n}`;
         used.add(slug);
-        current.quests.push({ ...entry, slug, sectionId: section.id, sectionTitle: section.title, category: name, group: current.name });
+        current.quests.push({ ...entry, slug, legacySlug, sectionId: section.id, sectionTitle: section.title, category: name, group: current.name });
       }
       const visible = groups.filter((group) => group.quests.length);
       return { name, slug: categorySlug, groups: visible, quests: visible.flatMap((group) => group.quests) };
@@ -141,6 +170,10 @@ export const QUEST_LISTING = buildQuestListing();
 export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.categories.flatMap((category) => category.quests));
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 export const questListingPath = (slug) => `${QUEST_LISTING_BASE}/${slug}`;
+
+export function resolveQuestSlug(slug) {
+  return QUEST_SLUG_ALIASES[slug] || ALL_LISTED_QUESTS.find((quest) => quest.legacySlug === slug)?.slug || null;
+}
 
 export function searchListedQuests(query, listing = QUEST_LISTING) {
   const needle = slugify(query).replace(/-/g, ' ');

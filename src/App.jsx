@@ -209,7 +209,10 @@ const AuthenticatedApp = () => {
         <Route path="/fortnite-cosmetics/:cosmeticId" element={<FortniteCosmetics />} />
         <Route path="/fortnite-stats" element={<FortniteStats />} />
         <Route path="/dofus" element={<Dofus />} />
-        <Route path="/dofus/quetes-par-succes" element={<DofusQuestListingPage />} />
+        <Route path="/dofus/quetes" element={<DofusQuestListingPage />} />
+        <Route path="/dofus/quetes/:slug" element={<DofusQuestListingDetail />} />
+        <Route path="/dofus/quete/:slug" element={<DofusQuestListingDetail />} />
+        <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
         <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
         <Route path="/rocket-league" element={<RocketLeague />} />
         <Route path="/creator/:username" element={<CreatorProfile />} />
