@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {BEGINNER_QUESTS} from '../src/components/tuto-gaming/dofusBeginnerQuests.js';
 import {ALL_LISTED_QUESTS,QUEST_LISTING,findListedQuest,resolveQuestSlug,searchListedQuests,slugify} from '../src/components/tuto-gaming/dofusQuestListing.js';
 
 test('quest listing has 4 sections and unique slugs even for homonyms',()=>{
@@ -37,4 +38,12 @@ test('quest listing routes are registered',async()=>{
   assert.match(app,/path="\/dofus\/quetes-par-succes\/:slug"/);
   const redirects=await readFile(new URL('../public/_redirects',import.meta.url),'utf8');
   assert.match(redirects,/\/dofus\/quete\/\*\s+\/dofus\/quetes\/:splat\s+301/);
+});
+test('beginner quest pages are complete and every internal quest link resolves',()=>{
+  for(const [slug,d] of Object.entries(BEGINNER_QUESTS)){
+    assert.ok(findListedQuest(slug),slug);
+    for(const k of ['level','launch','reward','plan','important'])assert.ok(d[k],slug+' '+k);
+    assert.ok(d.steps.length>0&&d.prerequisites.length>0,slug);
+    for(const m of JSON.stringify(d).matchAll(/\]\(\/dofus\/quetes\/([a-z0-9-]+)\)/g))assert.ok(findListedQuest(m[1]),slug+' -> '+m[1]);
+  }
 });

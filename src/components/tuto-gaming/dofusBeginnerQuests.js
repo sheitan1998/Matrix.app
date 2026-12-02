@@ -1,0 +1,188 @@
+// Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
+const q = (slug) => (title) => `[${title}](/dofus/quetes/${slug})`;
+const BIEN_DEBUTER = q('bien-debuter')('Bien débuter');
+const PREMIERS_PAS = q('premiers-pas')('Premiers pas');
+const PREMIERES_ARMES = q('premieres-armes')('Premières armes');
+const ANNEAU = q('lanneau-de-tous-les-dangers')("L'anneau de tous les dangers");
+const REGARD = q('sous-le-regard-des-dieux')('Sous le regard des dieux');
+const EN_ROUTE = q('en-route-pour-laventure')("En route pour l'aventure");
+const MILICE = q('service-dans-la-milice')('Service dans la milice');
+const CITOYEN = q('un-citoyen-modele')('Un citoyen modèle');
+const LARRON = q('loccasion-fait-le-larron')("L'occasion fait le larron");
+const MERCENAIRE = q('mercenaire-dacier')("Mercenaire d'acier");
+
+export const BEGINNER_QUESTS = {
+  'bien-debuter': {
+    level: 'Niveau 1 et +',
+    prerequisites: ['Aucun prérequis de quête.'],
+    launch: 'Temple céleste (tutoriel guidé, auprès de Ganymède).',
+    reward: "Initiation au jeu / progression du tutoriel guidé.",
+    plan: "Tutoriel guidé de prise en main (skip possible en haut à droite après le premier dialogue ; passage direct possible via le fond du Temple Céleste d'Incarnam en [1,1] pour les personnages d'avant la 3.6).",
+    important: "Si vous avez déjà un personnage créé avant la 3.6, vous pouvez passer / valider l'accès au fond du Temple Céleste d'Incarnam sur la map du Dofusarium en [1,1].",
+    steps: ['Démarrer le tutoriel guidé et parler à Ganymède.', `Suivre les indications d'interface, de déplacement et d'initiation pour enchaîner sur ${PREMIERS_PAS}.`],
+  },
+  'premiers-pas': {
+    level: 'Niveau 1 et +',
+    prerequisites: [`Quête : ${BIEN_DEBUTER}.`],
+    launch: "Devant la statue du Dieu de votre classe / salle d'entraînement du Temple céleste (Ganymède).",
+    reward: 'Aucun.',
+    plan: '1 x combat (seul) contre un Poutch Céleste.',
+    important: 'Pensez à bien vous placer sur une case bleue avant de lancer le combat contre le Poutch Céleste et à reparler à Ganymède une fois terminé.',
+    steps: ['Passer sur la map à droite et parler à Ganymède.', 'Cliquer sur le Poutch Céleste, se placer sur une case bleue, valider le combat et le vaincre.', `Reparler à Ganymède, valider les récompenses/succès en attente et répartir les points pour débloquer ${PREMIERES_ARMES}.`],
+  },
+  'premieres-armes': {
+    level: 'Niveau 1 et +',
+    prerequisites: [`Quête : ${PREMIERS_PAS}.`],
+    launch: 'Dans le tutoriel guidé du Temple céleste (Ganymède).',
+    reward: 'Premiers équipements et bouclier (Aucun pour le succès de base).',
+    plan: '1 x combat (seul).',
+    important: "Pour les personnes ayant déjà un personnage avant la 3.6, vous pouvez valider cette quête en allant simplement tout au fond du Temple Céleste d'Incarnam sur la map du Dofusarium en [1,1].",
+    steps: [
+      'Après avoir mis une rouste au poutch, reparlez à Ganymède qui vous félicite et vous confie vos premiers équipements.',
+      'Ouvrez votre inventaire à l\'aide du bouton en forme de sac (ou du raccourci I) et équipez tous les items qu\'il vous a donnés (coiffe, cape, amulette, bague, ceinture, bottes).',
+      'Une fois bien équipé, allez sur la prochaine map directement à droite pour combattre deux monstres (Bouftou Céleste et Tiboufton Céleste en un seul combat).',
+      `Lancez le combat contre le Bouftou Céleste et le Tiboufton Céleste et tentez d'en sortir victorieux. En terminant le combat vous droperez le bouclier qui va avec votre panoplie, puis enchaînez sur ${ANNEAU}.`,
+    ],
+  },
+  'lanneau-de-tous-les-dangers': {
+    level: 'Niveau 1 et +',
+    prerequisites: [`Quête : ${PREMIERES_ARMES}.`],
+    launch: 'Temple céleste / Incarnam (Ganymède / Maître Hoboulo).',
+    reward: "XP et découverte de la récolte / artisanat.",
+    plan: "Récolte de ressources locales (Blé, Ortie, Frêne, Fer, Goujon) et craft à l'atelier.",
+    important: "Suivez bien les indications de récolte et de craft pour fabriquer l'anneau avant de valider la suite.",
+    steps: ['Récolter une ressource de chaque métier indiqué dans la salle.', "Se rendre à l'atelier, double-cliquer sur la recette et cliquer sur fusionner pour fabriquer l'anneau.", `Valider auprès des PNJ pour débloquer ${REGARD}.`],
+  },
+  'sous-le-regard-des-dieux': {
+    level: 'Niveau 1 et +',
+    prerequisites: [`Quête : ${ANNEAU}.`],
+    launch: 'Temple céleste (Maître Hoboulo / Maître Darm).',
+    reward: "Épée de départ, accès à la suite d'Incarnam et Trousseau de Clef via le succès associé.",
+    plan: '1 x combat (seul) épaulé par Maître Darm.',
+    important: "Tant que vous êtes novice à l'entrée du temple, vous pouvez encore changer de classe auprès d'Andrée Inkarnay avant de quitter le tutoriel.",
+    steps: ['Parler à Maître Darm puis engager le combat contre les monstres de la salle.', 'Reparler à Maître Darm puis à Ganymède.', `Poursuivre vers ${EN_ROUTE}.`],
+  },
+  'en-route-pour-laventure': {
+    level: 'Niveau 1 à 20',
+    prerequisites: [`Quête : ${REGARD}.`],
+    launch: "Incarnam (trame principale d'Incarnam).",
+    reward: "23 168 XP, 280 Kamas, 5 x Relique d'Incarnam, 5 x Plume Chimérique, 5 x Feu Intérieur, 5 x Bave de Bouftou.",
+    plan: '4 x combats (seul) et 1 x combat (seul) évitable.',
+    important: "Vous pouvez faire les quêtes annexes d'Incarnam en parallèle de la trame principale avant de descendre vers Astrub.",
+    steps: [
+      'Enchaîner les quêtes principales de la série (Réponses à tout, Le village dans les nuages, Espoirs et tragédies, Dans la gueule du Milimilou, Destination Astrub).',
+      `Effectuer en parallèle ${q('pousse-par-le-vent')('Poussé par le vent')}, ${MILICE}, ${q('cest-le-metier-qui-rentre')("C'est le métier qui rentre")} et ${q('ramdam-sur-incarnam')('Ramdam sur Incarnam')}, puis rejoindre ${CITOYEN} à Astrub.`,
+    ],
+  },
+  'pousse-par-le-vent': {
+    level: 'Niveau 1 à 20 (débutant Incarnam)',
+    prerequisites: [`Quête : ${EN_ROUTE}.`],
+    launch: 'Incarnam [-1,-3] (Ternette).',
+    reward: "XP, Kamas et ressources d'Incarnam.",
+    plan: "Découverte du Zaap ([2,-5]) et observation des vestiges d'Incarnam.",
+    important: "Activez bien le Zaap en [2,-5] lors de votre passage pour faciliter vos déplacements sur l'île.",
+    steps: ['Parler à Ternette en [-1,-3], aller voir Xélora Fistol en [2,-5] et examiner le Zaap.', 'Visiter les vestiges demandés et valider la suite de la série auprès de Ternette.'],
+  },
+  'service-dans-la-milice': {
+    level: 'Niveau 1 à 20 (débutant Incarnam)',
+    prerequisites: [`Quête : ${EN_ROUTE}.`],
+    launch: "Milice d'Incarnam [0,-4] (Capitaine des Kerubims).",
+    reward: "XP, Kamas et ressources d'Incarnam.",
+    plan: "Combats d'initiation dans les zones d'Incarnam (dont Caporale Mynerve à l'étage de la milice).",
+    important: "Pensez à monter à l'étage de la milice pour affronter la Caporale Mynerve.",
+    steps: ['Parler au Capitaine des Kerubims en [0,-4] et affronter la Caporale Mynerve.', "Accomplir les missions de combat dans les zones d'Incarnam et faire son rapport en [0,-4]."],
+  },
+  'cest-le-metier-qui-rentre': {
+    level: 'Niveau 1 à 20 (débutant Incarnam)',
+    prerequisites: [`Quête : ${EN_ROUTE} (recommandé en parallèle de ${MILICE}).`],
+    launch: 'Incarnam [0,-3] (Berb Nhin).',
+    reward: 'XP, Kamas et initiation aux métiers / crafts.',
+    plan: "Récolte de ressources et crafts aux ateliers d'Incarnam.",
+    important: 'Gardez les ressources récoltées et fabriquées durant la quête pour éviter des allers-retours inutiles.',
+    steps: ["Parler à Berb Nhin en [0,-3] pour lancer les quêtes d'artisanat/récolte.", 'Récolter et fabriquer les objets/équipements demandés puis valider auprès de Berb Nhin.'],
+  },
+  'ramdam-sur-incarnam': {
+    level: 'Niveau 1 à 20 (débutant Incarnam)',
+    prerequisites: [`Quête : ${EN_ROUTE}.`],
+    launch: 'Incarnam (PNJ locaux).',
+    reward: "XP, Kamas et ressources d'Incarnam.",
+    plan: "Combats, drops/récoltes et donjon d'Incarnam.",
+    important: "Regroupez les objectifs de collecte et de combat dans les mêmes zones d'Incarnam pour gagner du temps.",
+    steps: ["Accomplir les quêtes annexes d'Incarnam (La galette secrète, Un peu de pigment, Mort au rat !, Cryptologie).", 'Valider les objectifs de collecte, de combat et de donjon.'],
+  },
+  'un-citoyen-modele': {
+    level: 'Niveau ~15–30',
+    prerequisites: [`Quête : ${EN_ROUTE}.`],
+    launch: 'Astrub [4,-19] (conseillère Archie).',
+    reward: '254 268 XP, 2 380 kamas et progression sur le Dofus Argenté.',
+    plan: '3 x combats (réalisable en groupe), 1 x combat (seul), 40 x Kamas.',
+    important: 'Gardez au moins 40 Kamas sur vous et prévoyez d\'être bien équipé avant les combats sur Astrub.',
+    steps: [
+      "Parler à la conseillère Archie en [4,-19] et enchaîner Les principes d'Archie m'aident, On marche sur des œufs, Conseil de classe et Quête de classe.",
+      `Terminer Ça sent le gaz et Balade en forêt pour ouvrir la suite d'Astrub (${LARRON}, ${q('la-grande-biblioquete')('La grande biblioquête')}, ${q('pas-le-temps-de-chomer')('Pas le temps de chômer')}, ${q('lhabitat-urbain')("L'habitat urbain")}, ${q('escapades-et-embuscades')('Escapades et embuscades')}).`,
+    ],
+  },
+  'loccasion-fait-le-larron': {
+    level: 'Niveau ~20–35',
+    prerequisites: [`Quête : ${CITOYEN}.`],
+    launch: 'Astrub.',
+    reward: `XP, Kamas et déblocage vers ${MERCENAIRE}.`,
+    plan: "Combats solo et passage par la mine d'Astrub.",
+    important: "Anticipez l'entrée dans la mine d'Astrub et les combats en solo avant de lancer la dernière étape.",
+    steps: ['Enchaîner Ça tombe à l\'eau, Six pieds sous terre et Tel est pris qui croyait prendre.', `Terminer l'enquête/combat dans la mine d'Astrub pour débloquer ${MERCENAIRE}.`],
+  },
+  'la-grande-biblioquete': {
+    level: 'Niveau ~20–35',
+    prerequisites: [`Quête : ${CITOYEN}.`],
+    launch: "Bibliothèque d'Astrub [7,-19] (Aisling).",
+    reward: "XP, Kamas et progression du lore d'Astrub.",
+    plan: 'Recherches, combats et ressources/drops.',
+    important: "Vérifiez bien les objets/ressources demandés à chaque étape pour éviter de revenir inutilement à la bibliothèque en [7,-19].",
+    steps: ["Parler à Aisling en [7,-19] et enchaîner L'histoire en mouvement, Restauration rapide, De vrais rats de bibliothèque et Légende d'automne."],
+  },
+  'mercenaire-dacier': {
+    level: 'Niveau ~20–40',
+    prerequisites: [`Quête : ${LARRON}.`],
+    launch: 'Astrub [5,-19] (Badufron).',
+    reward: 'XP, Kamas et progression sur le Dofus Argenté.',
+    plan: "Combats dans les environs d'Astrub et objets/ressources demandés.",
+    important: "Assurez-vous d'avoir les ressources ou objets requis avant de valider chaque étape auprès de Badufron.",
+    steps: ["Parler à Badufron en [5,-19] et réaliser Bière qui roule n'amasse pas mousse, Combat de rue et Comme un pichon hors de l'eau.", "Compléter Déjeuner à la fourchette, La coupe des vices et Les as de la cambriole."],
+  },
+  'pas-le-temps-de-chomer': {
+    level: 'Niveau ~25–40',
+    prerequisites: [`Quête : ${CITOYEN}.`],
+    launch: 'Astrub.',
+    reward: 'XP, Kamas et progression sur le Dofus Argenté.',
+    plan: 'Crafts/ressources et combat solo.',
+    important: 'Préparez les crafts/ressources en avance pour ne pas être bloqué lors des livraisons et combats solo.',
+    steps: ['Enchaîner Crise sanitaire, Livraison par intérim, Golémancien et Le rebelle de la forêt.'],
+  },
+  'lhabitat-urbain': {
+    level: 'Niveau ~25–40',
+    prerequisites: [`Quête : ${CITOYEN}.`],
+    launch: 'Astrub.',
+    reward: 'XP, Kamas et découverte des cités/alignements.',
+    plan: 'Étapes de dialogue et combats sur Astrub.',
+    important: "Lisez attentivement les dialogues d'orientation pour ne pas rater les étapes d'observation et de combat.",
+    steps: ["Enchaîner Chacha Blues, Les deux font l'impair et Attention à la Bête !."],
+  },
+  'escapades-et-embuscades': {
+    level: 'Niveau ~30–45',
+    prerequisites: [`Quête : ${CITOYEN}.`],
+    launch: 'Astrub (prairies, forêt et cimetière).',
+    reward: 'XP, Kamas et progression sur le Dofus Argenté.',
+    plan: 'Combats solo et en groupe.',
+    important: "Les zones d'Astrub (forêt et cimetière) demandent un meilleur équipement ; pensez à demander de l'aide pour les combats de groupe.",
+    steps: ["Enchaîner La petite mission dans la prairie, Qui sème le vent récolte l'Artempeth, Bûcherons en détresse et Le génie se meut.", "Terminer par L'invasion des profanateurs de sépulture et Le repos est dans le champ."],
+  },
+  'les-touffes-des-heros': {
+    level: 'Niveau débutant / Astrub',
+    prerequisites: [`Quête : ${CITOYEN}.`],
+    launch: 'Astrub (quête annexe hors succès).',
+    reward: "Récompense d'étape / cosmétique ou ressource selon mise à jour.",
+    plan: "Étapes d'exploration / interaction à Astrub.",
+    important: "Quête hors succès : vérifiez bien les conditions d'apparition/validation sur Astrub.",
+    steps: ['Localiser et accomplir les étapes de la quête annexe à Astrub.'],
+  },
+};
