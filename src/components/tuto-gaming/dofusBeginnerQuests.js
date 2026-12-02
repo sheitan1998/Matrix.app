@@ -9,6 +9,7 @@ const EN_ROUTE = q('en-route-pour-laventure')("En route pour l'aventure");
 const MILICE = q('service-dans-la-milice')('Service dans la milice');
 const CITOYEN = q('un-citoyen-modele')('Un citoyen modèle');
 const LARRON = q('loccasion-fait-le-larron')("L'occasion fait le larron");
+const SERVICE = '[Service de dépannage](/dofus/succes/service-de-depannage)';
 const MERCENAIRE = q('mercenaire-dacier')("Mercenaire d'acier");
 
 export const BEGINNER_QUESTS = {
@@ -206,5 +207,110 @@ export const BEGINNER_QUESTS = {
     plan: "Étapes d'exploration / interaction à Astrub.",
     important: "Quête hors succès : vérifiez bien les conditions d'apparition/validation sur Astrub.",
     steps: ['Localiser et accomplir les étapes de la quête annexe à Astrub.'],
+  },
+  'paulette-pain-beche-la-boulangere': {
+    level: 'Niveau recommandé 40',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: "Île d'Otomaï — Plaines herbeuses en [-50,20] auprès de Paulette Pain-Bèche.",
+    reward: '127 134 XP ; 2 380 Kamas ; 5 x Plume de fesse du Kido.',
+    plan: '20 x Blé (Paysan niv. 1), 18 x Orge (niv. 20), 16 x Avoine (niv. 40), 14 x Houblon (niv. 60), 12 x Lin (niv. 80), 10 x Seigle (niv. 100), 8 x Malt (niv. 120), 6 x Chanvre (niv. 140), 4 x Millet (niv. 180), 2 x Frostiz (niv. 200).',
+    important: `Vous pouvez récolter les céréales selon votre niveau de Paysan ou les acheter directement en HDV. Cette quête contribue au succès ${SERVICE}.`,
+    steps: [
+      "Rendez-vous sur l'île d'Otomaï (Plaines herbeuses en [-50,20]) et parlez à Paulette Pain-Bèche, qui cherche des céréales pour préparer une farine de qualité.",
+      'Réunissez l\'ensemble des céréales demandées (20 x Blé, 18 x Orge, 16 x Avoine, 14 x Houblon, 12 x Lin, 10 x Seigle, 8 x Malt, 6 x Chanvre, 4 x Millet, 2 x Frostiz).',
+      `Rapportez toutes les céréales à Paulette Pain-Bèche en [-50,20] pour valider la quête et poursuivre le succès ${SERVICE}.`,
+    ],
+  },
+  'polka-merer-a-besoin-de-vous': {
+    level: 'Niveau recommandé 40',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: "Le village des éleveurs en [-54,5] auprès de Polka Merer.",
+    reward: '127 134 XP ; 2 380 Kamas ; 1 x Bâton du Kilibriss ; 1 x Bec du Kido.',
+    plan: '5 x Minuscule Extrait de Maturité ; 5 x Minuscule Extrait d\'Expérience de monture ; 5 x Minuscule Extrait de perte de Sérénité ; 5 x Minuscule Extrait d\'Endurance ; 10 x Planche Agglomérée.',
+    important: `Polka Merer reste en [-54,5] au village des éleveurs. Cette quête fait partie du succès ${SERVICE}.`,
+    steps: [
+      "Allez au village des éleveurs en [-54,5] et parlez à Polka Merer (assistante d'Otomaï), dont les enclos manquent de carburant.",
+      "Rassemblez 5 x Minuscule Extrait de Maturité, 5 x Minuscule Extrait d'Expérience de monture, 5 x Minuscule Extrait de perte de Sérénité, 5 x Minuscule Extrait d'Endurance et 10 x Planche Agglomérée.",
+      `Retournez voir Polka Merer en [-54,5] pour lui remettre les ressources et valider la quête (suite via le succès ${SERVICE}).`,
+    ],
+  },
+  'la-potion-bulbique': {
+    level: 'Niveau recommandé 45',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Plaines herbeuses en [-48,19] auprès du Professeur Fournesol.',
+    reward: '160 408 XP ; 2 905 kamas ; 2 x Corail usé.',
+    plan: '1 x Potion Bulbique (craftable Alchimiste niv. 140+ avec 6 x Ginseng, 1 x Malt [Paysan niv. 120+] et 1 x Poudre de perlinpainpain, ou achetable).',
+    important: `Le Professeur Fournesol a besoin de cette potion pour soigner les corailleurs de la plage de corail. Cette quête contribue au succès ${SERVICE}.`,
+    steps: [
+      'Rendez-vous en [-48,19] (Plaines herbeuses) et parlez au Professeur Fournesol.',
+      'Procurez-vous ou faites fabriquer 1 x Potion Bulbique (6 x Ginseng, 1 x Malt, 1 x Poudre de perlinpainpain).',
+      `Remettez la potion au Professeur Fournesol pour valider la quête et poursuivre le succès ${SERVICE}.`,
+    ],
+  },
+  'le-fils-cache': {
+    level: 'Niveau recommandé 90',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Plaines herbeuses en [-55,4] auprès du Docteur Nauch.',
+    reward: '790 326 XP ; 9 880 kamas ; 1 x Boule polie.',
+    plan: '4 x combats (réalisables en groupe).',
+    important: `Après la quête, vous pouvez refaire le mini-donjon (seul ou pour aider un ami) afin d'obtenir un fragment de cerveau poli. Cette quête fait partie du succès ${SERVICE}.`,
+    steps: [
+      'Parlez au Docteur Nauch en [-55,4], qui a perdu son fils Jean Nauh dans un laboratoire envahi de créatures.',
+      'Traversez le laboratoire en remportant les 4 combats (réalisables en groupe) jusqu\'à retrouver Jean Nauh.',
+      `Parlez à Jean Nauh, puis retournez faire le point auprès du Docteur Nauch pour valider la quête et avancer sur ${SERVICE}.`,
+    ],
+  },
+  'la-femme-perdue': {
+    level: 'Niveau recommandé 120',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: "Feuillage de l'arbre Hakam en [-52,16] auprès du Docteur Morose.",
+    reward: '1 618 218 XP ; 16 780 Kamas ; 1 x Écorce de Floribonde.',
+    plan: '6 x combats (réalisables en groupe).',
+    important: `Depuis le Village de la Canopée, descendez les escaliers deux fois puis passez sur la map suivante pour atteindre le Docteur Morose. Cette quête contribue au succès ${SERVICE}.`,
+    steps: [
+      "Rendez-vous en [-52,16] (Feuillage de l'arbre Hakam) et parlez au Docteur Morose pour retrouver sa femme Jeanne Morose.",
+      'Entrez dans le mini-donjon et remportez les 6 combats (réalisables en groupe) contre les monstres présents.',
+      'Une fois les monstres éliminés, parlez à Jeanne Morose.',
+      `Retournez voir le Docteur Morose pour lui expliquer la situation et valider la quête (suite via le succès ${SERVICE}).`,
+    ],
+  },
+  'les-chasses-de-crocodaille-dandi': {
+    level: 'Niveau recommandé 50-150',
+    prerequisites: ['Quête prérequise : Aucune (accès à la Tourbière sans fond via la quête Le Gardien du Pont de la Mort).'],
+    launch: 'Village de Canopée en [-52,17] auprès de Crocodaille Dandi.',
+    reward: '5 956 565 XP ; 68 625 kamas ; 1 x Coccyx du Corailleur ; 3 x Aile du Bitouf des Plaines ; 3 x Étoffe de Ouassingue ; 4 x Graine de l\'Abrakleur sombre ; 5 x Étoffe du Roissingue.',
+    plan: "Combats contre différents monstres de l'île d'Otomaï (1 victoire par monstre listé ; Le Gardien du Pont de la Mort pour accéder à la première tourbière).",
+    important: `Le Roissingue dans la Tourbière est assez rare et son temps de repop est long. La quête se valide automatiquement une fois le dernier monstre vaincu et alimente le succès ${SERVICE}.`,
+    steps: [
+      'Parlez à Crocodaille Dandi au Village de Canopée en [-52,17] pour lancer la chasse.',
+      'Plage de Corail (1 victoire chacun) : Coraileur, Crustorail Kouraçao, Crustorail Malibout, Crustorail Morito, Crustorail Passaoh, Palmifleur Kouraçao, Palmifleur Malibout, Palmifleur Morito, Palmifleur Passaoh.',
+      'Plaines herbeuses (1 victoire chacun) : Bitouf des Plaines, Craqueboule Poli, Craqueleur Poli, Kido, Kilibriss, Mufafah.',
+      'Tourbière sans fond / Tourbière nauséabonde (1 victoire chacun) : Bourbassingue, Roissingue, Tourbassingue.',
+      'Jungle obscure (1 victoire chacun) : Abrakleur Sombre, Bitouf Sombre, Brouture, Chiendent, Floribonde, Fécorce, Nerbe.',
+      `Tronc de l'arbre Hakam (1 victoire chacun) : Abrakleur Clair, Bitouf Aérien, Kaskargo, Meupette, Poolay — la quête se valide automatiquement à la fin de ce dernier combat et alimente le succès ${SERVICE}.`,
+    ],
+  },
+  'service-de-depannage': {
+    level: 'Niveau recommandé 40-150',
+    prerequisites: [
+      `Quêtes associées : ${q('paulette-pain-beche-la-boulangere')('Paulette Pain-bèche la boulangère')}`,
+      `Quêtes associées : ${q('polka-merer-a-besoin-de-vous')('Polka Merer a besoin de vous')}`,
+      `Quêtes associées : ${q('la-potion-bulbique')('La Potion Bulbique')}`,
+      `Quêtes associées : ${q('le-fils-cache')('Le fils caché')}`,
+      `Quêtes associées : ${q('la-femme-perdue')('La femme perdue')}`,
+      `Quêtes associées : ${q('les-chasses-de-crocodaille-dandi')('Les Chasses de Crocodaille Dandi')}`,
+    ],
+    launch: "Île d'Otomaï (Plaines herbeuses, Village des éleveurs, Feuillage de l'arbre Hakam, Village de Canopée).",
+    reward: '4 431 000 XP ; 25 480 kamas ; 1 x Coquille du Kaskargo ; 1 x Coco du Bitouf Sombre ; 1 x Rotule du Disciple Zoth ; 1 x Bec du Kido ; 1 x Corail usé.',
+    plan: "Céréales (20 Blé, 18 Orge, 16 Avoine, 14 Houblon, 12 Lin, 10 Seigle, 8 Malt, 6 Chanvre, 4 Millet, 2 Frostiz) ; Extraits & planches (5 Minuscule Extrait de Maturité, 5 d'Expérience de monture, 5 de perte de Sérénité, 5 d'Endurance, 10 Planche Agglomérée) ; 1 x Potion Bulbique ; 10 x combats (réalisables en groupe) + chasses sur l'île.",
+    important: "Ce succès regroupe l'ensemble des 6 quêtes d'entraide et de chasse sur Otomaï ci-dessus.",
+    steps: [
+      `Complétez ${q('paulette-pain-beche-la-boulangere')('Paulette Pain-bèche la boulangère')}.`,
+      `Complétez ${q('polka-merer-a-besoin-de-vous')('Polka Merer a besoin de vous')}.`,
+      `Complétez ${q('la-potion-bulbique')('La Potion Bulbique')}.`,
+      `Complétez ${q('le-fils-cache')('Le fils caché')}.`,
+      `Complétez ${q('la-femme-perdue')('La femme perdue')}.`,
+      `Complétez ${q('les-chasses-de-crocodaille-dandi')('Les Chasses de Crocodaille Dandi')} pour valider le succès.`,
+    ],
   },
 };

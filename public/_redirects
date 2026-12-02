@@ -9,6 +9,11 @@
 # Quetes Dofus : URL canonique /dofus/quetes/<slug> (les alias et anciens slugs
 # sont resolus cote client par la page de detail).
 /dofus/quetes-par-succes  /dofus/quetes  301
+/dofus/quetes/paulette-pain-begraveche-la-boulangegravere  /dofus/quetes/paulette-pain-beche-la-boulangere  301
+/dofus/quetes/le-fils-cacheacute  /dofus/quetes/le-fils-cache  301
+/dofus/quetes/service-de-deacutepannage  /dofus/succes/service-de-depannage  301
+/dofus/quetes/service-de-depannage  /dofus/succes/service-de-depannage  301
+/dofus/quete/service-de-depannage  /dofus/succes/service-de-depannage  301
 /dofus/quete/*  /dofus/quetes/:splat  301
 /dofus/quetes/dofus-emeraude  /dofus/quetes/vert-emeraude  301
 /dofus/quetes/dofus-pourpre  /dofus/quetes/pourpre-profond  301

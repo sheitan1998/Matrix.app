@@ -5,7 +5,7 @@ import { ALL_LISTED_QUESTS, QUEST_LISTING_BASE, findListedQuest, questListingPat
 import { QUEST_DETAILS } from '@/components/tuto-gaming/dofusQuestDetails';
 import { BEGINNER_QUESTS } from '@/components/tuto-gaming/dofusBeginnerQuests';
 
-const LINK_RE = /\[([^\]]+)\]\((\/dofus\/quetes\/[a-z0-9-]+)\)/g;
+const LINK_RE = /\[([^\]]+)\]\((\/dofus\/(?:quetes|succes)\/[a-z0-9-]+)\)/g;
 const FALLBACK = 'À compléter.';
 
 function RichText({ text }) {
@@ -27,7 +27,7 @@ export default function DofusQuestListingDetail() {
   const { slug } = useParams();
   const quest = findListedQuest(slug);
   const { pathname } = useLocation();
-  const canonical = quest ? (pathname.startsWith(`${QUEST_LISTING_BASE}/`) ? null : quest.slug) : resolveQuestSlug(slug);
+  const canonical = quest ? (pathname.replace(/\/+$/, '') === questListingPath(quest.slug) ? null : quest.slug) : resolveQuestSlug(slug);
   if (canonical) return <Navigate to={questListingPath(canonical)} replace />;
   const details = quest ? BEGINNER_QUESTS[quest.slug] || null : null;
   const legacy = quest ? QUEST_DETAILS[quest.slug] : null;
