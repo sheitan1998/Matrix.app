@@ -52,6 +52,8 @@ export const BEGINNER_QUESTS = {
       `Poursuivez avec la quête suivante : ${ANNEAU}.`,
     ],
   },
+  // Le succès « Premier temps » (catégorie Général) se débloque via Premières armes.
+  get 'premier-temps'() { return this['premieres-armes']; },
   'lanneau-de-tous-les-dangers': {
     level: 'Niveau 1 et +',
     prerequisites: [`Quête prérequise : ${PREMIERES_ARMES}.`],
