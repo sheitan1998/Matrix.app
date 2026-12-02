@@ -14,6 +14,15 @@
 /dofus/quetes/service-de-deacutepannage  /dofus/succes/service-de-depannage  301
 /dofus/quetes/service-de-depannage  /dofus/succes/service-de-depannage  301
 /dofus/quete/service-de-depannage  /dofus/succes/service-de-depannage  301
+/dofus/quetes/la-grande-kradoc  /dofus/succes/la-grande-kradoc  301
+/dofus/quete/la-grande-kradoc  /dofus/succes/la-grande-kradoc  301
+/dofus/quetes/haute-voltige  /dofus/succes/haute-voltige  301
+/dofus/quete/haute-voltige  /dofus/succes/haute-voltige  301
+/dofus/quetes/licircle-des-naufrageacutes  /dofus/quetes/l-ile-des-naufragés  301
+/dofus/quetes/l-ile-des-naufrages  /dofus/quetes/l-ile-des-naufragés  301
+/dofus/quete/l-ile-des-naufrages  /dofus/quetes/l-ile-des-naufragés  301
+/dofus/quetes/scaeacuteroplane-agrave-tregraves-grande-vitesse  /dofus/quetes/scaeroplane-a-tres-grande-vitesse  301
+/dofus/quete/scaeacuteroplane-agrave-tregraves-grande-vitesse  /dofus/quetes/scaeroplane-a-tres-grande-vitesse  301
 /dofus/quete/*  /dofus/quetes/:splat  301
 /dofus/quetes/dofus-emeraude  /dofus/quetes/vert-emeraude  301
 /dofus/quetes/dofus-pourpre  /dofus/quetes/pourpre-profond  301

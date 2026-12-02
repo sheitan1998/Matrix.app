@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { ALL_LISTED_QUESTS, QUEST_LISTING_BASE, findListedQuest, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
+import { ALL_LISTED_QUESTS, QUEST_LISTING_BASE, SUCCESS_BASE, findListedQuest, isSuccessSlug, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
 import { QUEST_DETAILS } from '@/components/tuto-gaming/dofusQuestDetails';
 import { BEGINNER_QUESTS } from '@/components/tuto-gaming/dofusBeginnerQuests';
 
-const LINK_RE = /\[([^\]]+)\]\((\/dofus\/(?:quetes|succes)\/[a-z0-9-]+)\)/g;
+const LINK_RE = /\[([^\]]+)\]\((\/dofus\/(?:quetes|succes)\/[a-z0-9\u00e0-\u00ff-]+)\)/g;
 const FALLBACK = 'À compléter.';
 
 function RichText({ text }) {
@@ -27,7 +27,7 @@ export default function DofusQuestListingDetail() {
   const { slug } = useParams();
   const quest = findListedQuest(slug);
   const { pathname } = useLocation();
-  const canonical = quest ? (pathname.replace(/\/+$/, '') === questListingPath(quest.slug) ? null : quest.slug) : resolveQuestSlug(slug);
+  const canonical = quest ? (pathname.startsWith(`${isSuccessSlug(quest.slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/`) ? null : quest.slug) : resolveQuestSlug(slug);
   if (canonical) return <Navigate to={questListingPath(canonical)} replace />;
   const details = quest ? BEGINNER_QUESTS[quest.slug] || null : null;
   const legacy = quest ? QUEST_DETAILS[quest.slug] : null;
@@ -46,9 +46,9 @@ export default function DofusQuestListingDetail() {
       <InfoRow label="Prérequis">
         {details ? <><p>{details.level}</p><ul className="list-disc pl-5 mt-1">{details.prerequisites.map((line) => <li key={line}><RichText text={line} /></li>)}</ul></> : legacy?.prerequisites ? <ul className="list-disc pl-5">{legacy.prerequisites.map((line) => <li key={line}>{line}</li>)}</ul> : FALLBACK}
       </InfoRow>
-      <InfoRow label="Positionnement de lancement">{details?.launch || FALLBACK}</InfoRow>
-      <InfoRow label="Récompenses">{details?.reward || FALLBACK}</InfoRow>
-      <InfoRow label="À prévoir">{details?.plan || FALLBACK}</InfoRow>
+      <InfoRow label="Positionnement de lancement">{details?.launch ? <RichText text={details.launch} /> : FALLBACK}</InfoRow>
+      <InfoRow label="Récompenses">{details?.reward ? <RichText text={details.reward} /> : FALLBACK}</InfoRow>
+      <InfoRow label="À prévoir">{details?.plan ? <RichText text={details.plan} /> : FALLBACK}</InfoRow>
     </dl></section>
     <section aria-label="Important" className="    rounded-xl border border-primary/60 bg-primary/10 shadow-[0_0_18px_hsl(var(--primary)/0.35)] p-4 mb-4"><h2 className="font-bold mb-1">IMPORTANT</h2><p className="text-sm"><RichText text={details?.important || FALLBACK} /></p></section>
         <section aria-label="Étapes" className="rounded-xl border border-border bg-card p-4 mb-3"><h2 className="font-bold mb-2">TOUTES LES ÉTAPES</h2>

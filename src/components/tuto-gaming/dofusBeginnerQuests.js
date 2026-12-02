@@ -11,6 +11,13 @@ const CITOYEN = q('un-citoyen-modele')('Un citoyen modèle');
 const LARRON = q('loccasion-fait-le-larron')("L'occasion fait le larron");
 const SERVICE = '[Service de dépannage](/dofus/succes/service-de-depannage)';
 const MERCENAIRE = q('mercenaire-dacier')("Mercenaire d'acier");
+const s = (slug) => (title) => `[${title}](/dofus/succes/${slug})`;
+const NOUVEAU_MONDE = q('le-nouveau-monde')('Le nouveau monde');
+const NAUFRAGES = q('l-ile-des-naufragés')("L'île des naufragés");
+const SCAERO = q('scaeroplane-a-tres-grande-vitesse')('Scaéroplane à très grande vitesse');
+const TRANSPORT = q('un-autre-moyen-de-transport')('Un autre moyen de transport');
+const KRADOC = s('la-grande-kradoc')('La grande kradoc');
+const VOLTIGE = s('haute-voltige')('Haute voltige');
 
 export const BEGINNER_QUESTS = {
   'bien-debuter': {
@@ -312,5 +319,80 @@ export const BEGINNER_QUESTS = {
       `Complétez ${q('la-femme-perdue')('La femme perdue')}.`,
       `Complétez ${q('les-chasses-de-crocodaille-dandi')('Les Chasses de Crocodaille Dandi')} pour valider le succès.`,
     ],
+        },
+  'le-nouveau-monde': {
+    level: 'Niveau recommandé : 35',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Sufokia en [15,28] auprès du Capitaine Kradoc.',
+    reward: '95 458 XP ; 1 905 kamas.',
+    plan: "2 x Miséricorde du Chafer d'Élite ; 1 x Gros Boulet ; 1 x Oreille de Foufayteur ; 1 x Huile de Sésame",
+    important: "Donner les ressources au Capitaine Kradoc permet de préparer l'armement du navire, mais il faudra ensuite lui reparler pour traverser vers l'île d'Otomaï et lancer la suite.",
+    steps: [
+      'Rendez-vous à Sufokia en [15,28] et parlez au Capitaine Kradoc, qui accepte de vous mener sur une île déserte contre des munitions, des flèches et de quoi préparer son repas.',
+      "Réunissez 2 x Miséricorde du Chafer d'Élite, 1 x Gros Boulet, 1 x Oreille de Foufayteur et 1 x Huile de Sésame.",
+      'Retournez voir le Capitaine Kradoc en [15,28] et remettez-lui toutes les ressources demandées.',
+      `Reparlez-lui ensuite pour lancer la traversée vers l'île d'Otomaï et enchaîner sur ${NAUFRAGES}.`,
+    ],
+  },
+  'l-ile-des-naufragés': {
+    level: 'Niveau recommandé : 35',
+    prerequisites: [`Quête prérequise : ${NOUVEAU_MONDE}.`],
+    launch: 'Sufokia en [15,28] auprès du Capitaine Kradoc (après avoir terminé Le nouveau monde).',
+    reward: `95 458 XP ; 1 905 kamas (débloque le succès ${KRADOC} et l'accès à l'île d'Otomaï).`,
+    plan: '1 x Tronc de Kokoko ; 1 x Tranche de Nodkoko ; 1 x Kokopaille ; 1 x Coffret maudit du Flib ; 3 x combats (réalisables en groupe)',
+    important: "Les combats de la traversée peuvent se faire à plusieurs (un ami ayant déjà fait la quête peut vous accompagner en parlant au Capitaine Kradoc). Il est conseillé de prévoir les 4 ressources avant de partir pour gagner du temps. Pensez à enregistrer le zaap du village côtier d'Otomaï en [-46,18] dès votre arrivée.",
+    steps: [
+      `Une fois ${NOUVEAU_MONDE} terminé, reparlez au Capitaine Kradoc en [15,28] pour entamer la traversée vers l'île d'Otomaï.`,
+      'Remportez les 3 combats pour défendre le navire : combat 1 contre un Boomba rachitique (frappe ~60 Feu à distance, peut devenir invisible 1 tour) ; combat 2 contre un Nakumbra rachitique (frappe ~30 Neutre, attire de 3 cases à PO infinie et peut OS en mêlée sous 50 % PV) ; combat 3 contre un Canon Dorf rachitique (frappe ~30 Feu, repousse de 2 cases à PO infinie, applique un malus de résistance et repousse au corps-à-corps).',
+      "Après chaque combat, reparlez au Capitaine Kradoc pour poursuivre le voyage jusqu'à échouer sur l'île des Naufragés.",
+      "Parlez au Capitaine Kradoc sur l'île : il vous demande de réunir de quoi réparer le bateau et le nourrir (1 x Tronc de Kokoko, 1 x Coffret maudit du Flib, 1 x Kokopaille, 1 x Tranche de Nodkoko), droppables sur les monstres de l'île.",
+      `Apportez les 4 ressources au Capitaine Kradoc en [-43,2] pour réparer le navire, valider la quête et débloquer le succès ${KRADOC}.`,
+      "Reparlez au Capitaine pour rejoindre l'île d'Otomaï et prenez le zaap du village côtier en [-46,18].",
+    ],
+  },
+  'la-grande-kradoc': {
+    level: 'Niveau recommandé : 35',
+    prerequisites: [`Quêtes associées : ${NOUVEAU_MONDE} et ${NAUFRAGES}`],
+    launch: 'Sufokia en [15,28] (Capitaine Kradoc).',
+    reward: '95 458 XP ; 1 905 kamas ; 1 x Tranche de Nodkoko ; 10 x Noix de Kokoko ; 1 x Kokopaille.',
+    plan: "2 x Miséricorde du Chafer d'Élite ; 1 x Gros Boulet ; 1 x Oreille de Foufayteur ; 1 x Huile de Sésame ; 1 x Tronc de Kokoko ; 1 x Tranche de Nodkoko ; 1 x Kokopaille ; 1 x Coffret maudit du Flib ; 3 x combats (réalisables en groupe)",
+    important: "Ce succès regroupe l'embarquement vers Otomaï et l'échouage sur l'île des Naufragés.",
+    steps: [`Validez ${NOUVEAU_MONDE}.`, `Complétez ${NAUFRAGES} pour débloquer le succès et l'accès à Otomaï.`],
+  },
+  'scaeroplane-a-tres-grande-vitesse': {
+    level: 'Niveau recommandé : 65',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Village de la Canopée en [-54,19] (devant le scaéroplane, auprès de Spitte Fayeur).',
+    reward: "362 278 XP ; 5 505 Kamas ; 5 x Moustache de Mufafah ; accès au Scaéroplane du village de la Canopée.",
+    plan: '1 x Ailes en bois améliorées (craftable Tailleur niveau 30 : 4 x Patte d\'Arakne, 1 x Écaille poisseuse, 1 x Substrat de Bocage) ; 1 x Casque amélioré (craftable Tailleur niveau 30 : 4 x Intestin d\'Araknosé, 4 x Crocs de Rats, 1 x Substrat de Bocage)',
+    important: `Pour atteindre le scaéroplane, grimpez l'Arbre Hakam jusqu'au Village de la Canopée (zaap du village, puis descendez de 3 maps). Cette quête contribue au succès ${VOLTIGE}.`,
+    steps: [
+      'Rendez-vous au Village de la Canopée en [-54,19] et parlez à Spitte Fayeur, pilote de scaéroplane qui cherche un équipement amélioré.',
+      'Procurez-vous ou faites fabriquer (Tailleur niv. 30) 1 x Ailes en bois améliorées et 1 x Casque amélioré.',
+      `Rapportez les deux équipements à Spitte Fayeur en [-54,19] pour valider la quête et poursuivre le succès ${VOLTIGE}.`,
+    ],
+  },
+  'un-autre-moyen-de-transport': {
+    level: 'Niveau recommandé : 40',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Plaines herbeuses en [-56,22] auprès de Flip Flap.',
+    reward: '127 134 XP ; 2 380 Kamas ; 1 x Crinière fleurie ; 1 x Coeur de pierre poli ; accès au Scaéroplane des Plaines herbeuses.',
+    plan: '1 x Dragodinde Rousse ; 1 x Dragodinde Amande ; filet(s) de capture (ex. Filet de capture universel, équipable dès le niveau 1 d\'éleveur, ou Filet à Dragodinde renforcé au niveau 150+ d\'éleveur)',
+    important: `Vous pouvez acheter les deux dragodindes à l'HDV ou les capturer vous-même. Équipez le filet dans vos consommables de combat pour obtenir le sort Apprivoisement de monture ; une fois le combat gagné avec la capture réussie, les dragodindes passent directement dans votre inventaire. Cette quête fait partie du succès ${VOLTIGE}.`,
+    steps: [
+      'Rendez-vous dans les Plaines herbeuses en [-56,22] et parlez à Flip Flap, qui souhaite développer son élevage de dragodindes.',
+      'Obtenez 1 x Dragodinde Rousse et 1 x Dragodinde Amande (en HDV ou en les capturant sur le Territoire des dragodindes sauvages avec un filet équipé dans vos consommables de combat et le sort Apprivoisement de monture).',
+      'Rapportez les deux dragodindes à Flip Flap en [-56,22].',
+      `Validez la quête pour débloquer l'accès gratuit à son Scaéroplane et poursuivre le succès ${VOLTIGE}.`,
+    ],
+  },
+  'haute-voltige': {
+    level: 'Niveau recommandé : 65',
+    prerequisites: [`Quêtes associées : ${SCAERO} et ${TRANSPORT}`],
+    launch: "Otomaï (Village de la Canopée en [-54,19] et Plaines herbeuses en [-56,22]).",
+    reward: '127 134 XP ; 2 380 kamas ; 1 x Coco du Bitouf des Plaines ; 10 x Aile du Bitouf des Plaines.',
+    plan: '1 x Ailes en bois améliorées ; 1 x Casque amélioré ; 1 x Dragodinde Rousse ; 1 x Dragodinde Amande',
+    important: "Valider les quêtes liées aux scaéroplanes d'Otomaï permet de compléter ce succès.",
+    steps: [`Complétez ${SCAERO}.`, `Complétez ${TRANSPORT}.`, 'Récupérez les récompenses du succès Haute voltige.'],
   },
 };
