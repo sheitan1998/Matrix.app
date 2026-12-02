@@ -1,0 +1,157 @@
+// Format des entrées : "Titre ~ annotation ~ badge". Une entrée "# Nom" ouvre un sous-groupe dans la catégorie.
+const RAW_SECTIONS = [
+  {
+    id: 'succes', roman: 'I', title: 'Quêtes par succès',
+    intro: "Le nombre de quêtes disponibles dans Dofus est impressionnant et ne cesse d'augmenter au fil des mises à jour. En jeu, la grande majorité des quêtes sont nécessaires pour valider des succès. Dans cette section, nous avons regroupé les quêtes par succès et par zones (certaines quêtes présentes dans plusieurs zones spécifiques sont uniquement accessibles en tant que quêtes mondiales).",
+    categories: [
+      ['Général', ['Premier temps', 'Second temps']],
+      ['Quêtes Mondiales', ['Mais où sont les Dofus ?', 'Vert émeraude', 'Pourpre profond', 'Bleu turquoise', "Ocre d'ambre", "La fin de l'éternité", 'Quatre sur six', 'Blanc Ivoire', "Noir d'ébène", 'Six sur six', 'Le secret des Dofus : Prologue', 'En attendant le printemps', 'La Fratrie des Oubliés', 'Rêves de dragons', 'Le tour du monde en 27 donjons', 'Première édition de donjons', 'Donjons avancés', 'Donjons trois point cinq', 'Le siège des donjons', 'La tornade des donjons', 'La bonne attitude', 'Faire le keke', "L'osmose", 'La reine noire de la cité blanche ~ ~ Nouveau !']],
+      ['Alignement', ['Garde à vous. ~ Alignement 1 à 10', 'Chef oui chef. ~ Alignement 11 à 20', 'Adjugé glandu. ~ Alignement 21 à 30', 'Major de promotion canapé. ~ Alignement 31 à 40', 'Aspirateur. ~ Alignement 41 à 50', 'Lieutenant Colon. ~ Alignement 51 à 60', 'Ohé, ohé, capitaine abandonné. ~ Alignement 61 à 70', 'Commande et ment. ~ Alignement 71 à 80', 'Colonel Chachabert. ~ Alignement 81 à 90', "Travail d'intérêt général. ~ Alignement 91 à 100", 'À vos Ordres ! ~ Ordre 1 : Titres', "Mot d'Ordre. ~ Ordre 1 : Ornements", "Jusqu'à nouvel Ordre. ~ Ordre 2 : Titres", 'Ordre du jour. ~ Ordre 2 : Ornements', "Maintien de l'Ordre. ~ Ordre 3 : Titres", 'Mettre en Ordre. ~ Ordre 3 : Ornements', 'Tout est en Ordre. ~ Ordre 4 : Titres', "Dans l'Ordre des choses. ~ Ordre 4 : Ornements", 'Vos désirs sont des Ordres. ~ Ordre 5 : Titres', 'Vos désirs font désordre. ~ Ordre 5 : Ornements']],
+      ['Almanax', ['Le repos du dragon']],
+      ['Avis de recherche', ['Nourri, logé, blanchi', 'Balle aux prisonniers', 'Une chambre douillette', 'Perdu de recherche', "L'institut pisteur", 'Le plein de super-vilains', 'Dimension carcérale', 'Les sept saloupiots', 'Un tour en cellule', 'Maison de correction', "Au pain mouillé et surtout à l'eau", 'Un peu de soleil derrière les barreaux', 'Repris de justesse']],
+      ['Archipel des Écailles', ['Larmes de crocodaille']],
+      ['Dimensions Divines', ['# Dofus des Veilleurs (multi-dimensions)', "D'un monde à l'autre", 'Aux portes de la nuit', 'Générations futures', 'Par-delà les apparences', '# Enutrosor', 'Même pas malle', 'Après les phorreurs, le réconfort', 'Le roi et moi', 'Raisons de retraite', '# Srambad', 'Sauvé par le gong', 'Crache ton venin', 'Le jeu du trône', 'Les voleurs de Srambad', '# Xélorium', 'Les temps qui courent', 'Carpe Diem', 'Les puits du fou', "Moments d'égarement", "Je rêvais d'un autre monde ~ Nébuleux", '# Ecaflipus', 'Errances félines', 'Tu peux toujours te gratter', 'Angoraphobie', 'On va tout défausser', '# Osavora', "Question d'équilibre", 'On se fait la bzzzbz', 'Le goût de la vie sauvage', 'La part du Rhoarim', 'À la petite semaine']],
+      ['Justiciers', ['Ça va faire du vilain', 'Bizutage', 'Formation pratique', 'Nouvelle fournée de Justiciers', 'Mort ou vif']],
+      ['Tours de la Fratrie', ["L'armée des morts", 'Marche et crève', 'Cimetière marin']],
+      ['Astrub', ['Un citoyen modèle', "L'occasion fait le larron", 'La grande biblioquête', "Mercenaire d'acier", 'Pas le temps de chômer', "L'habitat urbain", 'Escapades et embuscades']],
+      ['Atoll des Possédés', ["D'autres mœurs", 'Ravagés']],
+      ['Camps des Bworks et des Gobelins', ['Le théâtre des gobelins', 'Kaïra']],
+      ['Cania', ['La voyageuse imprudente', 'Caniablanca', 'Ça en valait la plaine']],
+      ['Cauchemar des Ravageurs', ['Démons et merveilles']],
+      ["Île d'Otomaï", ['La grande kradoc', 'Haute voltige', 'Service de dépannage', 'Sacrée Tourbière']],
+      ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne']],
+      ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
+      ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
+      ['Incarnam', ["En route pour l'aventure", 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam']],
+      ['Montagne des Koalaks', ['Convoyeur de fond en comble']],
+      ["Royaume d'Amakna", ['Le vallon du château', 'Destinations Aventure', 'Être plus royaliste que le roi', 'Léchage de bottes', "L'arbre qui cache la forêt"]],
+      ['Nimotopia', ['La chasse aux chasseurs']],
+      ['Saharach', ["Le plein d'Épice", 'Privé de désert', 'Au clair de la dune', 'Sous le soleil de Saharach', 'Que cherche la Corporation ?']],
+      ['Sidimote', ['Les landes mortes', 'Hurlements de rire', 'Le double effet Gisgoul', "Les spores, c'est la santé", 'Vampyre, vous avez dit Vampyre ?']],
+      ['Sufokia', ["Test d'étanchéité", 'Plouf !', 'La mer en héritage', 'La guerre des profondeurs', "L'appel de Koutoulou", 'Vous ne descendrez pas plus bas', 'Silence on coule', "Le bon air de la mer d'Asse", 'Sufokons ensemble']],
+      ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie']],
+      ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence']],
+      ['Bonta et Brâkmar', ['Toutes les quêtes de Bonta et Brâkmar', 'Frères ennemis']],
+      ['Forêt Maléfique', ['Toutes les quêtes de la Forêt Maléfique', 'Cherche et trouve', 'Mortelle randonnée']],
+      ['Archipel de Valonia', ["Toutes les quêtes de l'archipel de Valonia", "L'enfant regardait tomber la neige", 'Un clan hétéroclite', 'Conseiller en patrimoine', 'Le bouquet final']],
+    ],
+  },
+  {
+    id: 'evenements', roman: 'II', title: 'Quêtes événementielles par succès',
+    intro: "Dans Dofus il existe de nombreux événements plus ou moins longs. Parmi eux on en remarque 4 importants avec des séries de quêtes, il s'agit de Pwâk, Vulkania, Halouine et Nowel. Mais il existe également d'autres événements uniques ou annuels.",
+    categories: [
+      ['Île de Nowel', ['Toutes les quêtes : Nowel', 'Sourire sous cape', 'Sourire jaune', 'Sourire aux éclats', 'Sourire en boîte', 'À fond les ballons', 'Un drôle de Nowel', 'Des chants de Nowel']],
+      ['Archipel de Vulkania', ['Toutes les quêtes : Vulkania', 'Kohrog en force', 'Lantamaï en force', 'Trophée de chasse', 'Tampon saisonnier', "L'envers du décor"]],
+      ['Halouine', ['Toutes les quêtes : Halouine', 'Même pas peur']],
+      ['Île de Pwâk', ['Toutes les quêtes : Île de Pwâk', 'Un brin de mystère', 'Promenades digestives']],
+    ],
+  },
+  {
+    id: 'hors-succes', roman: 'III', title: 'Quêtes non disponibles dans les succès',
+    notes: [
+      "NOTE : les quêtes sont ici classées selon leur catégorie dans le journal de quêtes en jeu.",
+      "NOTE 2 : les quêtes listées ci-dessous ne sont présentes dans aucun succès.",
+    ],
+    categories: [
+      ['Mondiales', ['Comment perdre ses plumes', "Ennemis d'état", 'La Malle aux trésors', "Le Dofus et l'alchimiste", 'Les marcheurs blancs', "L'ombre et la proie", 'Terra Carta', "Le silence est d'Aure", 'Au détour d\'un rêve perdu', 'Entretemps, une renaissance', "Le cœur d'un compagnon est fait comme une auberge...", "Question d'évolution", 'Les animaux fantastiques', "Rencontres d'un soir"]],
+      ['Astrub', ['Les touffes des héros']],
+      ['Almanax', ["L'Almanax du Mage Ax", 'Farine assassine ~ 06 Janvier', "Qui vole un oeuf cherche l'embrouille ~ date de Pâques", "Le fabuleux festin d'Amélie Poêlon ~ 08 Mai", 'Que le Gwan Kwic me cwoque ~ 25 Mai', 'Bon comme du bon pain ~ 03 Août', 'Troubles à Bonta ~ 12 Septembre', 'Troubles à Brâkmar ~ 12 Septembre', 'La fête aux tire-fesses ~ 03 Octobre', 'Vols à la charrette ~ 15 Novembre', 'Contrôles anti-baston ~ 12 Décembre', 'Retour en avant ~ très rare']],
+      ['Avis de recherche', ['On recherche Atcham']],
+      ['Bonta', ['Chargez !', "L'appel de la cité blanche"]],
+      ['Brâkmar', ['Piétine titine', "L'appel de la cité sombre"]],
+      ['Cania', ['Le petit Manitou', 'Le Grand Manitou', 'Chasse au trésor quotidienne', 'Chasse au trésor archéologique ~ tablette de Totankama', 'Chasse au trésor de Güss ~ 15 Février', 'Chasse au trésor de Scheik ~ 21 Avril', 'Chasse au trésor de Sad ~ 28 Septembre', 'Chasse au trésor de Milivar ~ 24 Décembre']],
+      ["Château d'Amakna", ["De la viande pour la tablée d'Allister"]],
+      ['Événements', ['Coeur brisé', 'Le pouvoir des fleurs', 'Le monde à l\'envers (partie 1)', "Le monde à l'envers (partie 2)", "Le monde à l'envers (partie 3)", 'Haché parlé', 'Les oeufs oubliés', 'La vie en mauve', 'Une boufette nommée Blanquette', 'Peluchez-les toutes', "En manque d'inspiration", 'Simulations périlleuses', 'Simulation de Tiwotokar', 'Simulation de Tiwaapi', 'Simulation de Tiwagrum', 'Le serveur est actuellement en cours de maintenance', 'Foire en question', 'Les paris sont ouverts', 'Simulations infinies', 'Où est Leonzi Trool ?', "Gladiateur dans l'âme", 'Chasse au trésor des pirates ~ alentours du 19 Septembre', "Chasse à l'ambre fossile ~ Saison Ocre", 'Coquetel gratuit']],
+      ['Île de Frigost', ['La garde meurt mais ne se rend pas', 'La Pêche à Mel', 'Mel au drame', 'Mel Odieuse', "L'arène et le roi", 'Monarchie absolue', 'Monarchie parlementaire', 'Piwates des sept mers et demies', 'Pour qui sonne le glagla', 'Guerriers foux', 'Donjon sans dragon', "C'est Rébro", 'Glourson et Lumière', 'Un chasseur qui a du coffre', 'Premier postage', 'Deuxième postage', 'Troisième postage', 'Quatrième postage', 'Cinquième postage', 'Sixième postage', 'Septième postage', 'Huitième postage', 'Neuvième postage', 'Dixième postage', 'Onzième postage', 'Douzième postage', 'Treizième postage', 'Quatorzième postage', 'Mer il et foux !', 'Qpvsrvpj ubou ef ibjof ?']],
+      ['Île des Wabbits', ["Wogew l'hewmite"]],
+      ['Justiciers', ["L'école fantastique"]],
+      ['Krosmoz', ['Balade en Ecaflipus', "Barnabé dans l'espace", 'Ecaflip sourit aux audacieux', 'Il faut que cha brille', 'Le secret des Flaqueux', 'Un œuf pour Ecaflip', 'Le divin enfant', 'Laisse pas trainer tes fils']],
+      ['Montagne des Koalaks', ['Des fleurs épineuses', 'Le cimetière primitif', 'Visite non guidée']],
+      ['Port de Madrestam', ['Comment mettre un requin en bière']],
+      ["Province d'Amakna", ['Ça est frugal, une fois', 'La faux Maudite', 'Allez hue !']],
+      ['Quêtes de temple', ['Quêtes de dévotion', 'Quêtes de temple ~ Chasse au dopeul...', 'Chasse au Dopeul Forgelance']],
+      ['Saharach', ['Le bout du tunnel', 'Sur la piste de Droupik', "L'ombre du duel"]],
+      ['Sufokia', ["Bûcher, c'est votre métier", "Chasser, c'est votre métier", "Cueillir, c'est votre métier", "Faucher, c'est votre métier", "Pêcher, c'est votre métier", "Piocher, c'est votre métier"]],
+      ['Tutoriel guidé', ['Bien débuter', 'Premiers pas', 'Premières armes', "L'anneau de tous les dangers", 'Sous le regard des dieux']],
+      ['Campement des Gobelins', ['De joyeux petits arbres']],
+      ['La Source', ['Open Source ~ ~ Nouveau', 'La Bellaphone endormie ~ ~ Nouveau']],
+    ],
+  },
+  {
+    id: 'anciennes', roman: 'IV', title: 'Anciennes quêtes de Dofus',
+    intro: "Dans cette partie, vous pouvez retrouver nos pages de quêtes et de succès de quêtes archivées. La liste de quêtes ci-dessous n'existe plus sur la version actuelle de Dofus PC. Certaines de ces quêtes peuvent néanmoins toujours être présentes dans des versions comme Dofus Retro ou Dofus Touch.",
+    categories: [
+      ['Anciennes quêtes', ['Arrivée discrète', "L'avis d'Archie m'aide", 'Quête de classe ~ Sram : Le dur labeur de Sram', 'Quête de classe ~ Sadida : Initiation à la nature... des Sadidas', 'Quête de classe ~ Huppermage : Les paroles s\'envolent, les aigris restent', 'Quête de dévotion ~ Sram : Dévotion à Sram', 'Quête de dévotion ~ Sadida : Dévotion à Sadida', 'Rumeurs astrubiennes', "L'arche de Nowa", 'À la recherche des Enus disparus', 'Le Dofus et le Pandawa', 'Pauvre Kwikwi', 'Ruée sur les gardiens', 'Ruée sur le Bouftou Royal', 'Ruée sur Kankreblath', 'Ruée sur le Mantiscore', 'Ruée sur Moon', 'Ruée sur le Koulosse', 'Ruée sur Fraktale', 'Ruée sur le Tanukouï San', 'Ruée sur Dramak', 'Ruée sur le Bworker', 'Ruée sur le Kimbo', 'Ruée sur Crocabulia', 'Ruée sur le Comte Harebourg', 'Ruée sur les vilains', 'Ruée sur le Wa Wobot', 'Ruée sur le Dragon Cochon', 'Ruée sur Skeunk', 'Ruée sur le Péki Péki', 'Ruée sur le Korriandre', 'Ruée sur la Reine des Voleurs', 'Open Source', 'La Bellaphone endormie', 'La fureur de la protectrice', 'Un vent de liberté', 'En quête de ses racines', 'Les fleurs du mal', 'La justice est aveugle', "La mémoire de l'eau", 'Le nouveau gardien', 'Chasse au Dopeul Bellaphone', 'Patt patrouille', 'Dévotion aux dragons primordiaux', 'Quêtes du Dofus de la Source', 'Quêtes de la Source', 'Un disciple modèle', 'Astrub ô mon pays', 'Astrub history X', 'Baston', 'Pôle emploi', 'Les miséroïdes', 'Les branquignoles', 'Cultures et moisissures', 'Manque de peaux ~ Supprimé en 2.63', 'Culture et élevage. ~ Supprimé lors de 2.62 !', 'La plume est plus forte... parfois. ~ Supprimé lors de 2.62 !', 'Compagnonnage', 'Disciple Pandawushuka', 'Pandavignon', 'Pandala : une île pas comme les autres', "Pandawa et fier de l'être", 'Sources étranges', 'Le choix des armes ~ supprimé à la 3.0', "T'as le blop coco ~ supprimé à la 3.0", 'Blop indigo, go, go ~ supprimé à la 3.0', 'Le blop griotte entre les repas ~ supprimé à la 3.0', "Blop de reinette sans blop d'api ~ supprimé à la 3.0", 'Fête de la Fanfon', "Quêtes d'Osavora", 'Un problème de taille', 'Ça barde là-haut', 'Quarante rugissants', 'Des petites bêtes qui font bzzzbz', 'Le vol des bourdons', 'Le gourmet solitaire', 'Une petite démangeaison', 'Que la chasse commence !', 'La proie des vérités', 'Trois cœurs, un roi', 'Quand on la cherche, on finit par tomber dessus', 'Un hôte de marque', 'Têtes de ponte', 'Dérive insectaire', 'Les gloutons des dimensions', "L'union sacrée", 'Destructeur de mondes', 'Le roi balafré', 'Parler aux reines des Kabombz', 'Suivre son instinct', 'Un divin nectar', 'On recherche Ganos']],
+    ],
+  },
+];
+
+export const QUEST_LISTING_BASE = '/dofus/quetes-par-succes';
+
+export const QUEST_LISTING_BANNERS = [
+  { id: 'nowel', title: 'Île de Nowel', text: "L'événement de fin d'année est en cours.", cta: 'Voir le guide complet' },
+  { id: 'ebene', title: 'Saison Ébène', text: 'La saison Ébène est en cours.', cta: "Voir le guide de l'événement" },
+];
+
+export const QUEST_LISTING_SUMMARY = {
+  succes: { badges: { 'Quêtes Mondiales': { label: 'nouveau', tone: 'info' } } },
+  evenements: { badges: {
+    'Île de Pwâk': { label: 'Zone fermée', tone: 'closed' },
+    'Archipel de Vulkania': { label: 'Zone fermée', tone: 'closed' },
+    Halouine: { label: 'Zone fermée', tone: 'closed' },
+    'Île de Nowel': { label: 'Zone ouverte', tone: 'open' },
+  } },
+  'hors-succes': { badge: { label: 'Nouveau 3.6', tone: 'info' } },
+};
+
+export function slugify(value) {
+  return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[œŒ]/g, 'oe').replace(/[æÆ]/g, 'ae').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'quete';
+}
+
+function parseEntry(raw) {
+  const [title, note = '', badge = ''] = raw.split(' ~ ').map((part) => part.trim());
+  return { title, note, badge };
+}
+
+export function buildQuestListing(rawSections = RAW_SECTIONS) {
+  const used = new Set();
+  return rawSections.map((section) => ({
+    ...section,
+    categories: section.categories.map(([name, entries]) => {
+      const categorySlug = slugify(name);
+      const groups = [];
+      let current = { name: '', quests: [] };
+      groups.push(current);
+      for (const raw of entries) {
+        if (raw.startsWith('# ')) { current = { name: raw.slice(2), quests: [] }; groups.push(current); continue; }
+        const entry = parseEntry(raw);
+        const base = `${section.id}-${categorySlug}-${slugify(entry.title + (entry.note ? ` ${entry.note}` : ''))}`;
+        let slug = base;
+        for (let n = 2; used.has(slug); n += 1) slug = `${base}-${n}`;
+        used.add(slug);
+        current.quests.push({ ...entry, slug, sectionId: section.id, sectionTitle: section.title, category: name, group: current.name });
+      }
+      const visible = groups.filter((group) => group.quests.length);
+      return { name, slug: categorySlug, groups: visible, quests: visible.flatMap((group) => group.quests) };
+    }),
+  }));
+}
+
+export const QUEST_LISTING = buildQuestListing();
+export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.categories.flatMap((category) => category.quests));
+export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
+export const questListingPath = (slug) => `${QUEST_LISTING_BASE}/${slug}`;
+
+export function searchListedQuests(query, listing = QUEST_LISTING) {
+  const needle = slugify(query).replace(/-/g, ' ');
+  if (!needle) return listing;
+  const matches = (text) => slugify(text).replace(/-/g, ' ').includes(needle);
+  return listing.map((section) => ({
+    ...section,
+    categories: section.categories.map((category) => {
+      const wholeCategory = matches(category.name) || matches(section.title);
+      const groups = category.groups.map((group) => ({ ...group, quests: wholeCategory ? group.quests : group.quests.filter((quest) => matches(`${quest.title} ${quest.note}`) || matches(group.name)) })).filter((group) => group.quests.length);
+      return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
+    }).filter((category) => category.quests.length),
+  })).filter((section) => section.categories.length);
+}
