@@ -17,6 +17,25 @@ const slugify = (text: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'chaine';
 
+// Slug unique : deux chaînes de même nom obtiennent chacune leur propre page (suffixe plateforme puis numéro).
+async function uniqueSlug(base44: any, name: string, platform: string, excludeId?: string) {
+  const base = slugify(name);
+  const taken = async (candidate: string) => {
+    const page = await base44.asServiceRole.entities.CreatorChannel.filter({ slug: candidate }, '-created_date', 5);
+    const items: any[] = page?.items || page || [];
+    return items.some((c: any) => c.slug === candidate && c.id !== excludeId);
+  };
+  const candidates = [base, `${base}-${platform}`];
+  for (const candidate of candidates) if (!(await taken(candidate))) return candidate;
+  for (let n = 2; n < 1000; n += 1) {
+    const candidate = `${base}-${platform}-${n}`;
+    if (!(await taken(candidate))) return candidate;
+  }
+  return `${base}-${Date.now().toString(36)}`;
+}
+
+const monthKey = (date = new Date()) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+
 // Plateformes prises en charge (3 chaînes max par plateforme et par utilisateur).
 const PLATFORM_URL_TESTS: Record<string, RegExp> = {
   youtube: /(youtube\.com|youtu\.be)/i,
@@ -172,9 +191,10 @@ export default async function (req: Request): Promise<Response> {
           }
         }
 
+        const sameIdentity = existing.name === name && existing.platform === platform && existing.slug;
         const updated = await base44.asServiceRole.entities.CreatorChannel.update(channelId, {
           name,
-          slug: slugify(name),
+          slug: sameIdentity ? existing.slug : await uniqueSlug(base44, name, platform, channelId),
           platform,
           channel_url: channelUrl,
           description,
@@ -198,7 +218,7 @@ export default async function (req: Request): Promise<Response> {
 
       const created = await base44.asServiceRole.entities.CreatorChannel.create({
         name,
-        slug: slugify(name),
+        slug: await uniqueSlug(base44, name, platform),
         platform,
         channel_url: channelUrl,
         description,
@@ -207,6 +227,7 @@ export default async function (req: Request): Promise<Response> {
         snapchat_username: snapUsername,
         snapchat_link: snapLink,
         ...visuals,
+        votes_month_key: monthKey(),
         owner_email: ownerEmail,
         owner_name: user.full_name || ownerEmail.split('@')[0],
         votes: 0,
@@ -285,6 +306,53 @@ export default async function (req: Request): Promise<Response> {
         remainingTime: remainingTime(cooldown - elapsed),
         effective_cooldown_hours: cooldown / 3600000,
       });
+    }
+
+    // ---- Reset mensuel des votes Best Creator (cron le 1er du mois à 00:00 UTC, ou admin) ----
+    if (action === 'resetMonthly') {
+      const apiKey = req.headers.get('x-api-key');
+      const isAuthorized = (apiKey && apiKey === process.env.CRON_SECRET) || user?.role === 'admin';
+      if (!isAuthorized) return Response.json({ error: 'Forbidden' }, { status: 403 });
+      const currentKey = monthKey(new Date(now));
+      let reset = 0;
+      for (;;) {
+        // Les chaînes déjà remises à zéro pour ce mois sont exclues : le reset est idempotent et reprenable.
+        const page = await base44.asServiceRole.entities.CreatorChannel.filter(
+          { votes_month_key: { $ne: currentKey } },
+          '-created_date',
+          200
+        );
+        const items: any[] = page?.items || page || [];
+        if (!items.length) break;
+        for (const c of items) {
+          await base44.asServiceRole.entities.CreatorChannel.update(c.id, {
+            votes_last_month: c.votes_month || 0,
+            votes: 0,
+            votes_month: 0,
+            votes_month_key: currentKey,
+          });
+          reset += 1;
+        }
+      }
+      // Historique CreatorVote conservé : les cooldowns sont temporels.
+      return Response.json({ success: true, month: currentKey, reset });
+    }
+
+    // ---- Réparation des slugs en doublon (admin) ----
+    if (action === 'repairSlugs') {
+      if (user?.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+      const page = await base44.asServiceRole.entities.CreatorChannel.list('created_date', 1000);
+      const items: any[] = page?.items || page || [];
+      const seen = new Set<string>();
+      let fixed = 0;
+      for (const c of items) {
+        if (c.slug && !seen.has(c.slug)) { seen.add(c.slug); continue; }
+        const slug = await uniqueSlug(base44, c.name, c.platform || 'youtube', c.id);
+        await base44.asServiceRole.entities.CreatorChannel.update(c.id, { slug });
+        seen.add(slug);
+        fixed += 1;
+      }
+      return Response.json({ success: true, fixed });
     }
 
     // ---- Traitement horaire du Vote Auto ----

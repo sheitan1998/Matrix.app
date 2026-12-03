@@ -90,6 +90,10 @@
       "default": 0,
       "description": "Votes du mois pr\u00e9c\u00e9dent"
     },
+    "votes_month_key": {
+      "type": "string",
+      "description": "Mois (YYYY-MM, UTC) du dernier reset mensuel des votes"
+    },
     "boosts": {
       "type": "number",
       "default": 0,
