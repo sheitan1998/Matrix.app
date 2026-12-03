@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { applyTheme, loadPrefs } from "@/context/ThemeContext";
 
 export const SHOP_BACKGROUND =
 "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/ee04ab000_boutique-matrix-bg.png";
@@ -13,17 +14,15 @@ export const SHOP_PAGE_COLOR = "#05030a";
 export default function ShopBackground({ posX = 0, posY = 0, scale = 100 }) {
   useEffect(() => {
     const body = document.body;
-    const previousImage = body.style.getPropertyValue("background-image");
-    const previousColor = body.style.getPropertyValue("background-color");
-
+    const root = document.documentElement;
+    root.setAttribute("data-matrix-shop", "");
     body.style.setProperty("background-image", "none", "important");
     body.style.setProperty("background-color", SHOP_PAGE_COLOR, "important");
 
     return () => {
-      if (previousImage) body.style.setProperty("background-image", previousImage, "important");
-      else body.style.removeProperty("background-image");
-      if (previousColor) body.style.setProperty("background-color", previousColor, "important");
-      else body.style.removeProperty("background-color");
+      root.removeAttribute("data-matrix-shop");
+      // Re-apply the current global theme so live changes made in the shop are not lost.
+      applyTheme(loadPrefs());
     };
   }, []);
 

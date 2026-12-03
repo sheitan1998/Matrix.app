@@ -98,7 +98,7 @@ function neonVars(hex) {
   };
 }
 
-function loadPrefs() {
+export function loadPrefs() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
@@ -190,8 +190,9 @@ export function applyTheme(prefs) {
   root.style.setProperty("--matrix-panel-blur", `${prefs.bgBlur ?? 0}px`);
   root.setAttribute("data-matrix-scheme", scheme);
   root.setAttribute("data-matrix-bg", hasImage ? "image" : "none");
-  body.style.setProperty("background-color", pageColor, "important");
-  body.style.setProperty("background-image", image, "important");
+  const inShop = root.hasAttribute("data-matrix-shop");
+  body.style.setProperty("background-color", inShop ? "#05030a" : pageColor, "important");
+  body.style.setProperty("background-image", inShop ? "none" : image, "important");
   body.style.backgroundSize = "cover";
   body.style.backgroundPosition = "center";
   body.style.backgroundRepeat = "no-repeat";

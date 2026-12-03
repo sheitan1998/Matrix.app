@@ -176,7 +176,7 @@ export default function ServerProfile() {
   const shareSlug = server.slug || server.id;
 
   return (
-    <div className="min-h-screen" style={{ background: "#12091c" }}>
+    <div className="min-h-screen vip-page" style={{ background: "#12091c" }}>
       <div className="relative">
       {/* Publier son serveur — haut à droite de la bannière */}
       <Link

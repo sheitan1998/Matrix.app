@@ -130,8 +130,8 @@ export default function Notifications() {
   const isEmpty = filteredRequests.length === 0 && filteredGeneral.length === 0;
 
   return (
-    <div className="min-h-screen" style={{ background: "hsl(var(--background))" }}>
-      <div className="sticky top-0 z-40 backdrop-blur-xl border-b px-4 py-3 flex items-center gap-3"
+    <div className="min-h-screen vip-page" style={{ background: "hsl(var(--background))" }}>
+      <div className="sticky top-0 z-40 backdrop-blur-xl border-b px-4 py-3 flex items-center gap-3 vip-glass"
         style={{ borderColor: "hsl(var(--border))", background: "hsl(var(--background)/0.9)" }}>
         <Link to="/" className="text-muted-foreground hover:text-foreground"><ArrowLeft className="w-5 h-5" /></Link>
         <h1 className="font-black text-lg text-white flex items-center gap-2">

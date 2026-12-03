@@ -548,7 +548,7 @@ export default function MessageOverlay({ user, preselectedEmail, onClose, onMess
   };
 
   return (
-    <div className="h-screen flex flex-col" style={{ background: "#0a050f" }}>
+    <div className="h-screen flex flex-col vip-page" style={{ background: "#0a050f" }}>
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3 shrink-0" style={{ borderBottom: "1px solid rgba(168,85,247,0.15)" }}>
         <button onClick={onClose} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/5 transition tap-sm">
