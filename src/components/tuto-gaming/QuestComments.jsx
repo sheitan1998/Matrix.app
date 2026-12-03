@@ -6,7 +6,7 @@ import {
   ThumbsUp, Flag, ChevronDown,
 } from "lucide-react";
 
-export default function QuestComments({ questId, wikiEntryId, currentUser }) {
+export default function QuestComments({ questId, wikiEntryId, currentUser, onRequireLogin }) {
   const [comments, setComments] = useState([]);
   const [votes, setVotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +53,11 @@ export default function QuestComments({ questId, wikiEntryId, currentUser }) {
       : false;
 
   const handlePost = async () => {
-    if (!content.trim() || !currentUser) return;
+    if (!currentUser) {
+      if (onRequireLogin) onRequireLogin();
+      return;
+    }
+    if (!content.trim()) return;
     setPosting(true);
     try {
       await base44.entities.GameComment.create({
@@ -302,7 +306,7 @@ export default function QuestComments({ questId, wikiEntryId, currentUser }) {
       </div>
 
       {/* New comment input */}
-      {currentUser ? (
+      {currentUser || onRequireLogin ? (
         <div className="flex gap-2 mb-4">
           <input
             type="text"
@@ -319,7 +323,7 @@ export default function QuestComments({ questId, wikiEntryId, currentUser }) {
           />
           <button
             onClick={handlePost}
-            disabled={posting || !content.trim()}
+            disabled={posting || (!!currentUser && !content.trim())}
             className="w-10 h-10 rounded-lg flex items-center justify-center transition tap-sm disabled:opacity-30"
             style={{
               background: "linear-gradient(135deg, #BF5AF2, #7c3aed)",

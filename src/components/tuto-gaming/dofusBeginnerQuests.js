@@ -17,6 +17,11 @@ const NAUFRAGES = q('l-ile-des-naufragés')("L'île des naufragés");
 const SCAERO = q('scaeroplane-a-tres-grande-vitesse')('Scaéroplane à très grande vitesse');
 const TRANSPORT = q('un-autre-moyen-de-transport')('Un autre moyen de transport');
 const KRADOC = s('la-grande-kradoc')('La grande kradoc');
+const SACREE = s('sacree-tourbiere')('Sacrée Tourbière');
+const GARDIEN = q('le-gardien-du-pont-de-la-mort')('Le Gardien du Pont de la Mort');
+const KITO = q('la-vengeance-du-kito')('La vengeance du Kito');
+const PEGGY = q('la-vengeance-de-peggy-la-porkass')('La vengeance de Peggy la Porkass');
+const CHEVALIER = q('le-chevalier-noir-et-rose')('Le Chevalier Noir et Rose');
 const VOLTIGE = s('haute-voltige')('Haute voltige');
 
 export const BEGINNER_QUESTS = {
@@ -384,6 +389,84 @@ export const BEGINNER_QUESTS = {
       'Obtenez 1 x Dragodinde Rousse et 1 x Dragodinde Amande (en HDV ou en les capturant sur le Territoire des dragodindes sauvages avec un filet équipé dans vos consommables de combat et le sort Apprivoisement de monture).',
       'Rapportez les deux dragodindes à Flip Flap en [-56,22].',
       `Validez la quête pour débloquer l'accès gratuit à son Scaéroplane et poursuivre le succès ${VOLTIGE}.`,
+    ],
+  },
+  'le-gardien-du-pont-de-la-mort': {
+    level: 'Niveau recommandé 80',
+    prerequisites: ['Quête prérequise : Aucune.'],
+    launch: 'Plage de Corail en [-56,0] auprès du Gardien du Pont de la Mort.',
+    reward: '148 743 XP ; accès à la Tourbière sans fond.',
+    plan: 'Réponses exactes aux énigmes du gardien (une mauvaise réponse déclenche un combat punitif avec le sort Doom).',
+    important: `Les réponses dépendent de votre personnage / situation :
+- Couleur préférée : n'importe quelle couleur, mais ne pas répondre « J'aime une autre couleur ».
+- Enfant des parents ni frère ni sœur : le sexe de votre personnage en jeu.
+- Attitude « Croiser les Bras » : répondre Oui si vous la connaissez, sinon Non.
+- Corails Morito / pods libres : selon vos pods libres (0-499 → 100 coraux ; 500-1499 → 200 ; 1500-2499 → 400 ; 2500+ → 600). Éviter la dernière proposition (mort assurée).
+- Dragodinde blanche d'Henry Kard : blanche.
+- Noix de grokoko / Corbac : demander s'il s'agit d'un Corbac normal ou d'un vilain petit Corbac.
+Cette quête débloque l'accès à la Tourbière sans fond pour le succès ${SACREE}.`,
+    steps: [
+      'Rendez-vous à la Plage de Corail en [-56,0] et parlez au Gardien du Pont de la Mort.',
+      'Répondez correctement à chacune de ses énigmes sans faire d\'erreur afin d\'éviter le combat punitif.',
+      `Validez la quête pour obtenir l'accès à la Tourbière sans fond et poursuivre le succès ${SACREE}.`,
+    ],
+  },
+  'la-vengeance-du-kito': {
+    level: 'Niveau recommandé 80',
+    prerequisites: [`Quête prérequise : ${GARDIEN} (pour accéder à la cale/donjon de l'arche d'Otomaï)`],
+    launch: 'Plaines herbeuses en [-49,14] auprès de Kito (pilote du scaéroplane du village côtier).',
+    reward: '594 972 XP ; 7 980 kamas ; 5 x Barbe inexistante du Barbroussa ; accès au Scaéroplane du village côtier.',
+    plan: "Combats contre 1 x Sparo, 1 x Barboussa et 1 x Flib (cale/donjon de l'arche d'Otomaï ou arène).",
+    important: 'Le Barbroussa tape à longue distance et échange de place avec sa cible, le Sparo retire de l\'agilité/esquive PM à distance et retire 1 PM au contact, et le Flib rend ses alliés invisibles 1 tour et fait passer le tour de sa cible au corps-à-corps.',
+    steps: [
+      "Parlez à Kito dans les Plaines herbeuses en [-49,14], qui vous demande de corriger les pirates de l'arche d'Otomaï.",
+      `Vainquez au moins 1 Sparo, 1 Barboussa et 1 Flib (cale ou donjon de l'arche d'Otomaï — après ${GARDIEN} — ou en arène).`,
+      `La quête se valide automatiquement une fois chaque type de monstre vaincu et débloque le scaéroplane de Kito ainsi que la progression vers ${SACREE}.`,
+    ],
+  },
+  'la-vengeance-de-peggy-la-porkass': {
+    level: 'Niveau recommandé 100',
+    prerequisites: [`Quête prérequise : ${GARDIEN} (pour accéder au Chevalier Noir et Rose en [-58,-5])`],
+    launch: 'Plaines herbeuses en [-57,4] auprès de Peggy la Porkass.',
+    reward: '1 023 750 XP ; 11 980 kamas ; 1 x Jus de Ouassingue ; accès au Scaéroplane du village côtier.',
+    plan: '1 x combat (réalisable en groupe) contre le Chevalier Noir et Rose en [-58,-5].',
+    important: `En parlant au Chevalier Noir et Rose en [-58,-5], vous pouvez lancer en parallèle la quête ${CHEVALIER}. Le combat peut se faire à plusieurs ; le boss frappe ~200 à 300 dégâts par sort (Vague à lame Eau, Pandatak Terre, Flasque explosive Feu, Boomerang perfide vol de vie à distance).`,
+    steps: [
+      'Parlez à Peggy la Porkass dans les Plaines herbeuses en [-57,4], qui vous charge d\'affronter le Chevalier Noir et Rose.',
+      `Rendez-vous en [-58,-5] (accès via ${GARDIEN}) et lancez le combat contre le Chevalier Noir et Rose (réalisable en groupe).`,
+      `Remportez le combat pour valider la quête et poursuivre le succès ${SACREE}.`,
+    ],
+  },
+  'le-chevalier-noir-et-rose': {
+    level: 'Niveau recommandé 100',
+    prerequisites: [`Quête prérequise : ${GARDIEN}`],
+    launch: 'Tourbière sans fond en [-58,-5] auprès du Chevalier Noir et Rose.',
+    reward: '1 023 750 XP ; 11 980 kamas ; 1 x Faux menton du Bourbassingue ; accès à la Tourbière nauséabonde.',
+    plan: '1 x combat (réalisable en groupe, sans restriction particulière) contre le Chevalier Noir et Rose.',
+    important: `Pensez à récupérer au préalable ${PEGGY} afin qu'elle soit mise à jour et validée en même temps que ce combat. Combat faisable en groupe ; ~200-300 dégâts par sort (Vague à lame Eau en ligne perpendiculaire, Pandatak Terre en ligne, Flasque explosive Feu zone circulaire taille 2, Boomerang perfide vol de vie à distance).`,
+    steps: [
+      `Rendez-vous dans la Tourbière sans fond en [-58,-5] (après ${GARDIEN}) et parlez au Chevalier Noir et Rose qui bloque l'accès à la Tourbière nauséabonde.`,
+      'Engagez et remportez le combat contre le Chevalier Noir et Rose (réalisable en groupe).',
+      `La quête se termine immédiatement après la victoire (ainsi que ${PEGGY} si active), ouvrant l'accès à la Tourbière nauséabonde et au succès ${SACREE}.`,
+    ],
+  },
+  'sacree-tourbiere': {
+    level: 'Niveau recommandé 80-100',
+    prerequisites: [
+      `Quêtes associées : ${GARDIEN}`,
+      `Quêtes associées : ${KITO}`,
+      `Quêtes associées : ${PEGGY}`,
+      `Quêtes associées : ${CHEVALIER}`,
+    ],
+    launch: "Île d'Otomaï (Plage de Corail en [-56,0], Plaines herbeuses en [-49,14] et [-57,4], Tourbière sans fond en [-58,-5]).",
+    reward: '2 047 500 XP ; 11 980 kamas ; 1 x Jus de Ouassingue ; 1 x Faux menton du Bourbassingue ; 1 x Tourbe séchée de Troubassingue.',
+    plan: 'Combats contre des monstres de zone + 1 x combat (réalisable en groupe) contre le Chevalier Noir et Rose.',
+    important: "Ce succès regroupe l'ouverture de la Tourbière et les quêtes associées autour d'Otomaï.",
+    steps: [
+      `Complétez ${GARDIEN}.`,
+      `Complétez ${KITO}.`,
+      `Complétez ${PEGGY}.`,
+      `Complétez ${CHEVALIER} pour débloquer le succès.`,
     ],
   },
   'haute-voltige': {
