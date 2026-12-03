@@ -512,7 +512,8 @@ html[data-matrix-bg="image"]:not([data-matrix-shop]) .vip-own-bg {
 html[data-matrix-bg="image"]:not([data-matrix-shop]) :is(
   [style*="rgba(18, 9, 28"], [style*="rgba(15, 10, 25"], [style*="rgba(20, 12, 34"],
   [style*="rgba(18, 18, 20"], [style*="rgba(18, 18, 22"], [style*="rgba(10, 10, 12"], [style*="rgba(4, 4, 8"]
-):not(.fixed):not([class*="inset-0"]):not([class*="animate-pulse"]):not([data-theme-modal] *) {
+):not(.fixed):not([class*="inset-0"]):not([class*="animate-pulse"]):not(.vip-page):not([data-theme-modal] *):not([data-matrix-modal] *) {
+  /* backdrop-filter on a page root would turn it into the containing block of fixed modals. */
   -webkit-backdrop-filter: blur(var(--matrix-panel-blur, 12px));
   backdrop-filter: blur(var(--matrix-panel-blur, 12px));
 }

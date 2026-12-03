@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X, Gamepad2, Image as ImageIcon, Upload, Users, Globe, Link2, Radio } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
@@ -159,8 +160,9 @@ export default function CreateAdModal({ onClose, onSubmit, initialType = "server
     ? filteredCategories
     : ["Gaming", "RP / Roleplay", "Communauté", "Compétitif", "Casual", "Créatif"].map(name => ({ name, slug: "" }));
 
-  return (
+  return createPortal(
     <div
+      data-matrix-modal
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: "rgba(8, 4, 14, 0.88)", backdropFilter: "blur(6px)" }}
       onClick={onClose}
@@ -534,6 +536,7 @@ export default function CreateAdModal({ onClose, onSubmit, initialType = "server
           </button>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

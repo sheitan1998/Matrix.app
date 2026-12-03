@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import {
   ArrowLeft, ArrowUp, Flame, Share2, ExternalLink, Globe, Plus,
-  Server as ServerIcon, MessageCircle, Copy, Check, Loader2, Pencil, Trash2,
+  Server as ServerIcon, MessageCircle, Copy, Check, Loader2, Pencil, Trash2, Webhook, BookOpen,
 } from "lucide-react";
 import VoteModal from "@/components/prospecteurs/VoteModal";
 import ServerApiPanel from "@/components/prospecteurs/ServerApiPanel";
@@ -303,6 +303,25 @@ export default function ServerProfile() {
               <span className="hidden sm:inline">Voir le site</span>
             </a>
           )}
+        </div>
+
+        <div className="flex flex-col gap-2 mb-4" data-testid="server-quick-links">
+          {isOwner && (
+            <Link
+              to={`/servers/${shareSlug}/api`}
+              className="h-9 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 tap-sm"
+              style={{ background: "rgba(138,79,255,0.1)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}
+            >
+              <Webhook className="w-3.5 h-3.5" /> API et Webhook
+            </Link>
+          )}
+          <Link
+            to="/guides-serveurs"
+            className="h-9 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 tap-sm"
+            style={{ background: "rgba(251,191,36,0.1)", color: "#fbbf24", border: "1px solid rgba(251,191,36,0.25)" }}
+          >
+            <BookOpen className="w-3.5 h-3.5" /> Guides serveurs
+          </Link>
         </div>
 
         <SeoBreadcrumbs

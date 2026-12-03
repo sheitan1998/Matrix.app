@@ -39,3 +39,21 @@ test('VIP pages use transparent roots and drop their own wallpapers', () => {
   assert.match(read('src/pages/prospecteurs/BestCreator.jsx'), /vip-own-bg/);
   assert.match(read('src/pages/prospecteurs/Prospecteurs.jsx'), /vip-own-bg/);
 });
+
+test('ad edit modals are portaled and page roots never get a backdrop-filter', () => {
+  const rule = css.match(/html\[data-matrix-bg="image"\]:not\(\[data-matrix-shop\]\) :is\(\s*\[style\*="rgba\(18, 9, 28"[\s\S]*?\{/)[0];
+  assert.match(rule, /:not\(\.vip-page\)/);
+  for (const file of ['CreateAdModal', 'CreateCreatorModal']) {
+    const src = read(`src/components/prospecteurs/${file}.jsx`);
+    assert.match(src, /createPortal\(/, file);
+    assert.match(src, /data-matrix-modal/, file);
+  }
+});
+
+test('Best Serveur and Best Creator profiles link to API/Webhook and guides', () => {
+  const app = read('src/App.jsx');
+  assert.match(app, /\/servers\/:slug\/api/);
+  assert.match(app, /\/createur\/:slug\/api/);
+  assert.match(read('src/pages/prospecteurs/ServerProfile.jsx'), /\/guides-serveurs/);
+  assert.match(read('src/pages/prospecteurs/CreatorAdProfile.jsx'), /\/guides-createurs/);
+});
