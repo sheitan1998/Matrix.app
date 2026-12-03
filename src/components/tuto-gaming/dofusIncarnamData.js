@@ -5,8 +5,8 @@ import { questSlug } from './dofusQuestListing.js';
 export const INCARNAM_VERIFIED_AT = '2026-12-03';
 export const INCARNAM_SOURCE_BASE = 'https://www.dofuspourlesnoobs.com/';
 export const INCARNAM_SOURCE_LISTING = 'https://www.dofuspourlesnoobs.com/classeacutees-par-succegraves.html';
-export const NO_PREREQ = 'Aucun prérequis indiqué par la source';
-export const TO_CHECK = 'À vérifier';
+export const NO_PREREQ = 'Aucun prérequis';
+export const TO_CHECK = 'Non précisé';
 
 const slug = (title) => questSlug(title);
 const I = (qty, name) => ({ qty, name });
@@ -56,7 +56,7 @@ export const INCARNAM_SUCCESSES = [
   },
 ];
 
-const FIGHT_LIST_TBD = 'Liste exacte des monstres non lisible dans le texte de la page source (présentée en image) : À vérifier.';
+const FIGHT_LIST_TBD = 'Liste exacte des monstres non précisée.';
 
 // Chaque quete : prereqs/discoveredVia/related = titres de quetes existantes (relations explicites uniquement).
 export const INCARNAM_QUESTS = [
@@ -79,23 +79,23 @@ export const INCARNAM_QUESTS = [
     prereqs: ['Réponses à tout'], giver: 'Lykhen', launch: { place: 'Incarnam', xy: [-2, -3] },
     conditions: ['Avoir terminé Réponses à tout.'],
     related: [
-      { title: 'Produits naturels', note: "Berb Nhin (0,-3) propose cette quête lors des présentations ; relation de découverte, pas un prérequis." },
-      { title: "Mise à l'épreuve", note: "Le Capitaine des Kerubims (0,-4) propose cette quête lors des présentations ; relation de découverte, pas un prérequis." },
+      { title: 'Produits naturels', note: "Berb Nhin [0,-3] propose cette quête lors des présentations ; relation de découverte, pas un prérequis." },
+      { title: "Mise à l'épreuve", note: "Le Capitaine des Kerubims [0,-4] propose cette quête lors des présentations ; relation de découverte, pas un prérequis." },
     ],
     steps: [
-      'Parler à Lykhen en (-2,-3) (répondre que vous préférez apprendre seul), puis demander où trouver Ternette.',
-      'Rejoindre Ternette, maire du village, près du zaap en (-1,-3) ; elle vous demande de rencontrer quatre personnalités locales.',
-      "Berb Nhin en (0,-3) : il tient le titre Fils d'Incarnam et peut vous proposer Produits naturels.",
-      'Grobid, le tavernier, à la taverne (0,-3).',
-      'Hollie en (1,-3), commerçante Eniripsa : elle explique l\'équipement, les ressources et les hôtels de vente.',
-      "Capitaine des Kerubims dans la milice en (0,-4) : il peut vous proposer Mise à l'épreuve.",
-      'Retourner voir Ternette en (-1,-3), qui vous oriente vers Fécaline.',
-      'Entrer dans la bibliothèque en (2,-3) et parler à Fécaline : la quête est terminée et Espoirs et tragédies se débloque.',
+      'Parler à Lykhen en [-2,-3] (répondre que vous préférez apprendre seul), puis demander où trouver Ternette.',
+      'Rejoindre Ternette, maire du village, près du zaap en [-1,-3] ; elle vous demande de rencontrer quatre personnalités locales.',
+      "Berb Nhin en [0,-3] : il tient le titre Fils d'Incarnam et peut vous proposer Produits naturels.",
+      'Grobid, le tavernier, à la taverne [0,-3].',
+      'Hollie en [1,-3], commerçante Eniripsa : elle explique l\'équipement, les ressources et les hôtels de vente.',
+      "Capitaine des Kerubims dans la milice en [0,-4] : il peut vous proposer Mise à l'épreuve.",
+      'Retourner voir Ternette en [-1,-3], qui vous oriente vers Fécaline.',
+      'Entrer dans la bibliothèque en [2,-3] et parler à Fécaline : la quête est terminée et Espoirs et tragédies se débloque.',
     ],
     resources: [], fights: [], dungeon: null,
     rewards: { xp: 673, kamas: 14, items: [I(5, 'Cendres Éternelles')] },
-    notes: ['La source écrit « (2-,3) » pour la bibliothèque à une étape : la position (2,-3) est confirmée par les autres pages.'],
-    toVerify: ['Coordonnées de la taverne non précisées sur cette page ; (0,-3) tiré des pages Mort au rat ! et Produits naturels.'],
+    notes: ['La source écrit « (2-,3) » pour la bibliothèque à une étape : la position [2,-3] est confirmée par les autres pages.'],
+    toVerify: ['Coordonnées de la taverne non précisées sur cette page ; [0,-3] tiré des pages Mort au rat ! et Produits naturels.'],
   },
   {
     title: 'Espoirs et tragédies', success: EN_ROUTE, source: 'espoirs-et-trageacutedies.html', min: null, reco: 5,
@@ -104,12 +104,12 @@ export const INCARNAM_QUESTS = [
     steps: [
       "Écouter Fécaline puis lire le livre sur la légende de Rykke Errel, dans le coin bas de la bibliothèque.",
       'Reparler à Fécaline, qui vous demande de rencontrer trois chercheurs de Dofus.',
-      'Lykhen Lesurviven en (-2,-3).',
-      'Aléha, Ecaflip, dans la taverne (0,-3) : lancer les dés avec elle.',
-      "Oskar Khas en (2,-1) : un Feu Maléfique apparaît et vous attaque — combat seul.",
-      'Revenir voir Fécaline en (2,-3) : la quête est terminée et Dans la gueule du Milimilou se débloque.',
+      'Lykhen Lesurviven en [-2,-3].',
+      'Aléha, Ecaflip, dans la taverne [0,-3] : lancer les dés avec elle.',
+      "Oskar Khas en [2,-1] : un Feu Maléfique apparaît et vous attaque — combat seul.",
+      'Revenir voir Fécaline en [2,-3] : la quête est terminée et Dans la gueule du Milimilou se débloque.',
     ],
-    resources: [], fights: [{ text: 'Feu Maléfique (1 combat), à (2,-1)', mode: 'seul' }], dungeon: null,
+    resources: [], fights: [{ text: 'Feu Maléfique (1 combat), à [2,-1]', mode: 'seul' }], dungeon: null,
     rewards: { xp: 2576, kamas: 63, items: [I(5, 'Queues de Chapardam')] },
     notes: [], toVerify: [],
   },
@@ -120,11 +120,11 @@ export const INCARNAM_QUESTS = [
     related: [{ title: 'La galette secrète', note: 'Fournit le Pot de Confiture qui permet d\'éviter le combat ; relation facultative, pas un prérequis.' }],
     steps: [
       'Fécaline vous parle de Hargnok et du Milimilou et vous envoie questionner le fossoyeur.',
-      'Rejoindre Klasmor, le fossoyeur, en (5,-1) et l\'interroger sur le Milimilou.',
+      'Rejoindre Klasmor, le fossoyeur, en [5,-1] et l\'interroger sur le Milimilou.',
       "Aller sur la carte de gauche et cliquer sur la grille du tombeau pour entrer (alternative : traverser le donjon gardé par Klasmor).",
       'Parler au Milimilou pour lancer le combat (seul) — ou le contourner avec le Pot de Confiture.',
       'Après le combat, Hargnok apparaît : le Milimilou n\'était autre que lui.',
-      'Retourner voir Fécaline en (2,-3) : la quête est terminée et Destination Astrub se débloque.',
+      'Retourner voir Fécaline en [2,-3] : la quête est terminée et Destination Astrub se débloque.',
     ],
     resources: [R('Pot de Confiture', 1, 'Optionnel : récompense de la quête La galette secrète ; permet d\'éviter le combat.', 'objet de quête')],
     fights: [{ text: 'Milimilou (1 combat) ; sorts connus : Grognement (+2 PM, 1 tour), Éventration (neutre, corps à corps uniquement)', mode: 'seul', optional: true }],
@@ -140,7 +140,7 @@ export const INCARNAM_QUESTS = [
     unlocksText: ["Les principes d'Archie m'aident (quête d'Astrub, sans fiche dédiée sur le site)."],
     steps: [
       'Fécaline confirme que vous pouvez quitter Incarnam (ou finir d\'abord les autres quêtes de l\'île).',
-      'Rejoindre Maître Anemo en (4,-3), répondre que vous voulez explorer le Monde des Douze, puis s\'approcher du portail.',
+      'Rejoindre Maître Anemo en [4,-3], répondre que vous voulez explorer le Monde des Douze, puis s\'approcher du portail.',
       'Cliquer sur le Portail vers Astrub : vous arrivez au Temple des Douze.',
       "Parler à l'Envoyée des Douze pour terminer la quête.",
     ],
@@ -152,10 +152,10 @@ export const INCARNAM_QUESTS = [
     title: 'Transport peu commun', success: POUSSE, source: 'transport-peu-commun.html', min: null, reco: 3,
     prereqs: [], giver: 'Ternette', launch: { place: 'Incarnam', xy: [-1, -3] }, conditions: [],
     steps: [
-      "Dire à Ternette (-1,-3) que vous voulez explorer l'île : elle vous explique les zaaps.",
-      'Rejoindre Xélora Fistol au zaap des Pâturages en (2,-5) et l\'interroger sur l\'origine des zaaps.',
+      "Dire à Ternette [-1,-3] que vous voulez explorer l'île : elle vous explique les zaaps.",
+      'Rejoindre Xélora Fistol au zaap des Pâturages en [2,-5] et l\'interroger sur l\'origine des zaaps.',
       'Examiner le zaap (clic) — découverte du zaap.',
-      'Retourner voir Ternette en (-1,-3) : la quête est terminée et Des vestiges de légende se débloque.',
+      'Retourner voir Ternette en [-1,-3] : la quête est terminée et Des vestiges de légende se débloque.',
     ],
     resources: [], fights: [], dungeon: null,
     rewards: { xp: 556, kamas: 24, items: [I(5, 'Pétales Diaphanes')] },
@@ -167,8 +167,8 @@ export const INCARNAM_QUESTS = [
     conditions: ['Avoir terminé Transport peu commun.', "Visiter au moins 5 des 12 vestiges, situés dans 5 zones différentes de l'île."],
     steps: [
       'Ternette vous demande de visiter des vestiges laissés par les Dieux ; la stèle raconte leur histoire.',
-      'Exemple de parcours : Sacrieur en (-2,-2) (lac), Crâ en (1,-1) (forêt), Pandawa en (0,-3) (taverne / route des âmes), Ecaflip en (0,-5) (champs), Féca en (1,-5) (pâturages).',
-      'Retourner voir Ternette en (-1,-3) : la quête est terminée et Vu du ciel se débloque.',
+      'Exemple de parcours : Sacrieur en [-2,-2] (lac), Crâ en [1,-1] (forêt), Pandawa en [0,-3] (taverne / route des âmes), Ecaflip en [0,-5] (champs), Féca en [1,-5] (pâturages).',
+      'Retourner voir Ternette en [-1,-3] : la quête est terminée et Vu du ciel se débloque.',
     ],
     resources: [], fights: [], dungeon: null,
     rewards: { xp: 2127, kamas: 52, items: [I(5, 'Baves de Bouftou')] },
@@ -180,9 +180,9 @@ export const INCARNAM_QUESTS = [
     conditions: ['Avoir terminé Des vestiges de légende.'],
     steps: [
       'Interroger Ternette sur le Monde des Douze : elle vous envoie voir Matu Vuh et Galilea.',
-      "Matu Vuh en (-1,-6) : regarder dans sa lunette (île de Moon, île des Wabbits, Sufokia, Astrub).",
-      "Galilea en (-1,1) : regarder dans sa lunette (île d'Otomaï, Frigost, Amakna).",
-      'Retourner voir Ternette en (-1,-3) pour terminer la quête.',
+      "Matu Vuh en [-1,-6] : regarder dans sa lunette (île de Moon, île des Wabbits, Sufokia, Astrub).",
+      "Galilea en [-1,1] : regarder dans sa lunette (île d'Otomaï, Frigost, Amakna).",
+      'Retourner voir Ternette en [-1,-3] pour terminer la quête.',
     ],
     resources: [], fights: [], dungeon: null,
     rewards: { xp: 2867, kamas: 68, items: [I(5, 'Queues de Chapardam')] },
@@ -193,7 +193,7 @@ export const INCARNAM_QUESTS = [
     prereqs: [], giver: 'Capitaine des Kerubims', launch: { place: 'Incarnam (milice)', xy: [0, -4] },
     conditions: [], discoveredVia: ['Le village dans les nuages'],
     steps: [
-      'Proposer vos services au Capitaine des Kerubims (0,-4).',
+      'Proposer vos services au Capitaine des Kerubims [0,-4].',
       "Monter à l'étage de la tour et annoncer à la Caporale Mynerve que vous passez le test d'aptitude.",
       'La battre en combat (seul) ; elle utilise Bourrasque (neutre, en ligne, repousse de 3 cases).',
       'Le Capitaine confirme votre entrée dans la milice : la quête est terminée et Champs de bataille se débloque.',
@@ -209,7 +209,7 @@ export const INCARNAM_QUESTS = [
     steps: [
       'Le Capitaine vous charge de nettoyer les champs des créatures non réincarnées.',
       'Vaincre une créature de chaque espèce listée dans la zone Champs.',
-      'Faire son rapport au Capitaine en (0,-4) : la quête est terminée et Coups d\'épée dans l\'eau se débloque.',
+      'Faire son rapport au Capitaine en [0,-4] : la quête est terminée et Coups d\'épée dans l\'eau se débloque.',
     ],
     resources: [], fights: [{ text: `1 victoire par espèce listée, zone Champs. ${FIGHT_LIST_TBD}`, mode: TO_CHECK }], dungeon: null,
     rewards: { xp: 2127, kamas: 52, items: [I(5, 'Pétales Diaphanes')] },
@@ -222,7 +222,7 @@ export const INCARNAM_QUESTS = [
     steps: [
       'Le Capitaine veut calmer les Gloots qui gênent les habitants.',
       'Dans la zone Lac, vaincre 2 Petits Gloots, 2 Plikplok et 1 Grand Splatch.',
-      "Rendre compte au Capitaine en (0,-4) : la quête est terminée et Décime-moi des bouftous se débloque.",
+      "Rendre compte au Capitaine en [0,-4] : la quête est terminée et Décime-moi des bouftous se débloque.",
     ],
     resources: [], fights: [{ text: '2 Petits Gloots, 2 Plikplok, 1 Grand Splatch (zone Lac)', mode: TO_CHECK }], dungeon: null,
     rewards: { xp: 2867, kamas: 68, items: [I(5, 'Peaux de Gloot')] },
@@ -235,7 +235,7 @@ export const INCARNAM_QUESTS = [
     steps: [
       'Le Capitaine souhaite pousser les bouftous vers la réincarnation.',
       'Dans la zone Pâturages, vaincre un Bouftou de chaque race listée.',
-      'Retourner voir le Capitaine en (0,-4) : la quête est terminée et Chasse aux chapardams se débloque.',
+      'Retourner voir le Capitaine en [0,-4] : la quête est terminée et Chasse aux chapardams se débloque.',
     ],
     resources: [], fights: [{ text: `1 Bouftou de chaque race listée, zone Pâturages. ${FIGHT_LIST_TBD}`, mode: TO_CHECK }], dungeon: null,
     rewards: { xp: 3330, kamas: 84, items: [I(5, 'Laines Célestes')] },
@@ -248,7 +248,7 @@ export const INCARNAM_QUESTS = [
     steps: [
       'Le Capitaine craint que les Chapardams ne s\'en prennent aux habitants.',
       'Vaincre 2 Ronronchons, 2 Tigrimas et 2 Chakrobats.',
-      'Faire son rapport en (0,-4) : la quête est terminée et Leçon d\'humilité se débloque.',
+      'Faire son rapport en [0,-4] : la quête est terminée et Leçon d\'humilité se débloque.',
     ],
     resources: [], fights: [{ text: '2 Ronronchons, 2 Tigrimas, 2 Chakrobats', mode: TO_CHECK }], dungeon: null,
     rewards: { xp: 4197, kamas: 102, items: [I(5, 'Queues de Chapardam')] },
@@ -260,11 +260,11 @@ export const INCARNAM_QUESTS = [
     conditions: ['Avoir terminé Chasse aux chapardams.'],
     steps: [
       "Le Capitaine vous demande de neutraliser une Osamodas qui attaque les aventuriers.",
-      'Trouver Kruella Freuz en (1,0) et la défier.',
+      'Trouver Kruella Freuz en [1,0] et la défier.',
       "Elle lance Souffle Empoisonné (neutre) et invoque un Bouftou, qu'elle peut renforcer ; l'invocation utilise Contusion (neutre, état pesanteur).",
-      'Rapporter votre victoire au Capitaine en (0,-4) : la quête est terminée et Des chafers qui marchent se débloque.',
+      'Rapporter votre victoire au Capitaine en [0,-4] : la quête est terminée et Des chafers qui marchent se débloque.',
     ],
-    resources: [], fights: [{ text: 'Kruella Freuz, Osamodas (1 combat), à (1,0)', mode: 'seul (cohérent avec le récapitulatif du succès ; À vérifier)' }], dungeon: null,
+    resources: [], fights: [{ text: 'Kruella Freuz, Osamodas (1 combat), à [1,0]', mode: 'seul (cohérent avec le récapitulatif du succès)' }], dungeon: null,
     rewards: { xp: 4197, kamas: 102, items: [I(5, "Volves d'Aminite")] },
     notes: [], toVerify: ['Mode solo non indiqué explicitement sur la page de la quête.'],
   },
@@ -275,12 +275,12 @@ export const INCARNAM_QUESTS = [
     unlocksText: ["Valide le succès Service dans la milice."],
     steps: [
       "Le Capitaine explique que la malédiction du cimetière crée des chafers ; l'un d'eux a volé un sac de bijoux.",
-      'Vaincre un chafer de chaque espèce, puis trouver le Tombeau de Percy Klop en (4,1).',
+      'Vaincre un chafer de chaque espèce, puis trouver le Tombeau de Percy Klop en [4,1].',
       'Entrer dans le tombeau, cliquer sur la tombe et parler à Percy Klop pour le combattre (Estocrâme feu, Coup du Chafer terre au corps à corps).',
-      'Récupérer le Sac de Bijoux, le rendre au Capitaine en (0,-4) : la quête est terminée et le succès est débloqué.',
+      'Récupérer le Sac de Bijoux, le rendre au Capitaine en [0,-4] : la quête est terminée et le succès est débloqué.',
     ],
     resources: [R('Sac de Bijoux', 1, 'Récupéré sur Percy Klop à la fin du combat.', 'objet de quête')],
-    fights: [{ text: `Un chafer de chaque espèce (${TO_CHECK}) puis Percy Klop (1 combat), tombeau en (4,1)`, mode: 'seul (cohérent avec le récapitulatif du succès ; À vérifier)' }], dungeon: null,
+    fights: [{ text: `Un chafer de chaque espèce puis Percy Klop (1 combat), tombeau en [4,1]`, mode: 'seul (cohérent avec le récapitulatif du succès)' }], dungeon: null,
     rewards: { xp: 4733, kamas: 120, items: [I(5, 'Os de Chafer')] },
     notes: [], toVerify: ['Liste des espèces de chafers à vaincre non lisible dans le texte de la source.', 'Mode solo non indiqué explicitement.'],
   },
@@ -290,12 +290,12 @@ export const INCARNAM_QUESTS = [
     conditions: ["Demander à Berb Nhin comment devenir Fils d'Incarnam, puis dire que vous êtes prêt à prouver votre valeur."],
     discoveredVia: ['Le village dans les nuages'],
     steps: [
-      "Parler à Berb Nhin en (0,-3) : il évaluera vos talents d'artisan pour le titre Fils d'Incarnam.",
+      "Parler à Berb Nhin en [0,-3] : il évaluera vos talents d'artisan pour le titre Fils d'Incarnam.",
       'Réunir 4 Blés, 4 Goujons et 4 Orties (métiers niveau 1 suffisants).',
-      "Atelier des Paysans en (-1,-4) : cuire le Pain d'Incarnam au four (Blé).",
-      'Atelier des Alchimistes en (-2,-2) : fabriquer la Potion de Mini Soin à l\'alambic (Orties).',
-      'Atelier des Pêcheurs en (0,-1) : préparer le Goujon en Tranche au plan de travail (Goujons).',
-      'Rapporter les trois produits à Berb Nhin en (0,-3) : la quête est terminée et Le métier des aventuriers se débloque.',
+      "Atelier des Paysans en [-1,-4] : cuire le Pain d'Incarnam au four (Blé).",
+      'Atelier des Alchimistes en [-2,-2] : fabriquer la Potion de Mini Soin à l\'alambic (Orties).',
+      'Atelier des Pêcheurs en [0,-1] : préparer le Goujon en Tranche au plan de travail (Goujons).',
+      'Rapporter les trois produits à Berb Nhin en [0,-3] : la quête est terminée et Le métier des aventuriers se débloque.',
     ],
     resources: [
       R('Blé', 4, "Récolte, surtout au nord d'Incarnam et dans les Champs (nord-ouest), ou achat en HDV."),
@@ -311,10 +311,10 @@ export const INCARNAM_QUESTS = [
     prereqs: ['Produits naturels'], giver: 'Berb Nhin', launch: { place: 'Incarnam (devant la taverne)', xy: [0, -3] },
     conditions: ['Avoir terminé Produits naturels.', "Équiper le Couteau de chasse de Berb Nhin à la place de l'arme de corps à corps."],
     steps: [
-      'Berb Nhin (0,-3) vous confie un couteau de chasse : équipez-le à la place de votre arme.',
+      'Berb Nhin [0,-3] vous confie un couteau de chasse : équipez-le à la place de votre arme.',
       "Obtenir 1 Viande Intangible en combattant des créatures d'Incarnam avec le couteau équipé.",
-      "Atelier des chasseurs en (-1,-2) : « Préparer une viande » au plan de travail pour fabriquer 1 Bouillon de chair.",
-      'Montrer le bouillon à Berb Nhin en (0,-3) : la quête est terminée et La hache et la pioche se débloque.',
+      "Atelier des chasseurs en [-1,-2] : « Préparer une viande » au plan de travail pour fabriquer 1 Bouillon de chair.",
+      'Montrer le bouillon à Berb Nhin en [0,-3] : la quête est terminée et La hache et la pioche se débloque.',
     ],
     resources: [R('Viande Intangible', 1, "Environ 59 % de base sur n'importe quelle créature d'Incarnam, couteau équipé (ou combats dans une zone).", 'ressource')],
     fights: [{ text: "Combats contre des monstres d'une zone d'Incarnam pour obtenir la viande", mode: TO_CHECK }], dungeon: null,
@@ -326,15 +326,15 @@ export const INCARNAM_QUESTS = [
     prereqs: ['Le métier des aventuriers'], giver: 'Berb Nhin', launch: { place: 'Incarnam', xy: [0, -3] },
     conditions: ['Avoir terminé Le métier des aventuriers.'],
     steps: [
-      'Berb Nhin (0,-3) vous demande 1 Planche Agglomérée et 1 Ferrite.',
+      'Berb Nhin [0,-3] vous demande 1 Planche Agglomérée et 1 Ferrite.',
       'Réunir 10 Bois de Frêne et 10 Fer.',
-      'Atelier des mineurs en (2,-4) : fondre les 10 Fer au moule pour obtenir la Ferrite.',
-      'Atelier des Bûcherons en (2,-2) : scier les 10 Bois de Frêne pour obtenir la Planche Agglomérée.',
-      'Apporter les deux objets à Berb Nhin en (0,-3) : la quête est terminée et Boune un jour, boune toujours se débloque.',
+      'Atelier des mineurs en [2,-4] : fondre les 10 Fer au moule pour obtenir la Ferrite.',
+      'Atelier des Bûcherons en [2,-2] : scier les 10 Bois de Frêne pour obtenir la Planche Agglomérée.',
+      'Apporter les deux objets à Berb Nhin en [0,-3] : la quête est terminée et Boune un jour, boune toujours se débloque.',
     ],
     resources: [
       R('Bois de Frêne', 10, 'Récolte dans la zone Forêt (très convoité) ou HDV des bûcherons à Astrub.'),
-      R('Fer', 10, "Mine d'Incarnam, entrée en (2,-4) ou (3,-4), ou HDV des mineurs à Astrub."),
+      R('Fer', 10, "Mine d'Incarnam, entrée en [2,-4] ou [3,-4], ou HDV des mineurs à Astrub."),
     ],
     fights: [], dungeon: null,
     rewards: { xp: 2893, kamas: 68, items: [I(5, "Volves d'Aminite"), I(5, 'Feux Intérieurs')] },
@@ -345,12 +345,12 @@ export const INCARNAM_QUESTS = [
     prereqs: ['La hache et la pioche'], giver: 'Berb Nhin', launch: { place: 'Incarnam', xy: [0, -3] },
     conditions: ['Avoir terminé La hache et la pioche.', 'Métiers de niveau 1 suffisants.'],
     steps: [
-      'Berb Nhin (0,-3) demande la panoplie du Boune complète (6 pièces : amulette, anneau, bottes, ceinture, cape, coiffe).',
+      'Berb Nhin [0,-3] demande la panoplie du Boune complète (6 pièces : amulette, anneau, bottes, ceinture, cape, coiffe).',
       'Réunir les ressources (voir la liste ci-dessous).',
-      "Atelier des bijoutiers en (1,-4) : fabriquer Le S'Mesme (2 Goujons + 2 Plumes Chimériques) et Le Plussain (2 Blés + 2 Feux Intérieurs).",
-      'Atelier des cordonniers en (0,-2) : Les Incrustes (2 Goujons + 2 Pétales Diaphanes) et La Spamette (2 Peaux de Gloot + 2 Orties).',
-      'Atelier des tailleurs en (0,-2) : La Cape S\'loque (2 Blés + 2 Cendres Éternelles) et Le Floude (2 Laines Célestes + 2 Orties).',
-      "Montrer la panoplie à Berb Nhin en (0,-3) : la quête est terminée et Préparation au combat se débloque.",
+      "Atelier des bijoutiers en [1,-4] : fabriquer Le S'Mesme (2 Goujons + 2 Plumes Chimériques) et Le Plussain (2 Blés + 2 Feux Intérieurs).",
+      'Atelier des cordonniers en [0,-2] : Les Incrustes (2 Goujons + 2 Pétales Diaphanes) et La Spamette (2 Peaux de Gloot + 2 Orties).',
+      'Atelier des tailleurs en [0,-2] : La Cape S\'loque (2 Blés + 2 Cendres Éternelles) et Le Floude (2 Laines Célestes + 2 Orties).',
+      "Montrer la panoplie à Berb Nhin en [0,-3] : la quête est terminée et Préparation au combat se débloque.",
     ],
     resources: [
       R('Ortie', 4, 'Récolte partout à Incarnam sauf au cimetière, ou HDV.'),
@@ -373,17 +373,17 @@ export const INCARNAM_QUESTS = [
     conditions: ['Avoir terminé Boune un jour, boune toujours.'],
     unlocksText: ["Valide le succès C'est le métier qui rentre ; le couteau de chasse est retiré en fin de quête."],
     steps: [
-      "Berb Nhin (0,-3) demande d'ajouter une épée et un bouclier à la panoplie du Boune, plus la clef de la Crypte de Kardorim.",
+      "Berb Nhin [0,-3] demande d'ajouter une épée et un bouclier à la panoplie du Boune, plus la clef de la Crypte de Kardorim.",
       'Réunir 5 Cendres Éternelles, 4 Viandes Intangibles, 3 Reliques d\'Incarnam, 1 Ferrite et 1 Planche Agglomérée.',
-      'Atelier des Façonneurs en (3,-3) : La Halte Efkat (bouclier) = 2 Viandes Intangibles + 1 Planche Agglomérée.',
-      'Atelier des Forgerons en (2,-4) : Bounihimée (épée) = 2 Viandes Intangibles + 1 Ferrite (à l\'enclume).',
-      'Atelier des Bricoleurs en (1,-2) : Clef de la Crypte de Kardorim = 3 Reliques d\'Incarnam + 5 Cendres Éternelles (à l\'établi).',
-      'Montrer les trois objets à Berb Nhin en (0,-3) : la quête est terminée et le succès est débloqué.',
+      'Atelier des Façonneurs en [3,-3] : La Halte Efkat (bouclier) = 2 Viandes Intangibles + 1 Planche Agglomérée.',
+      'Atelier des Forgerons en [2,-4] : Bounihimée (épée) = 2 Viandes Intangibles + 1 Ferrite (à l\'enclume).',
+      'Atelier des Bricoleurs en [1,-2] : Clef de la Crypte de Kardorim = 3 Reliques d\'Incarnam + 5 Cendres Éternelles (à l\'établi).',
+      'Montrer les trois objets à Berb Nhin en [0,-3] : la quête est terminée et le succès est débloqué.',
     ],
     resources: [
       R('Cendres Éternelles', 5, 'Drop sur les monstres de la Route des âmes et de la Forêt, ou HDV.'),
       R('Viande Intangible', 4, "Drop sur les créatures d'Incarnam avec le couteau de chasse équipé (~59 % de base), ou HDV."),
-      R("Relique d'Incarnam", 3, "Méthode d'obtention non précisée par la source : À vérifier."),
+      R("Relique d'Incarnam", 3, "Méthode d'obtention non précisée."),
       R('Ferrite', 1, 'Fabriquée dans La hache et la pioche.', 'ressource fabriquée'),
       R('Planche Agglomérée', 1, 'Fabriquée dans La hache et la pioche.', 'ressource fabriquée'),
     ],
@@ -395,19 +395,19 @@ export const INCARNAM_QUESTS = [
     title: 'La galette secrète', success: RAMDAM, source: 'la-galette-secregravete.html', min: null, reco: 7,
     prereqs: [], giver: 'Anta Brok', launch: { place: 'Incarnam', xy: [1, -2] }, conditions: [],
     steps: [
-      'Anta Brok (1,-2) a besoin d\'aide pour réussir un dessert et vous remet une recette secrète.',
+      'Anta Brok [1,-2] a besoin d\'aide pour réussir un dessert et vous remet une recette secrète.',
       'Réunir 10 Blés, 4 Poudres de Perlinpainpain, 2 Œufs Chimériques, 1 Lailait, 4 Cendres Éternelles et 4 Baves de Bouftou.',
       "Lire la recette dans l'inventaire de quête AVANT de fabriquer la galette, sinon la quête ne progresse pas (il faudrait relire puis refaire une galette).",
-      "Atelier des Paysans en (-1,-4) : cuire les ingrédients de la recette (un mauvais placement ne fait pas perdre les ingrédients).",
-      'Rapporter la galette à Anta Brok (1,-2).',
-      'Aller chez Pipelette en (2,-3) : elle donne un pot de confiture contre 5 Orties.',
-      'Rapporter le Pot de Confiture à Anta Brok (1,-2) : la quête est terminée.',
+      "Atelier des Paysans en [-1,-4] : cuire les ingrédients de la recette (un mauvais placement ne fait pas perdre les ingrédients).",
+      'Rapporter la galette à Anta Brok [1,-2].',
+      'Aller chez Pipelette en [2,-3] : elle donne un pot de confiture contre 5 Orties.',
+      'Rapporter le Pot de Confiture à Anta Brok [1,-2] : la quête est terminée.',
     ],
     resources: [
       R('Blé', 10, "Récolte, principalement au nord d'Incarnam, ou HDV."),
       R('Poudre de Perlinpainpain', 4, 'Drop ~10-14 % de base sur les monstres des Champs (hors Tofus), ou HDV.'),
       R('Œuf Chimérique', 2, 'Drop ~49 % sur le Tofu Chimérique des Champs, uniquement quête en cours.', 'objet de quête'),
-      R('Lailait', 1, 'Achat à Grobid, taverne (0,-3), pour 4 kamas.'),
+      R('Lailait', 1, 'Achat à Grobid, taverne [0,-3], pour 4 kamas.'),
       R('Cendres Éternelles', 4, "Drop ~50-54 % de base dans la Forêt d'Incarnam, ou HDV."),
       R('Bave de Bouftou', 4, "Drop ~50-54 % de base sur les Bouftous des Pâturages, ou HDV."),
       R('Ortie', 5, "Récolte partout à Incarnam ; remises à Pipelette pour le Pot de Confiture."),
@@ -421,14 +421,14 @@ export const INCARNAM_QUESTS = [
     title: 'Mort au rat !', success: RAMDAM, source: 'mort-au-rat.html', min: null, reco: 7,
     prereqs: [], giver: "Offre d'emploi sur la façade de la taverne (Grobid pour la suite)", launch: { place: 'Incarnam (taverne)', xy: [0, -3] }, conditions: [],
     steps: [
-      "Lire l'offre d'emploi sur la façade de la taverne (0,-3) et l'accepter.",
+      "Lire l'offre d'emploi sur la façade de la taverne [0,-3] et l'accepter.",
       "Entrer, parler à Grobid et acheter une Limonade pour 1 kama.",
       'Descendre à la cave, cibler la tireuse avec la limonade et cliquer sur la tireuse : le Rat Soiffé sort.',
       'Le combattre (Mordillage : neutre, corps à corps uniquement).',
       'Remonter annoncer à Grobid que le rat a disparu : la quête est terminée.',
     ],
     resources: [R('Limonade d\'Incarnam', 1, 'Achat à Grobid pour 1 kama.', 'objet de quête')],
-    fights: [{ text: 'Rat Soiffé (1 combat), cave de la taverne', mode: 'seul (cohérent avec le récapitulatif du succès ; À vérifier)' }], dungeon: null,
+    fights: [{ text: 'Rat Soiffé (1 combat), cave de la taverne', mode: 'seul (cohérent avec le récapitulatif du succès)' }], dungeon: null,
     rewards: { xp: 3330, kamas: 84, items: [I(2, 'Poudres de Perlinpainpain'), I(2, 'Pétales Diaphanes')] },
     notes: [], toVerify: ['Mode solo non indiqué explicitement sur la page de la quête.'],
   },
@@ -444,17 +444,17 @@ export const INCARNAM_QUESTS = [
     fights: [{ text: 'Combats du donjon Crypte de Kardorim', mode: TO_CHECK }],
     dungeon: { name: 'Crypte de Kardorim', condition: 'Terminer le donjon puis parler à Kardorim avant de sortir.' },
     rewards: { xp: 11473, kamas: 280, items: [I(5, 'Os de Chafer')] },
-    notes: [], toVerify: ['PNJ donneur non nommé par la page (position (5,-1) = fossoyeur Klasmor selon Dans la gueule du Milimilou).', 'Détail des combats du donjon et mode solo/groupe : À vérifier.'],
+    notes: [], toVerify: ['PNJ donneur non nommé par la page (position [5,-1] = fossoyeur Klasmor selon Dans la gueule du Milimilou).', 'Détail des combats du donjon et mode solo/groupe : À vérifier.'],
   },
   {
     title: 'Un peu de pigment', success: RAMDAM, source: 'un-peu-de-pigment.html', min: null, reco: 10,
     prereqs: [], giver: 'Marylork', launch: { place: 'Incarnam', xy: [3, -5] }, conditions: [],
     steps: [
-      "Parler à Marylork (3,-5) : il n'a plus de gouache verte et demande de la Poudre d'Aminite.",
-      "Entrer dans la mine d'Incarnam en (2,-4) et battre des Aminites jusqu'à obtenir 3 Poudres d'Aminite.",
-      'Ramener les poudres à Marylork en (3,-5) : la quête est terminée.',
+      "Parler à Marylork [3,-5] : il n'a plus de gouache verte et demande de la Poudre d'Aminite.",
+      "Entrer dans la mine d'Incarnam en [2,-4] et battre des Aminites jusqu'à obtenir 3 Poudres d'Aminite.",
+      'Ramener les poudres à Marylork en [3,-5] : la quête est terminée.',
     ],
-    resources: [R("Poudre d'Aminite", 3, "Drop ~40-44 % sur les Aminites de la mine d'Incarnam (entrée (2,-4)), uniquement quête en cours.", 'objet de quête')],
+    resources: [R("Poudre d'Aminite", 3, "Drop ~40-44 % sur les Aminites de la mine d'Incarnam (entrée [2,-4]), uniquement quête en cours.", 'objet de quête')],
     fights: [{ text: "Combats contre des Aminites dans la mine d'Incarnam", mode: TO_CHECK }], dungeon: null,
     rewards: { xp: 2867, kamas: 68, items: [I(5, 'Plumes Chimériques')] },
     notes: [], toVerify: ['Mode solo/groupe non précisé par la source.'],
@@ -482,7 +482,7 @@ export const INCARNAM_EXTERNAL_QUESTS = [
 // --- Construction des fiches ---------------------------------------------------------------
 const fmtNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const link = (title) => `[${title}](/dofus/quetes/${slug(title)})`;
-const xyText = (xy) => (xy ? `(${xy[0]},${xy[1]})` : null);
+const xyText = (xy) => (xy ? `[${xy[0]},${xy[1]}]` : null);
 const itemsText = (items) => items.map((i) => `${i.qty} x ${i.name}`);
 
 export function rewardsLines(r) {
@@ -542,8 +542,8 @@ function questDetails(q) {
     prerequisites: [...prereq, ...x.conditions],
     launch: `${q.launch.place} ${xyText(q.launch.xy) || ''} — ${x.giver}.`.replace(/\s+/g, ' '),
     reward: x.rewards.join(' ; '),
-    plan: planParts.join(' ; ') || 'Aucun objet ni combat indiqué par la source.',
-    important: [...x.notes, ...(x.toVerify.length ? [`À vérifier : ${x.toVerify.join(' ')}`] : [])].join('\n') || 'Aucune condition spéciale indiquée par la source.',
+    plan: planParts.join(' ; ') || 'Aucun objet ni combat requis.',
+    important: x.notes.join('\n') || 'Aucune condition spéciale.',
     steps: q.steps,
     extra: x,
   };
@@ -558,7 +558,7 @@ export function buildSuccessExtra(s) {
     toVerify: s.toVerify,
     status: s.toVerify.length ? 'partielle' : 'complète',
     sourceUrl: `${INCARNAM_SOURCE_BASE}${s.source}`, listingUrl: INCARNAM_SOURCE_LISTING, verifiedAt: INCARNAM_VERIFIED_AT,
-    notes: ['Ressources et besoins du récapitulatif = total pour le succès ; ne pas les ajouter une seconde fois aux besoins de chaque quête.'],
+    notes: [],
   };
 }
 

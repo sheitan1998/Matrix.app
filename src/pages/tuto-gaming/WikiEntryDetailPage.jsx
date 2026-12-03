@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
+import CoordText from "@/components/tuto-gaming/CopyCoordinates";
 import { base44 } from "@/api/base44Client";
 import {
   Loader2, ArrowLeft, MapPin, Tag, Link2, Image as ImageIcon,
@@ -165,7 +166,7 @@ export default function WikiEntryDetailPage() {
         )}
         {entry.coordinates && (
           <span className="px-3 py-1 rounded-lg text-[10px] font-bold" style={{ background: "rgba(74,222,128,0.1)", color: "#4ADE80" }}>
-            {entry.coordinates}
+            <CoordText text={String(entry.coordinates)} />
           </span>
         )}
       </div>

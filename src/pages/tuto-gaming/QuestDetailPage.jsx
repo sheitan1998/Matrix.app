@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
+import CoordText from "@/components/tuto-gaming/CopyCoordinates";
 import { base44 } from "@/api/base44Client";
 import {
   Loader2, ArrowLeft, ListChecks, MapPin, Gift, Lightbulb,
@@ -198,7 +199,7 @@ export default function QuestDetailPage() {
               {quest.coordinates && (
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] uppercase tracking-wider text-white/30 font-bold w-20">Coords</span>
-                  <span className="text-sm text-white/70 font-mono">{quest.coordinates}</span>
+                  <span className="text-sm text-white/70 font-mono"><CoordText text={String(quest.coordinates)} /></span>
                 </div>
               )}
             </div>

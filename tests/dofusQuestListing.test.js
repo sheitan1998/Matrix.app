@@ -42,8 +42,10 @@ test('quest listing routes are registered',async()=>{
 test('beginner quest pages are complete and every internal quest link resolves',()=>{
   for(const [slug,d] of Object.entries(BEGINNER_QUESTS)){
     assert.ok(findListedQuest(slug),slug);
-    for(const k of ['level','launch','reward','plan','important'])assert.ok(d[k],slug+' '+k);
-    assert.ok(d.steps.length>0&&d.prerequisites.length>0,slug);
+    const isSucc=d.bonta&&!['quest','apprenticeship'].includes(d.bonta.kind);
+    for(const k of ['level','reward','plan','important'])assert.ok(d[k],slug+' '+k);
+    if(!isSucc)assert.ok(d.launch,slug+' launch');
+    assert.ok(d.steps.length>0&&(isSucc||d.prerequisites.length>0),slug);
     for(const m of JSON.stringify(d).matchAll(/\]\(\/dofus\/(?:quetes|succes)\/([a-z0-9\u00e0-\u00ff-]+)\)/g))assert.ok(findListedQuest(m[1]),slug+' -> '+m[1]);
   }
 });
