@@ -367,8 +367,7 @@ export default [
   "launch": "Bonta [-32,-57]",
   "rewards": "335 958 XP",
   "prepare": [
-   "700 kamas.",
-   "1 x Ticket de la Foire du Trool."
+   "1 100 kamas (ticket à 500 kamas et burger à 600 kamas)."
   ]
  },
  {
@@ -2425,7 +2424,7 @@ export default [
   ],
   "conditions": [],
   "launch": "Bonta [-34,-58]",
-  "rewards": "",
+  "rewards": "Entrée dans l’Ordre de l’Œil Attentif (rang Disciple)",
   "prepare": [],
   "order": "Ordre de l’Œil Attentif",
   "rank": 1

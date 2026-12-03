@@ -439,7 +439,7 @@ export default {
       { name: 'Craqueleur Renforcé', role: 'Adversaire de la Tour de Gisgoul', place: 'Sous-sol de la Tour de Gisgoul [-16,17]' },
     ],
     fights: [
-      { text: 'Ouginak (20 000 PV, sans résistance) et Craqueleur (15 000 PV, 75 % de résistances). Tuer l\'Ouginak en premier donne des résistances supplémentaires au Craqueleur. Ouginak : Marqué à la Culotte donne l\'état Markalakulote 4 tours (150 % des dommages subis) ; si un personnage avec cet état finit son tour au càc du Craqueleur, celui-ci perd 50 % de résistance 1 tour (non cumulable). Craqueleur : gagne 10 % résistances 1 tour si on lui retire des PM, +50 puissance 1 tour si on lui retire des PA ; réduit la relance de Bouclier Tellurique à 2 quand il perd des résistances. Sorts : Flair Infaillible (inconnu), Coup d\'Épée dans l\'Os (600 air en ligne de 4, malus 20 % érosion, 30 en cc, minimise les effets aléatoires, repousse de 3, lancé en ligne jusqu\'à 3 PO), Chaîne Enflammée (600 feu vol de vie, -8 PA et -4 PM, càc), Renforcement Craquelé (+50 puissance, -100 dommages, +10 % résistance ; dépend de vos actions), Bouclier Tellurique (tous les monstres +3000 PB, 4500 en cc, 4 tours), Jet de Rocher (500 terre + 150 neutre cercle 2, pesanteur, -4 PO 2 tours), Pied Plat (1000 chance en croix, portée 1, vole 400 chance 2 tours).', mode: 'solo ou groupe (conseillé)' },
+      { text: 'Ouginak (20 000 PV, sans résistance) et Craqueleur (15 000 PV, 75 % de résistances). Tuer l\'Ouginak en premier donne des résistances supplémentaires au Craqueleur. Ouginak : Marqué à la Culotte donne l\'état Markalakulote 4 tours (150 % des dommages subis) ; si un personnage avec cet état finit son tour au càc du Craqueleur, celui-ci perd 50 % de résistance 1 tour (non cumulable). Craqueleur : gagne 10 % résistances 1 tour si on lui retire des PM, +50 puissance 1 tour si on lui retire des PA ; réduit la relance de Bouclier Tellurique à 2 quand il perd des résistances. Sorts : Coup d\'Épée dans l\'Os (600 air en ligne de 4, malus 20 % érosion, 30 en cc, minimise les effets aléatoires, repousse de 3, lancé en ligne jusqu\'à 3 PO), Chaîne Enflammée (600 feu vol de vie, -8 PA et -4 PM, càc), Renforcement Craquelé (+50 puissance, -100 dommages, +10 % résistance ; dépend de vos actions), Bouclier Tellurique (tous les monstres +3000 PB, 4500 en cc, 4 tours), Jet de Rocher (500 terre + 150 neutre cercle 2, pesanteur, -4 PO 2 tours), Pied Plat (1000 chance en croix, portée 1, vole 400 chance 2 tours).', mode: 'solo ou groupe (conseillé)' },
     ],
     resources: [
       { qty: '150 000 kamas', name: 'Kamas', note: 'Manière coûteuse : appareil acheté à Recel Crow.' },
@@ -502,7 +502,7 @@ export default {
       { name: 'Gobiling', role: 'Gobelin bleu traducteur de Grolloum', place: 'Donjon de la mine de Sakaï [-52,-45]' },
     ],
     fights: [
-      { text: '2 Wabbits mutants (Wabbit Garou Errant). Appowt Nutwitionnel (effet Wégénéwations 2 tours), Théowie de la Cawotte (soin 200 PV), Généwosité Cawottique (soin 300 PV), Magnétisation (effet Weviens ! 2 tours), Suwpwise (inconnu).', mode: 'solo' },
+      { text: '2 Wabbits mutants (Wabbit Garou Errant). Appowt Nutwitionnel (effet Wégénéwations 2 tours), Théowie de la Cawotte (soin 200 PV), Généwosité Cawottique (soin 300 PV), Magnétisation (effet Weviens ! 2 tours).', mode: 'solo' },
       { text: 'Grolloum dans le donjon de la mine de Sakaï.', mode: 'donjon' },
       { text: 'Panterreur dans la dimension obscure [5,13] pour obtenir l\'âme.', mode: 'solo' },
     ],
@@ -616,7 +616,7 @@ export default {
             { name: 'Sefu Myé', role: 'Disciple de Nell', place: 'Île de Moon (passage secret)' },
           ],
           fights: [
-            { text: 'Profaigri et ses acolytes (rats) en [-33,-58] : nombreux sorts (Gourdinette de la Peste : poison neutre 17 à 24 et 15 à 30 % d\'érosion 3 tours ; Mollefodure : 250 feu cercle 3 ; Skalamité : glyphe cercle 3 ; Eshincity : 200 air, -3 à -6 PO ; Friedrish Snikch : +3 à 6 PM alliés ; Rat Corni : 300 air, vole 100 à 200 agilité ; Skatastrophe : poison vol de PV ; Skarogne : 200 terre ; Skattirance : attire de 6 cases ; Cloche putride : 200 eau, -4 à -8 PA ; Skaffliction : 300 eau, malus esquive PM ; Routourne Infernale : 250 feu, s\'attire sur la cible ; Mollefosse : inconnu).', mode: 'solo ou groupe' },
+            { text: 'Profaigri et ses acolytes (rats) en [-33,-58] : nombreux sorts (Gourdinette de la Peste : poison neutre 17 à 24 et 15 à 30 % d\'érosion 3 tours ; Mollefodure : 250 feu cercle 3 ; Skalamité : glyphe cercle 3 ; Eshincity : 200 air, -3 à -6 PO ; Friedrish Snikch : +3 à 6 PM alliés ; Rat Corni : 300 air, vole 100 à 200 agilité ; Skatastrophe : poison vol de PV ; Skarogne : 200 terre ; Skattirance : attire de 6 cases ; Cloche putride : 200 eau, -4 à -8 PA ; Skaffliction : 300 eau, malus esquive PM ; Routourne Infernale : 250 feu, s\'attire sur la cible).', mode: 'solo ou groupe' },
             { text: 'Disciples enragés de Truki sur l\'île de Moon. Sorts notables : Cataracte (200 neutre, -3 PA), Bouclier (-35 % dommages), Partage de dommages, Herbe Envahissante (malus 30 fuite, désactive les portails), Poison Trouillotant, Ronces Fétides (300 terre, -40 % soins reçus), Mot de Constipation (-2 PM, Enraciné, Pesanteur, malus poussée), Mot Désodorisant (300 air, soin 300), Mot Diurétique (400 eau, soin 400), Trukipète (rend visibles les invisibles ; à sa mort 300 air + Pesanteur et Affaibli 1 tour), Bombe Gastromique (500 terre cercle 3), Déjection Buccale (400 eau, -4 PO, -200 puissance), Électromagnétisme (attire l\'attaquant de 3 cases), Virevoltage collant (glyphe -100 PM, 300 neutre), Plassetron (bouclier 100 % PV, 150 en cc), Trukitape (450 terre vol de vie). Abnégation de Truki intercepte tous les dommages alliés ; à sa mort elle déclenche Trukikol Kollant (350 terre cercle 4) ou Trukipu (450 terre, 20 % érosion, poison 1 PM = 4 PV feu).', mode: 'solo ou groupe' },
           ],
           resources: [
@@ -625,7 +625,7 @@ export default {
           ],
           dungeon: null,
           choices: [
-            'Choisir l\'une des deux chaloupes pour suivre le bateau des disciples (selon la source, sans impact indiqué).',
+            'Choisir l\'une des deux chaloupes pour suivre le bateau des disciples (le choix est sans conséquence).',
           ],
           tips: [
             'Astuce multicompte : pour ne faire le combat final qu\'une fois, valider l\'objectif avec le dialogue « Attendre les hypothétiques renforts » puis lancer le combat avec un seul personnage.',

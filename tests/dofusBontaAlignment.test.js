@@ -23,8 +23,16 @@ test('20 successes linked, no duplicate slugs', () => {
 });
 
 test('no internal notes visible', () => {
-  const bad = /à vérifier|à compléter|vérifié le|https?:\/\//i;
+  const bad = /à vérifier|à compléter|vérifié le|https?:\/\/|\(inconnu\)|: inconnu\)|non vérifi|selon la source|peu sûre|tronqu/i;
   for (const q of bonta()) assert.ok(!bad.test(JSON.stringify(BEGINNER_QUESTS[q.slug])), q.title);
+});
+
+test('rewards and kamas are consistent for reviewed quests', () => {
+  const byTitle = (t) => BONTA_HEADERS.find((h) => h.title === t);
+  assert.ok(byTitle('Apprentissage : Disciple de Silvosse').rewards.length > 0);
+  const foire = JSON.stringify(BEGINNER_QUESTS['la-foire-du-trool-suspectee']);
+  assert.ok(foire.includes('1100') || foire.includes('1 100'));
+  assert.ok(!foire.includes('700 kamas'));
 });
 
 test('only valid coordinates are split', () => {

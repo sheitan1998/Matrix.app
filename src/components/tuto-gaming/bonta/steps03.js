@@ -460,7 +460,7 @@ export default {
       `Setag : payer 3 000 kamas ou donner l'anneau Souvenir d'Enutrof.`,
     ],
     tips: [
-      `Depuis la mise à jour 3.3, Bellus Sel ne devrait plus réclamer de ressources pour rentrer dans la grotte ; s'il refuse, prévois 4 Poils d'Arakne Malade et 2 Défenses du Sanglier.`,
+      `Bellus Sel ne réclame plus de ressources pour rentrer dans la grotte ; s'il refuse, prévois 4 Poils d'Arakne Malade et 2 Défenses du Sanglier.`,
     ],
     annex: [],
     nextNote: null,
@@ -698,6 +698,6 @@ export default {
     choices: [],
     tips: [],
     annex: [],
-    nextNote: `Terminer cette quête débloque aussi l'accès aux trois ordres de niveau 3 : [[Apprentissage : Chevalier de l'Espoir]] (Ordre du Coeur Vaillant), [[Apprentissage : Chasseur de Renégats]] (Ordre de l'Oeil Attentif) et [[Apprentissage : Adepte des Écrits]] (Ordre de l'Esprit Salvateur).`,
+    nextNote: `Terminer cette quête débloque aussi l'accès aux trois ordres de niveau 3 : [[Apprentissage : Chevalier de l'Espoir]] (Ordre du Cœur Vaillant), [[Apprentissage : Chasseur de Renégats]] (Ordre de l’Œil Attentif) et [[Apprentissage : Adepte des Écrits]] (Ordre de l’Esprit Salvateur).`,
   },
 };

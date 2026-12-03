@@ -427,7 +427,7 @@ export default {
     resources: [
       { qty: 1, name: 'Ticket de la Foire du Trool', note: 'Acheté 500 kamas à la Vendeuse de Tickets [-11,-36].' },
       { qty: 1, name: 'Burger de Trool', note: 'Acheté 600 kamas à Maxims [-10,-38].' },
-      { qty: 700, name: 'kamas', note: 'Prévoir de quoi payer le ticket (500) et le burger (600), soit 1100 kamas au total.' },
+      { qty: 1100, name: 'kamas', note: 'Ticket (500) et burger (600) : prévoir 1 100 kamas au total.' },
     ],
     dungeon: null,
     choices: [
