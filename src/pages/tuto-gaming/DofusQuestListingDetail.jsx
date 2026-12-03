@@ -26,6 +26,33 @@ function RichText({ text }) {
 function InfoRow({ label, children }) {
   return <div className="grid sm:grid-cols-[11rem_1fr] gap-1 sm:gap-3 py-2 border-b border-border last:border-0"><dt className="font-bold text-sm">{label}</dt><dd className="text-sm">{children}</dd></div>;
 }
+const L = (s) => `${QUEST_LISTING_BASE}/${s.slug}`;
+const LinkList = ({ items }) => <ul className="list-disc pl-5 space-y-1">{items.map((i) => <li key={i.slug}><Link to={L(i)} className="text-primary underline font-semibold">{i.title}</Link>{i.note ? <span className="text-muted-foreground"> — {i.note}</span> : null}</li>)}</ul>;
+
+function ExtraSections({ extra }) {
+  if (!extra) return null;
+  const isQuest = extra.kind === 'quest';
+  return <section aria-label="Données détaillées" className="rounded-xl border border-border bg-card p-4 mb-4"><dl>
+    <InfoRow label="Zone">{extra.zone}</InfoRow>
+    {isQuest && <InfoRow label="Niveaux">Minimum : {extra.minLevel ?? 'non indiqué par la source'} · Recommandé : {extra.recommendedLevel ?? 'non indiqué par la source'}</InfoRow>}
+    {isQuest && <InfoRow label="Succès parent">{extra.parent ? <LinkList items={[extra.parent]} /> : 'Aucun succès parent (prérequis externe)'}</InfoRow>}
+    {isQuest && <InfoRow label="PNJ de lancement">{extra.giver}{extra.launchXY ? ` — ${extra.launchPlace} ${extra.launchXY}` : ` — ${extra.launchPlace}`}</InfoRow>}
+    {isQuest && <InfoRow label="Prérequis de quête">{extra.prerequisites.length ? <LinkList items={extra.prerequisites} /> : 'Aucun prérequis indiqué par la source'}</InfoRow>}
+    {isQuest && extra.conditions.length > 0 && <InfoRow label="Conditions spéciales"><ul className="list-disc pl-5">{extra.conditions.map((c) => <li key={c}>{c}</li>)}</ul></InfoRow>}
+    {isQuest && <InfoRow label="Quêtes débloquées">{extra.unlocks.length || extra.unlocksText.length ? <>{extra.unlocks.length > 0 && <LinkList items={extra.unlocks} />}{extra.unlocksText.length > 0 && <ul className="list-disc pl-5">{extra.unlocksText.map((t) => <li key={t}>{t}</li>)}</ul>}</> : 'Aucune quête débloquée indiquée par la source'}</InfoRow>}
+    {isQuest && extra.related.length > 0 && <InfoRow label="Relations (non prérequis)"><LinkList items={extra.related} /></InfoRow>}
+    {!isQuest && <InfoRow label="Quêtes du succès"><ol className="list-decimal pl-5 space-y-1">{extra.quests.map((q) => <li key={q.slug}><Link to={L(q)} className="text-primary underline font-semibold">{q.title}</Link> — {q.level} — {q.rewards.join(', ')}{q.status === 'partielle' ? ' (fiche partielle)' : ''}</li>)}</ol></InfoRow>}
+    {!isQuest && <InfoRow label="Récompenses du succès">{extra.rewards.join(' ; ')}</InfoRow>}
+    {!isQuest && <InfoRow label="Besoins globaux"><ul className="list-disc pl-5">{extra.globalNeeds.map((n) => <li key={n}>{n}</li>)}</ul></InfoRow>}
+    {isQuest && extra.resources.length > 0 && <InfoRow label="Ressources / objets"><ul className="list-disc pl-5 space-y-1">{extra.resources.map((r) => <li key={r.name}>{r.qty} × {r.name} — {r.method}</li>)}</ul></InfoRow>}
+    {isQuest && extra.resourcesSummary && <InfoRow label="Ressources / objets">{extra.resourcesSummary}</InfoRow>}
+    {isQuest && <InfoRow label="Combats / donjon">{extra.fights.length || extra.dungeon ? <ul className="list-disc pl-5">{extra.fights.map((f) => <li key={f.text}>{f.text} — {f.mode}{f.optional ? ' (évitable)' : ''}</li>)}{extra.dungeon && <li>Donjon : {extra.dungeon.name} — {extra.dungeon.condition}</li>}</ul> : 'Aucun combat indiqué par la source'}</InfoRow>}
+    {extra.notes.length > 0 && <InfoRow label="Notes"><ul className="list-disc pl-5">{extra.notes.map((n) => <li key={n}>{n}</li>)}</ul></InfoRow>}
+    {extra.toVerify.length > 0 && <InfoRow label="À vérifier"><ul className="list-disc pl-5">{extra.toVerify.map((n) => <li key={n}>{n}</li>)}</ul></InfoRow>}
+    <InfoRow label="Source">Source non officielle : <a href={extra.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">{extra.sourceUrl}</a> · Vérifié le {extra.verifiedAt}</InfoRow>
+  </dl></section>;
+}
+
 export default function DofusQuestListingDetail() {
   const { slug } = useParams();
   const { user } = useAuth();
@@ -59,6 +86,7 @@ export default function DofusQuestListingDetail() {
         <section aria-label="Étapes" className="rounded-xl border border-border bg-card p-4 mb-3"><h2 className="font-bold mb-2">TOUTES LES ÉTAPES</h2>
       {details ? <ol className="list-decimal pl-5 text-sm space-y-2">{details.steps.map((step) => <li key={step}><RichText text={step} /></li>)}</ol> : legacy?.steps ? <ul className="list-disc pl-5 text-sm space-y-1">{legacy.steps.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="text-sm text-muted-foreground">{FALLBACK}</p>}
     </section>
+    <ExtraSections extra={details?.extra} />
     <section aria-label="Commentaires" className="rounded-xl border border-border bg-card p-4 mb-3"><QuestComments questId={`dofus-quest:${quest.slug}`} currentUser={user} onRequireLogin={() => setAuthOpen(true)} /></section>
     <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} redirectTo={pathname} />
     {related.length > 0 && <section className="mt-6"><h2 className="font-bold mb-2">Autres quêtes : {quest.category}</h2><ul className="flex flex-wrap gap-2 text-sm">{related.map((other) => <li key={other.slug}><Link to={questListingPath(other.slug)} className="inline-block rounded-lg bg-secondary px-3 py-1 hover:underline">{other.title}</Link></li>)}</ul></section>}
