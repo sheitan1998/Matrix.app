@@ -349,7 +349,7 @@ export default function MatrixAI() {
 
   return (
     <div
-      className="flex h-[100dvh] md:h-screen overflow-hidden"
+      className="flex h-[100dvh] md:h-screen overflow-hidden vip-page"
       style={{
         background:
           "radial-gradient(1100px 600px at 15% -10%, rgba(138,79,255,0.16), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,0.10), transparent 55%), #0b0614",

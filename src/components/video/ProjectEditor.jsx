@@ -320,9 +320,9 @@ export default function ProjectEditor({ project, user, onClose, onUpdate }) {
   const togglePlay = () => setIsPlaying(p => !p);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden" style={{ background: "#0a0a0c" }}>
+    <div className="h-screen flex flex-col overflow-hidden vip-page" style={{ background: "#0a0a0c" }}>
       {/* ===== Header ===== */}
-      <header className="shrink-0 flex items-center gap-3 px-4 py-2.5" style={{ background: "#121214", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <header className="shrink-0 flex items-center gap-3 px-4 py-2.5 vip-glass" style={{ background: "#121214", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
         <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/5 transition tap-sm">
           <ArrowLeft className="w-4 h-4 text-white/60" />
         </button>

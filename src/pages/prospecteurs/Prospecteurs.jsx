@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { fetchAllServers, detectServerType, slugify } from "@/lib/serverDirectory";
 import { Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Plus, Server as ServerIcon, Trophy, Bell } from "lucide-react";
+import { ArrowLeft, Plus, Server as ServerIcon, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import ProspecteursHeader from "@/components/prospecteurs/ProspecteursHeader";
 import ProspecteursSidebar from "@/components/prospecteurs/ProspecteursSidebar";
@@ -280,7 +280,7 @@ export default function Prospecteurs() {
 
   return (
     <div
-      className="min-h-screen relative"
+      className="min-h-screen relative vip-page"
       style={{
         background:
         "linear-gradient(180deg, rgba(18,9,28,0.85) 0%, rgba(26,14,46,0.82) 40%, rgba(18,9,28,0.88) 100%)"
@@ -288,7 +288,7 @@ export default function Prospecteurs() {
       
       {/* Background image */}
       <div
-        className="fixed inset-0 pointer-events-none"
+        className="fixed inset-0 pointer-events-none vip-own-bg"
         style={{
           backgroundImage:
           "url(/media/tuto-gaming/3215bd138_Gemini_Generated_Image_fjt2ptfjt2ptfjt2.png)",
@@ -300,7 +300,7 @@ export default function Prospecteurs() {
       
       {/* Dark overlay */}
       <div
-        className="fixed inset-0 pointer-events-none"
+        className="fixed inset-0 pointer-events-none vip-own-bg"
         style={{
           background:
           "linear-gradient(180deg, rgba(18,9,28,0.55) 0%, rgba(18,9,28,0.4) 50%, rgba(18,9,28,0.7) 100%)",

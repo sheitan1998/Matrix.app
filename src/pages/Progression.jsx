@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Coins, Crown, Zap } from 'lucide-react';
+import { ArrowLeft, Crown, Zap } from 'lucide-react';
 import { useProgression } from '@/context/ProgressionContext';
 import XPBar from '@/components/progression/XPBar';
 import ProgressionOverview from '@/components/progression/ProgressionOverview';
@@ -26,7 +26,7 @@ export default function Progression() {
 
   if (!progression || !progression.progress) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0a0a0c' }}>
+      <div className="min-h-screen flex items-center justify-center vip-page" style={{ background: '#0a0a0c' }}>
         <div className="w-9 h-9 border-4 border-white/10 border-t-primary rounded-full animate-spin" />
       </div>
     );
@@ -37,7 +37,7 @@ export default function Progression() {
   const canPrestige = progress.level >= 100 && (!progress.prestige || progress.prestige < 10);
 
   return (
-    <div className="min-h-screen relative" style={{ background: '#0a0a0c' }}>
+    <div className="min-h-screen relative vip-page" style={{ background: '#0a0a0c' }}>
       <div className="relative z-10 max-w-5xl mx-auto px-4 py-4 pb-20">
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">

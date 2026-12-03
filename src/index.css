@@ -492,15 +492,29 @@ html[data-matrix-scheme="light"] ::placeholder {
 }
 
 /* Custom wallpaper: translucent, blurred panels keep text readable. */
-html[data-matrix-bg="image"] :is(.bg-card, [class*="bg-card"], .bg-popover, [class*="bg-black/"], [class*="bg-background/"], [class*="bg-secondary"]):not(.fixed):not([class*="inset-0"]) {
+/* The Boutique Matrix sets html[data-matrix-shop]; it is excluded from every wallpaper rule. */
+html[data-matrix-bg="image"]:not([data-matrix-shop]) :is(.bg-card, [class*="bg-card"], .bg-popover, [class*="bg-black/"], [class*="bg-background/"], [class*="bg-secondary"], .vip-glass):not(.fixed):not([class*="inset-0"]) {
   background-color: hsl(var(--card) / var(--matrix-panel-opacity)) !important;
   -webkit-backdrop-filter: blur(var(--matrix-panel-blur));
   backdrop-filter: blur(var(--matrix-panel-blur));
 }
 /* Custom wallpaper: full-page route wrappers must not hide the global image. */
-html[data-matrix-bg="image"] :is(.min-h-screen, .min-h-full, .h-screen, main):is(.bg-background, .bg-black, .bg-gray-950, .bg-zinc-950, .bg-slate-950, .bg-neutral-950, [class*="bg-[#0"], [class*="bg-[#1"]):not(.fixed):not([data-theme-modal] *):not(#a) {
+html[data-matrix-bg="image"]:not([data-matrix-shop]) :is(.min-h-screen, .min-h-full, .h-screen, main):is(.bg-background, .bg-black, .bg-gray-950, .bg-zinc-950, .bg-slate-950, .bg-neutral-950, [class*="bg-[#0"], [class*="bg-[#1"]):not(.fixed):not([data-theme-modal] *):not(#a),
+html[data-matrix-bg="image"]:not([data-matrix-shop]) .vip-page:not(#a) {
   background-color: transparent !important;
   background-image: none !important;
+}
+/* Page-owned decorative backgrounds (own wallpapers/overlays) are replaced by the VIP image. */
+html[data-matrix-bg="image"]:not([data-matrix-shop]) .vip-own-bg {
+  display: none !important;
+}
+/* Inline-styled dark panels become translucent glass instead of opaque blocks. */
+html[data-matrix-bg="image"]:not([data-matrix-shop]) :is(
+  [style*="rgba(18, 9, 28"], [style*="rgba(15, 10, 25"], [style*="rgba(20, 12, 34"],
+  [style*="rgba(18, 18, 20"], [style*="rgba(18, 18, 22"], [style*="rgba(10, 10, 12"], [style*="rgba(4, 4, 8"]
+):not(.fixed):not([class*="inset-0"]):not([class*="animate-pulse"]):not([data-theme-modal] *) {
+  -webkit-backdrop-filter: blur(var(--matrix-panel-blur, 12px));
+  backdrop-filter: blur(var(--matrix-panel-blur, 12px));
 }
 
 /* ------------------------------------------------------------------
@@ -552,7 +566,7 @@ html[data-matrix-scheme="light"] :is([class*="backdrop-blur"], [style*="backdrop
   backdrop-filter: none !important;
 }
 /* Light theme + custom wallpaper: keep surfaces translucent so the image shows through. */
-html[data-matrix-scheme="light"][data-matrix-bg="image"] :is(.bg-black, .bg-zinc-800, .bg-zinc-900, .bg-zinc-950, .bg-gray-800, .bg-gray-900, .bg-gray-950, .bg-slate-800, .bg-slate-900, .bg-slate-950, [class*="bg-black/"], [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"], [class*="bg-[#3"], [class*="bg-card"], [class*="bg-popover"], [class*="bg-background/"], [class*="bg-secondary"], [class*="bg-muted"]):not(.fixed):not([class*="inset-0"]):not([data-theme-modal] *):not(#a) {
+html[data-matrix-scheme="light"][data-matrix-bg="image"]:not([data-matrix-shop]) :is(.bg-black, .bg-zinc-800, .bg-zinc-900, .bg-zinc-950, .bg-gray-800, .bg-gray-900, .bg-gray-950, .bg-slate-800, .bg-slate-900, .bg-slate-950, [class*="bg-black/"], [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"], [class*="bg-[#3"], [class*="bg-card"], [class*="bg-popover"], [class*="bg-background/"], [class*="bg-secondary"], [class*="bg-muted"]):not(.fixed):not([class*="inset-0"]):not([data-theme-modal] *):not(#a) {
   background-color: rgb(255 255 255 / var(--matrix-panel-opacity)) !important;
   -webkit-backdrop-filter: blur(var(--matrix-panel-blur)) !important;
   backdrop-filter: blur(var(--matrix-panel-blur)) !important;
