@@ -35,6 +35,14 @@ test('rewards and kamas are consistent for reviewed quests', () => {
   assert.ok(!foire.includes('700 kamas'));
 });
 
+test('sewer route of quest 16 and quantity-less resources', () => {
+  const egouts = JSON.stringify(BEGINNER_QUESTS['degouts-temps'] || {});
+  assert.ok(egouts.includes('[-32,-58]') && egouts.includes('[-32,-56]'));
+  for (const q of bonta()) {
+    for (const r of BEGINNER_QUESTS[q.slug]?.bonta?.resources || []) assert.ok(!('qty' in r) || r.qty, `${q.title}: ${r.name}`);
+  }
+});
+
 test('only valid coordinates are split', () => {
   const parts = splitCoordinates('Niveau 12, 3 x 5 en [-32,-57] puis [4,5]');
   assert.equal(parts.filter((p) => p.coord).length, 2);

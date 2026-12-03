@@ -42,7 +42,7 @@ function BontaSections({ data }) {
     rows.push(<InfoRow key="pre" label="Prérequis"><List items={data.prerequisites.length ? data.prerequisites : ['Aucun prérequis']} /></InfoRow>);
     rows.push(<InfoRow key="next" label="Quêtes débloquées">{data.unlocks.length ? <List items={data.unlocks} /> : 'Aucune'}</InfoRow>);
     if (data.npcs.length) rows.push(<InfoRow key="npc" label="PNJ"><List items={data.npcs.map((n) => `${n.name} — ${n.role} — ${n.place}`)} /></InfoRow>);
-    if (data.resources.length) rows.push(<InfoRow key="res" label="Ressources / objets"><List items={data.resources.map((r) => `${r.qty} × ${r.name}${r.note ? ` — ${r.note}` : ''}`)} /></InfoRow>);
+    if (data.resources.length) rows.push(<InfoRow key="res" label="Ressources / objets"><List items={data.resources.map((r) => `${r.qty ? `${r.qty} × ` : ''}${r.name}${r.note ? ` — ${r.note}` : ''}`)} /></InfoRow>);
     if (data.fights.length || data.dungeon) rows.push(<InfoRow key="fight" label="Combats / donjon"><List items={[...data.fights.map((f) => `${f.text} — ${f.mode}`), ...(data.dungeon ? [`Donjon : ${data.dungeon.name}${data.dungeon.condition ? ` — ${data.dungeon.condition}` : ''}`] : [])]} /></InfoRow>);
     if (data.annex.length) rows.push(<InfoRow key="annex" label="Quêtes annexes (facultatives)"><List items={data.annex.map((a) => `${a.link || a.title} — ${a.note}`)} /></InfoRow>);
     if (data.successes.length) rows.push(<InfoRow key="succ" label="Succès associés"><List items={data.successes} /></InfoRow>);

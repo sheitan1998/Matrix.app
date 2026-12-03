@@ -392,7 +392,7 @@ export default {
     ],
     resources: [
       { qty: 1, name: 'Poussière magik', note: `Drop à 100 % sur le Bozoteur, uniquement dans le Chapiteau des Magik Riktus [-22,12].` },
-      { qty: 1, name: 'Bave de Crapopo', note: `À récolter dans les lacs enchantés [-16,-7].` },
+      { name: 'Bave de Crapopo', note: `À récolter dans les lacs enchantés [-16,-7].` },
     ],
     dungeon: { name: 'Chapiteau des Magik Riktus [-22,12]', condition: `Obtenir la Poussière magik sur le Bozoteur ; il n'est pas obligatoire de vaincre le boss.` },
     choices: [
