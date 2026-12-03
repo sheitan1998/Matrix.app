@@ -1,3 +1,5 @@
+import { buildIncarnamDetails } from './dofusIncarnamData.js';
+
 // Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
 const q = (slug) => (title) => `[${title}](/dofus/quetes/${slug})`;
 const PREMIERS_PAS = q('premiers-pas')('Premiers pas');
@@ -479,3 +481,6 @@ Cette quête débloque l'accès à la Tourbière sans fond pour le succès ${SAC
     steps: [`Complétez ${SCAERO}.`, `Complétez ${TRANSPORT}.`, 'Récupérez les récompenses du succès Haute voltige.'],
   },
 };
+
+// Fiches Incarnam (5 succès, 24 quêtes, 2 prérequis externes) générées depuis dofusIncarnamData.js.
+Object.assign(BEGINNER_QUESTS, buildIncarnamDetails(BEGINNER_QUESTS));

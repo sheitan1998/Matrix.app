@@ -22,7 +22,7 @@ const RAW_SECTIONS = [
       ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne']],
       ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
       ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
-      ['Incarnam', ["En route pour l'aventure", 'Réponses à tout', 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam']],
+      ['Incarnam', ["En route pour l'aventure", 'Réponses à tout', 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam', 'Le village dans les nuages', 'Espoirs et tragédies', 'Dans la gueule du Milimilou', 'Destination Astrub', 'Transport peu commun', 'Des vestiges de légende', 'Vu du ciel', "Mise à l'épreuve", 'Champs de bataille', "Coups d'épée dans l'eau", 'Décime-moi des bouftous', 'Chasse aux chapardams', "Leçon d'humilité", 'Des chafers qui marchent', 'Produits naturels', 'Le métier des aventuriers', 'La hache et la pioche', 'Boune un jour, boune toujours', 'Préparation au combat', 'La galette secrète', 'Mort au rat !', 'Cryptologie', 'Un peu de pigment']],
       ['Montagne des Koalaks', ['Convoyeur de fond en comble']],
       ["Royaume d'Amakna", ['Le vallon du château', 'Destinations Aventure', 'Être plus royaliste que le roi', 'Léchage de bottes', "L'arbre qui cache la forêt"]],
       ['Nimotopia', ['La chasse aux chasseurs']],
@@ -190,10 +190,17 @@ export function resolveQuestSlug(slug) {
   return QUEST_SLUG_ALIASES[slug] || ALL_LISTED_QUESTS.find((quest) => quest.legacySlug === slug)?.slug || null;
 }
 
+// Quêtes Incarnam routables et recherchables, masquées du listing (qui garde ses 6 entrées d'origine).
+export const INCARNAM_HIDDEN_QUESTS = ['Le village dans les nuages', 'Espoirs et tragédies', 'Dans la gueule du Milimilou', 'Destination Astrub', 'Transport peu commun', 'Des vestiges de légende', 'Vu du ciel', "Mise à l'épreuve", 'Champs de bataille', "Coups d'épée dans l'eau", 'Décime-moi des bouftous', 'Chasse aux chapardams', "Leçon d'humilité", 'Des chafers qui marchent', 'Produits naturels', 'Le métier des aventuriers', 'La hache et la pioche', 'Boune un jour, boune toujours', 'Préparation au combat', 'La galette secrète', 'Mort au rat !', 'Cryptologie', 'Un peu de pigment'].map(questSlug);
+
 export function successOnlyListing(listing = QUEST_LISTING) {
   return listing.map((section) => ({
     ...section,
     categories: section.categories.map((category) => {
+      if (section.id === 'succes' && category.name === 'Incarnam') {
+        const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
+        return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
+      }
       if (section.id !== 'succes' || !SUCCESS_ONLY_CATEGORIES.includes(category.name)) return category;
       const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => isSuccessSlug(quest.slug)) })).filter((group) => group.quests.length);
       return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
