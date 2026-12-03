@@ -164,15 +164,15 @@ export default function ProfileContent({ onClose }) {
             </button>
           </div>
           <div className="flex items-center gap-2.5">
-            <button onClick={() => goTo("/boutique-nexus")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm hidden" style={{ background: "rgba(168,85,247,0.15)" }}>
-              <Zap className="w-3.5 h-3.5" fill="currentColor" /> <span className="hidden sm:inline">Boutique Nexus</span><span className="sm:hidden">Nexus</span>
-            </button>
-            <button onClick={() => goTo("/boutique-matrix")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm hidden" style={{ background: "rgba(34,197,94,0.15)" }}>
-              <ShoppingBag className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Cosmétiques</span><span className="sm:hidden">Cosmétiques</span>
-            </button>
-            <button onClick={() => goTo("/trix-store")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm hidden" style={{ background: "rgba(245,158,11,0.15)" }}>
-              <TrixIcon size={16} /> <span className="hidden sm:inline">Trix</span><span className="sm:hidden">Trix</span>
-            </button>
+            
+
+            
+            
+
+            
+            
+
+            
           </div>
         </header>
 
