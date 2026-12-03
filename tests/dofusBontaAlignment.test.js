@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BEGINNER_QUESTS } from '../src/components/tuto-gaming/dofusBeginnerQuests.js';
+import { SUCCESS_SLUGS, ALL_LISTED_QUESTS } from '../src/components/tuto-gaming/dofusQuestListing.js';
+import { BONTA_HEADERS } from '../src/components/tuto-gaming/dofusBontaAlignment.js';
+import { splitCoordinates } from '../src/components/tuto-gaming/dofusCoordinates.js';
+
+const bonta = () => ALL_LISTED_QUESTS.filter((q) => BONTA_HEADERS.some((h) => h.title === q.title));
+
+test('100 quests + 15 apprenticeships, all with details', () => {
+  assert.equal(BONTA_HEADERS.filter((h) => h.kind === 'quest').length, 100);
+  assert.equal(BONTA_HEADERS.filter((h) => h.kind === 'apprenticeship').length, 15);
+  for (const q of bonta()) assert.ok(BEGINNER_QUESTS[q.slug], q.title);
+});
+
+test('20 successes linked, no duplicate slugs', () => {
+  const slugs = ALL_LISTED_QUESTS.map((q) => q.slug);
+  assert.equal(new Set(slugs).size, slugs.length);
+  for (const s of ['garde-a-vous', 'travail-dinteret-general', 'a-vos-ordres', 'vos-desirs-font-desordre']) {
+    assert.ok(SUCCESS_SLUGS.includes(s));
+    assert.ok(BEGINNER_QUESTS[s]);
+  }
+});
+
+test('no internal notes visible', () => {
+  const bad = /à vérifier|à compléter|vérifié le|https?:\/\//i;
+  for (const q of bonta()) assert.ok(!bad.test(JSON.stringify(BEGINNER_QUESTS[q.slug])), q.title);
+});
+
+test('only valid coordinates are split', () => {
+  const parts = splitCoordinates('Niveau 12, 3 x 5 en [-32,-57] puis [4,5]');
+  assert.equal(parts.filter((p) => p.coord).length, 2);
+});

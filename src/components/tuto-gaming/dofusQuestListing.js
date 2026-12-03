@@ -1,3 +1,18 @@
+import BONTA_HEADERS from './bonta/headers.js';
+
+// Fiches d'alignement Bonta : 100 quêtes principales (groupes de 10) puis les 15 apprentissages des ordres.
+const BONTA_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const h of BONTA_HEADERS) {
+    const start = Math.floor((h.n - 1) / 10) * 10 + 1;
+    const name = h.kind === 'quest' ? `Quêtes ${start} à ${start + 9}` : h.order;
+    if (name !== group) { group = name; out.push(`# ${name}`); }
+    out.push(h.kind === 'quest' ? `${h.title} ~ Quête ${h.n}` : `${h.title} ~ Rang ${h.rank}`);
+  }
+  return out;
+})();
+
 // Format des entrées : "Titre ~ annotation ~ badge". Une entrée "# Nom" ouvre un sous-groupe dans la catégorie.
 const RAW_SECTIONS = [
   {
@@ -7,6 +22,7 @@ const RAW_SECTIONS = [
       ['Général', ['Premier temps', 'Second temps']],
       ['Quêtes Mondiales', ['Mais où sont les Dofus ?', 'Vert émeraude', 'Pourpre profond', 'Bleu turquoise', "Ocre d'ambre", "La fin de l'éternité", 'Quatre sur six', 'Blanc Ivoire', "Noir d'ébène", 'Six sur six', 'Le secret des Dofus : Prologue', 'En attendant le printemps', 'La Fratrie des Oubliés', 'Rêves de dragons', 'Le tour du monde en 27 donjons', 'Première édition de donjons', 'Donjons avancés', 'Donjons trois point cinq', 'Le siège des donjons', 'La tornade des donjons', 'La bonne attitude', 'Faire le keke', "L'osmose", 'La reine noire de la cité blanche ~ ~ Nouveau !']],
       ['Alignement', ['Garde à vous. ~ Alignement 1 à 10', 'Chef oui chef. ~ Alignement 11 à 20', 'Adjugé glandu. ~ Alignement 21 à 30', 'Major de promotion canapé. ~ Alignement 31 à 40', 'Aspirateur. ~ Alignement 41 à 50', 'Lieutenant Colon. ~ Alignement 51 à 60', 'Ohé, ohé, capitaine abandonné. ~ Alignement 61 à 70', 'Commande et ment. ~ Alignement 71 à 80', 'Colonel Chachabert. ~ Alignement 81 à 90', "Travail d'intérêt général. ~ Alignement 91 à 100", 'À vos Ordres ! ~ Ordre 1 : Titres', "Mot d'Ordre. ~ Ordre 1 : Ornements", "Jusqu'à nouvel Ordre. ~ Ordre 2 : Titres", 'Ordre du jour. ~ Ordre 2 : Ornements', "Maintien de l'Ordre. ~ Ordre 3 : Titres", 'Mettre en Ordre. ~ Ordre 3 : Ornements', 'Tout est en Ordre. ~ Ordre 4 : Titres', "Dans l'Ordre des choses. ~ Ordre 4 : Ornements", 'Vos désirs sont des Ordres. ~ Ordre 5 : Titres', 'Vos désirs font désordre. ~ Ordre 5 : Ornements']],
+      ['Alignement Bonta', BONTA_ENTRIES],
       ['Almanax', ['Le repos du dragon']],
       ['Avis de recherche', ['Nourri, logé, blanchi', 'Balle aux prisonniers', 'Une chambre douillette', 'Perdu de recherche', "L'institut pisteur", 'Le plein de super-vilains', 'Dimension carcérale', 'Les sept saloupiots', 'Un tour en cellule', 'Maison de correction', "Au pain mouillé et surtout à l'eau", 'Un peu de soleil derrière les barreaux', 'Repris de justesse']],
       ['Archipel des Écailles', ['Larmes de crocodaille']],
@@ -183,6 +199,7 @@ export function buildQuestListing(rawSections = RAW_SECTIONS) {
 export const QUEST_LISTING = buildQuestListing();
 export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.categories.flatMap((category) => category.quests));
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
 export const questListingPath = (slug) => `${isSuccessSlug(slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/${slug}`;
 
