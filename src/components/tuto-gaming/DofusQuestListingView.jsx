@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Trophy, CalendarDays, Package, Search, AlertTriangle } from 'lucide-react';
-import { QUEST_LISTING, QUEST_LISTING_BANNERS, QUEST_LISTING_SUMMARY, QUEST_LISTING_BASE, questListingPath, searchListedQuests } from '@/components/tuto-gaming/dofusQuestListing';
+import { QUEST_LISTING, QUEST_LISTING_BANNERS, QUEST_LISTING_SUMMARY, QUEST_LISTING_BASE, questListingPath, searchListedQuests, successOnlyListing } from '@/components/tuto-gaming/dofusQuestListing';
 
 const TONES = { info: 'bg-blue-500/15 text-blue-400', open: 'bg-blue-500/15 text-blue-400', closed: 'bg-red-500/15 text-red-400' };
 const Badge = ({ label, tone = 'info' }) => <span className={`ml-1.5 align-middle rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${TONES[tone] || TONES.info}`}>{label}</span>;
@@ -15,7 +15,7 @@ function SummaryCard({ icon: Icon, title, children }) {
 export default function DofusQuestListing() {
   const [search, setSearch] = useState('');
   const [section] = QUEST_LISTING;
-  const visible = useMemo(() => searchListedQuests(search), [search]);
+  const visible = useMemo(() => searchListedQuests(search, successOnlyListing()), [search]);
   const byId = (id) => QUEST_LISTING.find((entry) => entry.id === id);
   return <div data-quest-listing>
     <h1 className="text-3xl font-bold mb-2">Listing des quêtes par succès</h1>

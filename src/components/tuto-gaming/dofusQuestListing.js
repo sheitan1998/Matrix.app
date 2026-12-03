@@ -98,7 +98,9 @@ const CANONICAL_OVERRIDES = {
 };
 // Succès : pages servies sous /dofus/succes/<slug> au lieu de /dofus/quetes/<slug>.
 export const SUCCESS_BASE = '/dofus/succes';
-export const SUCCESS_SLUGS = ['la-grande-kradoc', 'haute-voltige', 'service-de-depannage'];
+export const SUCCESS_SLUGS = ['la-grande-kradoc', 'haute-voltige', 'service-de-depannage', 'sacree-tourbiere'];
+// Zones dont le listing de premier niveau n'affiche que les succès (les quêtes restent dans la page du succès et sur leur route).
+export const SUCCESS_ONLY_CATEGORIES = ["Île d'Otomaï"];
 export const QUEST_SLUG_ALIASES = {
   'dofus-emeraude': 'vert-emeraude',
   'dofus-pourpre': 'pourpre-profond',
@@ -185,6 +187,17 @@ export const questListingPath = (slug) => `${isSuccessSlug(slug) ? SUCCESS_BASE 
 
 export function resolveQuestSlug(slug) {
   return QUEST_SLUG_ALIASES[slug] || ALL_LISTED_QUESTS.find((quest) => quest.legacySlug === slug)?.slug || null;
+}
+
+export function successOnlyListing(listing = QUEST_LISTING) {
+  return listing.map((section) => ({
+    ...section,
+    categories: section.categories.map((category) => {
+      if (section.id !== 'succes' || !SUCCESS_ONLY_CATEGORIES.includes(category.name)) return category;
+      const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => isSuccessSlug(quest.slug)) })).filter((group) => group.quests.length);
+      return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
+    }).filter((category) => category.quests.length),
+  }));
 }
 
 export function searchListedQuests(query, listing = QUEST_LISTING) {
