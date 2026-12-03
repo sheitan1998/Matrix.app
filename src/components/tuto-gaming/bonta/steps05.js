@@ -584,7 +584,7 @@ export default {
             'Après le combat, vous obtenez une plante en pot et Skav en suiveur : le conduire à la prison de la milice [-32,-57] (escaliers vers le bas).',
             'Au premier étage de la milice, salle de droite, demander à Ture Inge d\'interroger le rat ; il envoie vous renseigner sur la plante auprès d\'un herboriste.',
             'À l\'ouest d\'Astrub [0,-19], parler à Erty Trapchet « Montrer la plante en pot » : un Trukipu poussé en serre avec un engrais synthétique.',
-            'Retourner voir Ture Inge [-32,-57] : lieu du prochain rendez-vous des rats obtenu, probablement annulé ; il appelle un espion.',
+            'Retourner voir Ture Inge [-32,-57] : lieu du prochain rendez-vous des rats obtenu (il est annulé) ; il appelle un espion.',
             'Parler à Kaleb Ouze : il surveillait Skav ; les rats traitent avec des étrangers. Il faut remonter leur piste lors du prochain échange.',
             'En [-31,-51], écouter Alex Créman puis « Prendre Alex Créman en filature tandis qu\'il se dirige hors de la cité ».',
             'Vous êtes téléporté au Lac de Cania [-7,-41] devant un laboratoire : cliquer sur le rocher en haut à droite pour récupérer une pierre, puis forcer la porte du laboratoire avec.',
@@ -807,7 +807,7 @@ export default {
           choices: [],
           tips: [
             'Prévoir 5 personnages (vous compris) ; le combat se fait à 4 maximum.',
-            'L\'accès à la pyramide de Saharach est détaillé dans le guide de [[Chambre de Tal Kasha]] (partie 2).',
+            'L\'accès à la pyramide de Saharach est détaillé dans la quête [[Chambre de Tal Kasha]].',
           ],
           annex: [],
           nextNote: 'Une fois la quête terminée, Amayiro confie la suivante dans la conversation.',

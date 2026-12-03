@@ -23,7 +23,7 @@ test('20 successes linked, no duplicate slugs', () => {
 });
 
 test('no internal notes visible', () => {
-  const bad = /à vérifier|à compléter|vérifié le|https?:\/\/|\(inconnu\)|: inconnu\)|non vérifi|selon la source|peu sûre|tronqu/i;
+  const bad = /à vérifier|à compléter|vérifié le|https?:\/\/|\(inconnu\)|: inconnu\)|non vérifi|selon la source|peu sûre|tronqu|\?\?\?|non communiqu|le guide|\(partie \d\)|probablement annul|\(inconnu|: inconnu/i;
   for (const q of bonta()) assert.ok(!bad.test(JSON.stringify(BEGINNER_QUESTS[q.slug])), q.title);
 });
 

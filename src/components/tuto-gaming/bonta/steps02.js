@@ -30,7 +30,7 @@ export default {
     dungeon: null,
     choices: [],
     tips: [
-      `Pour parler à Farle Ingalsse, il faut au minimum 101 en Intelligence. Shika Ingalsse est l'alternative, probablement avec 101 minimum dans une autre caractéristique.`,
+      `Pour parler à Farle Ingalsse, il faut au minimum 101 en Intelligence. Shika Ingalsse est l'alternative à Farle.`,
     ],
     annex: [],
     nextNote: null,
@@ -217,7 +217,7 @@ export default {
     choices: [],
     tips: [],
     annex: [],
-    nextNote: `La quête suivante dépend de votre choix dans [[Au service de Danathor]] : si vous avez empoisonné Rimaraf, Alignement 28 : [[Le décès de Rimaraf]] ; si vous avez refusé, une autre quête d'alignement 28 (titre non communiqué : ???).`,
+    nextNote: `La quête suivante dépend de votre choix dans [[Au service de Danathor]] : si vous avez empoisonné Rimaraf, Alignement 28 : [[Le décès de Rimaraf]] ; si vous avez refusé, vous suivez une autre quête d'alignement 28, propre à ce choix.`,
   },
   28: {
     steps: [

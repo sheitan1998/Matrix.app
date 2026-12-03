@@ -413,7 +413,7 @@ export default {
       `Alternative pour contourner la contrainte horaire : après avoir parlé à tous les PNJ de la cave, remettre à Ala Raine [-30,-52] 1 Lait de Dragodinde Dorée, 1 Sac d'épices amaknéennes et 1 Filet Mignon contre 1 Jambon d'Ala Raine ; donner le jambon à Jett Marte [-31,-58] ; voir Rei Rosert [-36,-60] (salle à droite de la salle du trône), puis Mente Heur [-34,-55].`
     ],
     tips: [
-      `Trouver Nissacram sous la menace directe suffirait probablement : proposer des kamas ne semble pas nécessaire.`
+      `Il suffit de menacer Nissacram directement : inutile de lui proposer des kamas.`
     ],
     annex: [],
     nextNote: null
