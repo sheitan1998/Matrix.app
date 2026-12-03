@@ -61,6 +61,7 @@ function BontaSections({ data }) {
 }
 
 function ExtraSections({ extra }) {
+  if (!extra) return null;
   const isQuest = extra.kind === 'quest';
   return <section aria-label="Données détaillées" className="rounded-xl border border-border bg-card p-4 mb-4"><dl>
     <InfoRow label="Zone">{extra.zone}</InfoRow>
