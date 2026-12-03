@@ -1,5 +1,11 @@
 import { SITE_URL } from "@/lib/seoRoutes";
 import { serverTags } from "@/lib/serverTags";
+import {
+  serverGamesOf,
+  serverCategoriesOf,
+  serverCategoryLinks,
+  isServerIndexable,
+} from "@/lib/bestServeurDirectory";
 
 /**
  * SEO des fiches serveurs — construit des métadonnées uniques
@@ -30,33 +36,14 @@ function uniqueList(raw) {
   return out;
 }
 
-export function serverGames(server) {
-  return uniqueList([...(server?.games || []), server?.game]);
-}
+export const serverGames = serverGamesOf;
+export const serverCategories = serverCategoriesOf;
 
-/** Catégories thématiques : les marqueurs de plateforme (DISCORD / NEXUS) sont exclus. */
-const PLATFORM_MARKERS = new Set(["discord", "nexus"]);
-
-export function serverCategories(server) {
-  return uniqueList([...(server?.categories || []), server?.category]).filter(
-    (name) => !PLATFORM_MARKERS.has(name.toLowerCase())
-  );
-}
+/** Catégories de la fiche limitées aux pages réellement publiées. */
+export { serverCategoryLinks, isServerIndexable };
 
 export function serverPath(server) {
   return `/servers/${server?.slug || server?.id || ""}`;
-}
-
-/** Une fiche reste indexable dès qu'elle porte un contenu propre exploitable. */
-export function isServerIndexable(server) {
-  if (!server) return false;
-  const description = (server.description || "").trim();
-  return (
-    description.length >= 30 ||
-    serverGames(server).length > 0 ||
-    serverCategories(server).length > 0 ||
-    serverTags(server).length > 0
-  );
 }
 
 function truncate(text, max) {

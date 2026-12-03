@@ -5,10 +5,18 @@ const MIN_SERVER_DESCRIPTION = 30;
 const MIN_CREATOR_DESCRIPTION = 80;
 const MAX_URLS = 2000;
 
+/** Une annonce expirée (recherche de joueurs) n'est jamais indexée. */
+function isExpiredAd(server: any): boolean {
+  const raw = server?.expires_at;
+  if (!raw) return false;
+  const time = new Date(raw).getTime();
+  return Number.isFinite(time) && time < Date.now();
+}
+
 /**
  * Une fiche serveur est indexable dès qu'elle porte un contenu propre :
  * description suffisante, jeux, catégories ou étiquettes.
- * Règle identique à isServerIndexable() côté front (src/lib/serverSeo.js).
+ * Règle identique à isServerIndexable() côté front (src/lib/bestServeurDirectory.js).
  */
 function hasServerContent(server: any): boolean {
   const description = String(server?.description || "").replace(/\s+/g, " ").trim();
@@ -60,7 +68,10 @@ export default async function (req) {
     const urls = [];
 
     const servers = serversPage.status === "fulfilled" ? serversPage.value.items || [] : [];
-    const eligibleServers = servers.filter(hasServerContent);
+    // Même règle que le noindex des fiches : contenu réel, slug présent, non expirée.
+    const eligibleServers = servers.filter(
+      (server: any) => server?.title && (server.slug || server.id) && !isExpiredAd(server) && hasServerContent(server)
+    );
 
     // Pages de catégories de l'annuaire Best Serveur (/best-serveurs/category/:slug).
     // Une catégorie n'est listée que si au moins une fiche indexable l'utilise.

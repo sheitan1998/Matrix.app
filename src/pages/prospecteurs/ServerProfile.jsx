@@ -12,10 +12,11 @@ import { serverTags, TAG_CHIP_CLASS, tagChipStyle } from "@/lib/serverTags";
 import LiveStatusBadge from "@/components/prospecteurs/LiveStatusBadge";
 import ServerGallery from "@/components/prospecteurs/ServerGallery";
 import ReviewsSection from "@/components/prospecteurs/ReviewsSection";
-import { slugify } from "@/lib/serverDirectory";
 import usePageSEO from "@/hooks/usePageSEO";
+import useNotFoundMeta from "@/hooks/useNotFoundMeta";
+import { DirectoryError } from "@/components/prospecteurs/DirectoryState";
 import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
-import { buildServerSeo } from "@/lib/serverSeo";
+import { buildServerSeo, serverCategoryLinks } from "@/lib/serverSeo";
 import ServerSeoContent from "@/components/prospecteurs/ServerSeoContent";
 import ServerFaqBlock from "@/components/prospecteurs/ServerFaqBlock";
 
@@ -23,8 +24,10 @@ export default function ServerProfile() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [server, setServer] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // loading | ready | notfound | error — une panne réseau n'est pas « introuvable ».
+  const [status, setStatus] = useState("loading");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [categorySlugs, setCategorySlugs] = useState(null);
   const [voteStatus, setVoteStatus] = useState({ canVote: true, remaining: null });
   const [voting, setVoting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -33,33 +36,59 @@ export default function ServerProfile() {
 
   // SEO : title, description, canonical, Open Graph et JSON-LD uniques,
   // construits uniquement à partir des informations réelles du serveur.
-  const seo = useMemo(() => (server ? buildServerSeo(server) : {}), [server]);
+  const seo = useMemo(() => {
+    if (server) return buildServerSeo(server);
+    if (status === "loading") return {};
+    return {
+      title: "Serveur introuvable — Best Serveur | Matrix Hub",
+      description:
+        "Cette fiche serveur n'existe pas ou n'est plus disponible. Parcourez l'annuaire Best Serveur pour trouver une communauté de jeu francophone.",
+      path: `/servers/${slug}`,
+      noindex: true,
+    };
+  }, [server, status, slug]);
   usePageSEO(seo);
+  useNotFoundMeta(status === "notfound");
 
   useEffect(() => {
+    let active = true;
     const fetchServer = async () => {
-      try {
-        const me = await base44.auth.me().catch(() => null);
-        setUser(me);
+      setStatus("loading");
+      base44.auth.me().then((me) => { if (active) setUser(me); }).catch(() => { if (active) setUser(null); });
 
+      // Catégories publiées : sert à ne lier que des pages existantes.
+      base44.entities.ServerCategory.filter({ is_active: true }, "sort_order", 200)
+        .then((list) => {
+          if (!active) return;
+          const rows = Array.isArray(list) ? list : list?.items || [];
+          setCategorySlugs(rows.map((cat) => cat.slug).filter(Boolean));
+        })
+        .catch(() => { if (active) setCategorySlugs([]); });
+
+      try {
         const res = await base44.functions.invoke("serverSearch", {
           action: "getServerBySlug",
           slug,
         });
+        if (!active) return;
         if (res.data?.id) {
           setServer(res.data);
+          setStatus("ready");
           base44.functions.invoke("serverSearch", { action: "trackClick", serverAdId: res.data.id }).catch(() => {});
+        } else if (res.data?.error === "Not found") {
+          setStatus("notfound");
         } else {
-          setError("Serveur introuvable");
+          setStatus("error");
         }
-      } catch {
-        setError("Serveur introuvable");
-      } finally {
-        setLoading(false);
+      } catch (err) {
+        if (!active) return;
+        const code = err?.response?.status ?? err?.status;
+        setStatus(code === 404 ? "notfound" : "error");
       }
     };
     fetchServer();
-  }, [slug]);
+    return () => { active = false; };
+  }, [slug, reloadKey]);
 
   // Check vote status
   useEffect(() => {
@@ -135,7 +164,7 @@ export default function ServerProfile() {
     }
   };
 
-  if (loading) {
+  if (status === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "#12091c" }}>
         <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
@@ -143,11 +172,29 @@ export default function ServerProfile() {
     );
   }
 
-  if (error || !server) {
+  if (status === "error") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4" style={{ background: "#12091c" }}>
+        <DirectoryError
+          message="Impossible de charger cette fiche serveur pour le moment."
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
+        <Link
+          to="/best-serveurs"
+          className="h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-1.5 tap-sm"
+          style={{ background: "rgba(138,79,255,0.15)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}
+        >
+          <ArrowLeft className="w-4 h-4" /> Retour à l'annuaire
+        </Link>
+      </div>
+    );
+  }
+
+  if (status === "notfound" || !server) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: "#12091c" }}>
         <ServerIcon className="w-12 h-12 text-white/20" />
-        <p className="text-sm text-white/50">{error || "Serveur introuvable"}</p>
+        <p className="text-sm text-white/50">Serveur introuvable</p>
         <Link
           to="/best-serveurs"
           className="h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-1.5 tap-sm"
@@ -174,6 +221,9 @@ export default function ServerProfile() {
   const score = server.votes_month || server.votes || 0;
   const fmt = (n) => String(n).padStart(2, "0");
   const shareSlug = server.slug || server.id;
+  // Catégories de la fiche qui ont réellement une page publiée.
+  const linkedCategories = serverCategoryLinks(server, categorySlugs);
+  const primaryCategory = linkedCategories[0] || null;
 
   return (
     <div className="min-h-screen vip-page" style={{ background: "#12091c" }}>
@@ -365,12 +415,16 @@ export default function ServerProfile() {
               {server.category && (
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-white/40">Catégorie</span>
-                  <Link
-                    to={`/best-serveurs/category/${server.category_slug || slugify(server.category)}`}
-                    className="text-[10px] font-bold text-white hover:text-purple-300 transition tap-sm"
-                  >
-                    {server.category}
-                  </Link>
+                  {primaryCategory ? (
+                    <Link
+                      to={`/best-serveurs/category/${primaryCategory.slug}`}
+                      className="text-[10px] font-bold text-white hover:text-purple-300 transition tap-sm"
+                    >
+                      {server.category}
+                    </Link>
+                  ) : (
+                    <span className="text-[10px] font-bold text-white">{server.category}</span>
+                  )}
                 </div>
               )}
               {serverTags(server).length > 0 && (
@@ -409,9 +463,9 @@ export default function ServerProfile() {
           </div>
         )}
 
-        <ServerSeoContent server={server} />
+        <ServerSeoContent server={server} validCategorySlugs={categorySlugs} />
 
-        <ServerFaqBlock server={server} />
+        <ServerFaqBlock server={server} validCategorySlugs={categorySlugs} />
 
         {/* Owner actions */}
         {isOwner && (

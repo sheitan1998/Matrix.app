@@ -1,8 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { serverCategories, serverGames, serverTypeLabel } from "@/lib/serverSeo";
+import { serverCategories, serverGames, serverTypeLabel, serverCategoryLinks } from "@/lib/serverSeo";
 import { serverTags } from "@/lib/serverTags";
-import { slugify } from "@/lib/serverDirectory";
 
 const cardStyle = {
   background: "rgba(18,9,28,0.6)",
@@ -20,11 +19,12 @@ const chipStyle = {
  * (donc lisible par les moteurs de recherche) et construit uniquement
  * à partir des informations de l'annonce.
  */
-export default function ServerSeoContent({ server }) {
+export default function ServerSeoContent({ server, validCategorySlugs }) {
   const games = serverGames(server);
   const categories = serverCategories(server);
   const tags = serverTags(server);
-  const categorySlugs = server.category_slugs || [];
+  // Liens uniquement vers des catégories réellement publiées.
+  const categoryLinks = serverCategoryLinks(server, validCategorySlugs);
   const type = serverTypeLabel(server);
   const votes = Number(server.votes || 0);
   const monthVotes = Number(server.votes_month || 0);
@@ -33,8 +33,6 @@ export default function ServerSeoContent({ server }) {
   const updatedLabel = updated
     ? new Date(updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
     : null;
-
-  const slugFor = (name, index) => categorySlugs[index] || slugify(name);
 
   return (
     <section className="rounded-xl p-4 mb-4" style={cardStyle}>
@@ -56,18 +54,18 @@ export default function ServerSeoContent({ server }) {
         </div>
       )}
 
-      {categories.length > 0 && (
+      {categoryLinks.length > 0 && (
         <div className="mt-3">
           <h3 className="text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">Catégories</h3>
           <div className="flex flex-wrap gap-1.5">
-            {categories.map((name, index) => (
+            {categoryLinks.map((category) => (
               <Link
-                key={name}
-                to={`/best-serveurs/category/${slugFor(name, index)}`}
+                key={category.slug}
+                to={`/best-serveurs/category/${category.slug}`}
                 className="text-[10px] font-bold px-2 py-0.5 rounded tap-sm"
                 style={chipStyle}
               >
-                {name}
+                {category.name}
               </Link>
             ))}
           </div>

@@ -1,18 +1,23 @@
 import React from "react";
 import SeoContentBlock from "@/components/seo/SeoContentBlock";
-import { serverCategories, serverGames, serverTypeLabel, guideLinksFor } from "@/lib/serverSeo";
-import { slugify } from "@/lib/serverDirectory";
+import {
+  serverCategories,
+  serverGames,
+  serverTypeLabel,
+  guideLinksFor,
+  serverCategoryLinks,
+} from "@/lib/serverSeo";
 
 /**
  * FAQ courte d'une fiche serveur, construite uniquement à partir des données
  * réelles de l'annonce (nom, type, jeux, catégories). Complète ServerSeoContent.
  */
-export default function ServerFaqBlock({ server }) {
+export default function ServerFaqBlock({ server, validCategorySlugs }) {
   const name = server.title;
   const type = serverTypeLabel(server).toLowerCase();
   const games = serverGames(server);
   const categories = serverCategories(server);
-  const categorySlugs = server.category_slugs || [];
+  const categoryLinks = serverCategoryLinks(server, validCategorySlugs).slice(0, 3);
   const isDiscord = server.server_type === "discord";
 
   const faq = [
@@ -36,9 +41,9 @@ export default function ServerFaqBlock({ server }) {
   }
 
   const links = [
-    ...categories.slice(0, 3).map((label, index) => ({
-      href: `/best-serveurs/category/${categorySlugs[index] || slugify(label)}`,
-      label: `Autres serveurs ${label}`,
+    ...categoryLinks.map((category) => ({
+      href: `/best-serveurs/category/${category.slug}`,
+      label: `Autres serveurs ${category.name}`,
     })),
     { href: "/best-serveurs", label: "Tous les serveurs Best Serveur" },
     ...guideLinksFor(games, categories),

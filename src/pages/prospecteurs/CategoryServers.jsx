@@ -11,8 +11,15 @@ import { LatestServerCard, CategoryGuideCard, CategoryTopPanel } from "@/compone
 import CreateAdModal from "@/components/prospecteurs/CreateAdModal";
 import { fetchAllServers, sortByScore, slugify, detectServerType } from "@/lib/serverDirectory";
 import { serverMatchesCategory } from "@/lib/serverCategories";
-import { serverHasTag, serverTags } from "@/lib/serverTags";
 import usePageSEO from "@/hooks/usePageSEO";
+import useNotFoundMeta from "@/hooks/useNotFoundMeta";
+import {
+  parseCategoryParams,
+  buildCategoryQuery,
+  filterServers,
+  sortServers,
+} from "@/lib/bestServeurDirectory";
+import { DirectoryError } from "@/components/prospecteurs/DirectoryState";
 import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
 import SeoContentBlock from "@/components/seo/SeoContentBlock";
 import { serverPath, guideLinksFor } from "@/lib/serverSeo";
@@ -27,7 +34,8 @@ let serversCache = { at: 0, items: null };
 
 const loadCategories = async () => {
   if (categoriesCache.items && Date.now() - categoriesCache.at < CACHE_TTL_MS) return categoriesCache.items;
-  const items = await base44.entities.ServerCategory.filter({}, "sort_order", 200);
+  const res = await base44.entities.ServerCategory.filter({ is_active: true }, "sort_order", 200);
+  const items = Array.isArray(res) ? res : res?.items || [];
   categoriesCache = { at: Date.now(), items };
   return items;
 };
@@ -54,66 +62,81 @@ export default function CategoryServers() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [category, setCategory] = useState(null);
+  const [categorySlugs, setCategorySlugs] = useState([]);
   const [servers, setServers] = useState([]);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState("votes_month");
-  const [tagFilter, setTagFilter] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const initialParams = useMemo(() => parseCategoryParams(window.location.search), []);
+  const [search, setSearch] = useState(initialParams.q);
+  const [sortBy, setSortBy] = useState(initialParams.sort);
+  const [tagFilter, setTagFilter] = useState(initialParams.tag);
   const [editingAd, setEditingAd] = useState(null);
 
+  const categoryName = (category?.name || "").trim();
+  const emptyCategory = !loading && !!category && servers.length === 0;
+  const categoryMissing = !loading && !loadError && !category;
+  useNotFoundMeta(categoryMissing);
+
   // SEO : métadonnées propres à la catégorie réellement chargée.
+  // Une catégorie absente ou vide n'est pas indexée (page sans contenu propre).
   usePageSEO({
     title: category
-      ? `Serveurs ${category.name} — classement Best Serveur | Matrix Hub`
+      ? `Serveurs ${categoryName} — classement Best Serveur | Matrix Hub`
       : "Serveurs par catégorie — Best Serveur | Matrix Hub",
     description: category
-      ? `Annuaire des serveurs ${category.name} classés par votes sur Matrix Hub : descriptions, liens d'invitation, nombre de membres et recrutement de joueurs.`
+      ? `Annuaire des serveurs ${categoryName} classés par votes sur Matrix Hub : descriptions, liens d'invitation, nombre de membres et recrutement de joueurs.`
       : "Parcourez les serveurs de jeu par catégorie sur Matrix Hub : classements, descriptions et liens d'invitation.",
     path: `/best-serveurs/category/${slug}`,
+    noindex: !loading && (!category || emptyCategory),
   });
 
   useEffect(() => {
     let active = true;
     const fetchData = async () => {
       setLoading(true);
+      setLoadError(false);
       base44.auth.me().then((u) => { if (active) setUser(u); }).catch(() => { if (active) setUser(null); });
 
-      const categories = await withRateLimitRetry(loadCategories);
-      if (!active) return;
-      const cat = (categories || []).find((c) => c.slug === slug) || null;
-      setCategory(cat);
-      if (!cat) { setLoading(false); return; }
+      try {
+        const categories = await withRateLimitRetry(loadCategories);
+        if (!active) return;
+        setCategorySlugs((categories || []).map((c) => c.slug).filter(Boolean));
+        const cat = (categories || []).find((c) => c.slug === slug) || null;
+        setCategory(cat);
+        if (!cat) return;
 
-      // Unified: fetch all server ads, then keep those owning this category (multi-catégories incluses)
-      const list = await withRateLimitRetry(loadServers);
-      if (!active) return;
-      setServers((list || []).filter((server) => serverMatchesCategory(server, { slug, name: cat.name })));
-      setLoading(false);
+        // Unified: fetch all server ads, then keep those owning this category (multi-catégories incluses)
+        const list = await withRateLimitRetry(loadServers);
+        if (!active) return;
+        setServers((list || []).filter((server) => serverMatchesCategory(server, { slug, name: cat.name })));
+      } catch {
+        if (!active) return;
+        setServers([]);
+        setLoadError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
     };
     fetchData();
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, reloadKey]);
+
+  // Recherche, étiquette et tri conservés dans l'URL ; le canonique reste la page nue.
+  useEffect(() => {
+    const next = `${window.location.pathname}${buildCategoryQuery({ q: search, tag: tagFilter, sort: sortBy })}`;
+    if (window.location.pathname + window.location.search !== next) {
+      window.history.replaceState({}, "", next);
+    }
+  }, [search, tagFilter, sortBy]);
 
   const top5 = useMemo(() => sortByScore(servers).slice(0, 5), [servers]);
 
-  const visibleServers = useMemo(() => {
-    let arr = servers;
-    if (tagFilter) {
-      arr = arr.filter((s) => serverHasTag(s, tagFilter));
-    }
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      arr = arr.filter((s) =>
-        (s.title || "").toLowerCase().includes(q) ||
-        (s.description || "").toLowerCase().includes(q) ||
-        serverTags(s).some((tag) => tag.toLowerCase().includes(q))
-      );
-    }
-    if (sortBy === "newest") return [...arr].sort((a, b) => (b.created_date || "").localeCompare(a.created_date || ""));
-    if (sortBy === "votes_month") return sortByScore(arr);
-    return [...arr].sort((a, b) => (b.votes || 0) - (a.votes || 0));
-  }, [servers, search, sortBy, tagFilter]);
+  const visibleServers = useMemo(
+    () => sortServers(filterServers(servers, { search, tag: tagFilter }), sortBy),
+    [servers, search, sortBy, tagFilter]
+  );
 
   const handleVote = (adId, data) => {
     setServers((prev) => prev.map((s) => (s.id === adId ? {
@@ -146,7 +169,7 @@ export default function CategoryServers() {
       setServers((prev) =>
         prev
           .map((s) => (s.id === editingAd.id ? { ...s, ...updated } : s))
-          .filter((s) => serverMatchesCategory(s, { slug, name: category?.name }))
+          .filter((s) => serverMatchesCategory(s, { slug, name: categoryName }))
       );
       setEditingAd(null);
       toast.success("Serveur modifié !");
@@ -154,6 +177,20 @@ export default function CategoryServers() {
       toast.error(err?.response?.data?.error || "Erreur lors de la modification");
     }
   };
+
+  if (!loading && loadError) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4" style={{ background: "#12091c" }}>
+        <DirectoryError
+          message="Impossible de charger cette catégorie pour le moment."
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
+        <Link to="/best-serveurs" className="h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-1.5" style={{ background: "rgba(138,79,255,0.15)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}>
+          <ArrowLeft className="w-4 h-4" /> Retour à l'annuaire
+        </Link>
+      </div>
+    );
+  }
 
   if (!loading && !category) {
     return (
@@ -182,13 +219,13 @@ export default function CategoryServers() {
               <span className="text-xs font-bold">Retour aux catégories</span>
             </button>
             <span className="text-white/20 text-xs">/</span>
-            <span className="text-xs font-bold text-white">{category?.name || "..."}</span>
+            <span className="text-xs font-bold text-white">{categoryName || "..."}</span>
           </div>
           <SeoBreadcrumbs
             items={[
               { label: "Accueil", href: "/" },
               { label: "Best Serveur", href: "/best-serveurs" },
-              { label: category?.name || "Catégorie" },
+              { label: categoryName || "Catégorie" },
             ]}
           />
 
@@ -205,7 +242,7 @@ export default function CategoryServers() {
                 <span className="inline-flex items-center gap-1 text-[8px] font-black px-2 py-0.5 rounded uppercase mb-1" style={{ background: `${accentColor}25`, color: accentColor }}>
                   <ServerIcon className="w-2.5 h-2.5" /> Serveurs
                 </span>
-                <h1 className="text-lg sm:text-2xl font-black text-white">{category?.name}</h1>
+                <h1 className="text-lg sm:text-2xl font-black text-white">{categoryName}</h1>
                 <span className="text-[10px] text-white/40">{servers.length} serveur{servers.length !== 1 ? "s" : ""}</span>
               </div>
             </div>
@@ -219,7 +256,7 @@ export default function CategoryServers() {
             </div>
             <div className="lg:col-span-7">
               <CategoryTopPanel
-                title={`Top 5 ${category?.name || ""}`}
+                title={`Top 5 ${categoryName}`}
                 servers={top5}
                 loading={loading}
                 emptyText="Aucun serveur classé dans cette catégorie pour le moment"
@@ -230,7 +267,7 @@ export default function CategoryServers() {
           {/* Full list */}
           <div className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: `1px solid ${accentColor}30` }}>
             <div className="flex items-center gap-2 mb-3">
-              <h2 className="text-xs font-black tracking-wider uppercase text-white">Tous les serveurs — {category?.name}</h2>
+              <h2 className="text-xs font-black tracking-wider uppercase text-white">Tous les serveurs — {categoryName}</h2>
               <span className="text-[9px] text-white/40 ml-auto">{visibleServers.length} serveur{visibleServers.length !== 1 ? "s" : ""}</span>
             </div>
             <div className="mb-4">
@@ -253,7 +290,26 @@ export default function CategoryServers() {
             ) : visibleServers.length === 0 ? (
               <div className="rounded-xl p-8 text-center" style={{ background: "rgba(18,9,28,0.4)", border: "1px dashed rgba(138,79,255,0.15)" }}>
                 <ServerIcon className="w-8 h-8 mx-auto mb-2 text-white/20" />
-                <p className="text-xs text-white/40">Aucun serveur dans cette catégorie</p>
+                <p className="text-xs text-white/40">
+                  {search || tagFilter ? "Aucun serveur ne correspond à cette recherche" : "Aucun serveur dans cette catégorie pour le moment"}
+                </p>
+                {search || tagFilter ? (
+                  <button
+                    onClick={() => { setSearch(""); setTagFilter(""); }}
+                    className="mt-3 h-8 px-3 rounded-lg text-[10px] font-bold text-white tap-sm"
+                    style={{ background: "rgba(168,85,247,0.18)", border: "1px solid rgba(168,85,247,0.4)" }}
+                  >
+                    Effacer les filtres
+                  </button>
+                ) : (
+                  <Link
+                    to="/best-serveurs?publish=1"
+                    className="mt-3 inline-flex h-8 px-3 rounded-lg text-[10px] font-bold text-white items-center tap-sm"
+                    style={{ background: "rgba(168,85,247,0.18)", border: "1px solid rgba(168,85,247,0.4)" }}
+                  >
+                    Publier le premier serveur
+                  </Link>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -265,8 +321,10 @@ export default function CategoryServers() {
                     onVote={handleVote}
                     onDelete={(id) => setServers((prev) => prev.filter((s) => s.id !== id))}
                     onEdit={setEditingAd}
-                    onCategoryClick={(categorySlug) => {
-                      if (categorySlug && categorySlug !== slug) navigate(`/best-serveurs/category/${categorySlug}`);
+                    onCategoryClick={(targetSlug) => {
+                      if (targetSlug && targetSlug !== slug && categorySlugs.includes(targetSlug)) {
+                        navigate(`/best-serveurs/category/${targetSlug}`);
+                      }
                     }}
                     onTagClick={(tag) => navigate(`/best-serveurs?view=list&tag=${encodeURIComponent(tag)}`)}
                     currentUser={user}
@@ -278,20 +336,20 @@ export default function CategoryServers() {
         </div>
       </div>
 
-      {!loading && category && (
+      {!loading && category && servers.length > 0 && (
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-12">
           <SeoContentBlock
             eyebrow="Best Serveur"
-            title={`Serveurs ${category.name} : comment choisir sa communauté`}
-            intro={`Cette page rassemble ${servers.length > 0 ? `les ${servers.length} serveur${servers.length > 1 ? "s" : ""}` : "les serveurs"} de la catégorie ${category.name} référencés sur Matrix Hub. Le classement suit les votes : plus une communauté ${category.name} est soutenue, plus elle remonte dans la liste.`}
+            title={`Serveurs ${categoryName} : comment choisir sa communauté`}
+            intro={`Cette page rassemble ${servers.length > 1 ? `les ${servers.length} serveurs` : "le serveur"} de la catégorie ${categoryName} référencés sur Matrix Hub. Le classement suit les votes : plus une communauté ${categoryName} est soutenue, plus elle remonte dans la liste.`}
             faq={[
-              { question: `Comment trouver un bon serveur ${category.name} ?`, answer: `Regardez d'abord le Top 5 ${category.name}, puis ouvrez les fiches pour lire la description, les jeux concernés et les étiquettes. Vous pouvez aussi filtrer par étiquette ou chercher un mot-clé dans la liste.` },
-              { question: `Comment ajouter mon serveur dans la catégorie ${category.name} ?`, answer: `Depuis l'annuaire Best Serveur, cliquez sur Publier un serveur et choisissez ${category.name} parmi vos catégories (trois au maximum). La fiche apparaît ici dès sa publication.` },
+              { question: `Comment trouver un bon serveur ${categoryName} ?`, answer: `Regardez d'abord le Top 5 ${categoryName}, puis ouvrez les fiches pour lire la description, les jeux concernés et les étiquettes. Vous pouvez aussi filtrer par étiquette ou chercher un mot-clé dans la liste.` },
+              { question: `Comment ajouter mon serveur dans la catégorie ${categoryName} ?`, answer: `Depuis l'annuaire Best Serveur, cliquez sur Publier un serveur et choisissez ${categoryName} parmi vos catégories (trois au maximum). La fiche apparaît ici dès sa publication.` },
             ]}
             links={[
               { href: "/best-serveurs", label: "Tous les serveurs Best Serveur" },
               { href: "/best-creator", label: "Best Creator" },
-              ...guideLinksFor(category.name, slug),
+              ...guideLinksFor(categoryName, slug),
               { href: "/tuto-gaming", label: "Guides et tutoriels gaming" },
             ]}
             itemList={top5.filter((s) => s.title && (s.slug || s.id)).map((s) => ({ name: s.title, url: SITE_URL + serverPath(s) }))}

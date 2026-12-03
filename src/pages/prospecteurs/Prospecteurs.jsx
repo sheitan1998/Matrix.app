@@ -1,5 +1,12 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { fetchAllServers, detectServerType, slugify } from "@/lib/serverDirectory";
+import {
+  parseDirectoryParams,
+  buildDirectoryQuery,
+  filterServers,
+  sortServers,
+} from "@/lib/bestServeurDirectory";
+import { DirectoryError } from "@/components/prospecteurs/DirectoryState";
 import { Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Plus, Server as ServerIcon, Trophy } from "lucide-react";
@@ -19,7 +26,6 @@ import { List as ListIcon } from "lucide-react";
 import usePageSEO from "@/hooks/usePageSEO";
 import SeoContentBlock from "@/components/seo/SeoContentBlock";
 import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
-import { serverHasTag, serverTags } from "@/lib/serverTags";
 import { serverPath } from "@/lib/serverSeo";
 import { SITE_URL } from "@/lib/seoRoutes";
 import AuthModal from "@/components/landing/AuthModal";
@@ -33,20 +39,20 @@ export default function Prospecteurs() {
     path: "/best-serveurs"
   });
   const navigate = useNavigate();
-  // Deep links: /best-serveurs?view=list&category=<slug>&tag=<tag>&q=<search>
+  // Deep links : /best-serveurs?view=list&tag=<tag>&q=<search>&sort=<tri>
   const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
-  const [view, setView] = useState(() =>
-  urlParams.get("view") === "list" || urlParams.get("tag") ? "list" : "categories"
-  );
+  const initialParams = useMemo(() => parseDirectoryParams(window.location.search), []);
+  const [view, setView] = useState(initialParams.view);
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [ads, setAds] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  const [search, setSearch] = useState(() => urlParams.get("q") || "");
-  const [sortBy, setSortBy] = useState("votes_month");
-  const [tagFilter, setTagFilter] = useState(() => urlParams.get("tag") || "");
+  const [search, setSearch] = useState(initialParams.q);
+  const [sortBy, setSortBy] = useState(initialParams.sort);
+  const [tagFilter, setTagFilter] = useState(initialParams.tag);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createType, setCreateType] = useState("server");
   const [createServerType, setCreateServerType] = useState("nexus");
@@ -58,69 +64,51 @@ export default function Prospecteurs() {
   const [showVoteAutoSetup, setShowVoteAutoSetup] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
 
+  // Chargement unique (annonces + catégories) : une erreur est affichée, jamais
+  // transformée en liste vide.
+  const loadDirectory = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const [servers, cats] = await Promise.all([
+        fetchAllServers(),
+        base44.entities.ServerCategory.filter({ is_active: true }, "sort_order", 200),
+      ]);
+      setAds(Array.isArray(servers) ? servers : []);
+      setCategories(Array.isArray(cats) ? cats : cats?.items || []);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null)).finally(() => setAuthChecked(true));
-    base44.entities.ServerCategory.list("sort_order", 200).then((cats) => setCategories(cats || []));
-  }, []);
+    loadDirectory();
+  }, [loadDirectory]);
+
+  // Recherche, catégorie, étiquette et tri conservés dans l'URL (partage et retour).
+  useEffect(() => {
+    const next = `${window.location.pathname}${buildDirectoryQuery({ view, q: search, tag: tagFilter, sort: sortBy })}`;
+    if (window.location.pathname + window.location.search !== next) {
+      window.history.replaceState({}, "", next);
+    }
+  }, [view, search, tagFilter, sortBy]);
 
   // Count current user's servers (for "Mes Serveurs" button visibility)
   useEffect(() => {
     if (!user) {setMyServersCount(0);return;}
-    const loadCount = async () => {
-      try {
-        const all = await fetchAllServers();
-        const count = (all || []).filter(
-          (s) => s.author_email === user.email
-        ).length;
-        setMyServersCount(count);
-      } catch {/* silent */}
-    };
-    loadCount();
-  }, [user]);
-
-  // Unified fetch: all server ads (Nexus + Discord) in one list
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    fetchAllServers().
-    then((list) => {if (active) setAds(list || []);}).
-    finally(() => {if (active) setLoading(false);});
-    return () => {active = false;};
-  }, []);
+    setMyServersCount(ads.filter((ad) => ad.author_email === user.email).length);
+  }, [user, ads]);
 
   const typedServers = ads;
 
-  // Filter by tag (clic sur une étiquette)
-  const tagFiltered = useMemo(() => {
-    if (!tagFilter) return typedServers;
-    return typedServers.filter((s) => serverHasTag(s, tagFilter));
-  }, [typedServers, tagFilter]);
-
-  // Filter by search (nom, description, jeu et étiquettes)
-  const searchFiltered = useMemo(() => {
-    if (!search.trim()) return tagFiltered;
-    const q = search.trim().toLowerCase();
-    return tagFiltered.filter((s) =>
-    (s.title || "").toLowerCase().includes(q) ||
-    (s.description || "").toLowerCase().includes(q) ||
-    (s.game || "").toLowerCase().includes(q) ||
-    serverTags(s).some((tag) => tag.toLowerCase().includes(q))
-    );
-  }, [tagFiltered, search]);
-
-  // Sort
-  const sortedServers = useMemo(() => {
-    const arr = [...searchFiltered];
-    if (sortBy === "votes_month") {
-      arr.sort((a, b) => (b.votes_month || 0) - (a.votes_month || 0));
-    } else if (sortBy === "newest") {
-      arr.sort((a, b) => (b.created_date || "").localeCompare(a.created_date || ""));
-    } else {
-      // general ranking
-      arr.sort((a, b) => (b.votes || 0) - (a.votes || 0));
-    }
-    return arr;
-  }, [searchFiltered, sortBy]);
+  // Recherche + étiquette + tri : règles partagées avec les pages catégorie.
+  const sortedServers = useMemo(
+    () => sortServers(filterServers(typedServers, { search, tag: tagFilter }), sortBy),
+    [typedServers, search, tagFilter, sortBy]
+  );
 
   // Category server counts
   const serverCounts = useMemo(() => {
@@ -137,17 +125,22 @@ export default function Prospecteurs() {
   }, [typedServers, categories]);
 
   // All categories shown in unified view
-  const tabCategories = useMemo(() => categories, [categories]);
+  // Une catégorie sans serveur n'est pas proposée : elle mènerait à une page vide
+  // (c'était la cause du « 0 serveur »). Si l'annuaire est encore vide, on garde
+  // toutes les catégories pour ne pas masquer la structure.
+  const tabCategories = useMemo(() => {
+    const filled = categories.filter((cat) => (serverCounts[cat.slug] || 0) > 0);
+    return filled.length > 0 ? filled : categories;
+  }, [categories, serverCounts]);
 
-  // Meilleurs serveurs réellement chargés, pour les données structurées ItemList
+  // ItemList : uniquement les serveurs réellement affichés dans la liste.
   const topServersSeo = useMemo(
     () =>
-    [...typedServers].
+    sortedServers.
     filter((s) => s.title && (s.slug || s.id)).
-    sort((a, b) => (b.votes_month || 0) - (a.votes_month || 0)).
     slice(0, 10).
     map((s) => ({ name: s.title, url: SITE_URL + serverPath(s) })),
-    [typedServers]
+    [sortedServers]
   );
 
   // Switch to the global server list view (optionally filtered by tag)
@@ -158,9 +151,9 @@ export default function Prospecteurs() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // A category keeps its own page and ranking
+  // A category keeps its own page and ranking — seulement si elle existe réellement.
   const openCategory = (categorySlug) => {
-    if (categorySlug) {
+    if (categorySlug && categories.some((cat) => cat.slug === categorySlug)) {
       navigate(`/best-serveurs/category/${categorySlug}`);
       return;
     }
@@ -363,7 +356,7 @@ export default function Prospecteurs() {
               }}>
               
               <ServerIcon className="w-4 h-4" style={{ color: "#a855f7" }} />
-              <h1 className="text-xs font-black tracking-wider uppercase text-white">Vos serveurs</h1>
+              <h1 className="text-xs font-black tracking-wider uppercase text-white">Annuaire des serveurs</h1>
               <span className="text-[9px] text-white/40 ml-1">· Nexus & Discord réunis</span>
             </div>
             <button
@@ -409,12 +402,16 @@ export default function Prospecteurs() {
                   {tabCategories.length} catégorie{tabCategories.length !== 1 ? "s" : ""}
                 </span>
               </div>
-              <CategoryGrid
-              categories={tabCategories}
-              selectedSlug={null}
-              onSelect={openCategory}
-              serverCounts={serverCounts}
-              loading={loading} />
+              {loadError && !loading ? (
+                <DirectoryError onRetry={loadDirectory} />
+              ) : (
+                <CategoryGrid
+                categories={tabCategories}
+                selectedSlug={null}
+                onSelect={openCategory}
+                serverCounts={serverCounts}
+                loading={loading} />
+              )}
               
             </div>
           }
@@ -466,17 +463,29 @@ export default function Prospecteurs() {
               <div key={i} className="h-48 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
               )}
                 </div> :
+            loadError ?
+            <DirectoryError onRetry={loadDirectory} /> :
             sortedServers.length === 0 ?
             <div className="rounded-xl p-8 text-center" style={{ background: "rgba(18,9,28,0.4)", border: "1px dashed rgba(138,79,255,0.15)" }}>
                   <ServerIcon className="w-8 h-8 mx-auto mb-2 text-white/20" />
-                  <p className="text-xs text-white/40">Aucun serveur pour le moment</p>
-                  <button
-                onClick={backToCategories}
-                className="mt-3 h-8 px-3 rounded-lg text-[10px] font-bold text-white tap-sm"
-                style={{ background: "rgba(168,85,247,0.18)", border: "1px solid rgba(168,85,247,0.4)" }}>
-                    
-                    Revenir aux catégories
-                  </button>
+                  <p className="text-xs text-white/40">
+                    {search || tagFilter ? "Aucun serveur ne correspond à cette recherche" : "Aucun serveur pour le moment"}
+                  </p>
+                  {search || tagFilter ?
+                <button
+                  onClick={() => { setSearch(""); setTagFilter(""); }}
+                  className="mt-3 h-8 px-3 rounded-lg text-[10px] font-bold text-white tap-sm"
+                  style={{ background: "rgba(168,85,247,0.18)", border: "1px solid rgba(168,85,247,0.4)" }}>
+                      Effacer les filtres
+                    </button> :
+
+                <button
+                  onClick={backToCategories}
+                  className="mt-3 h-8 px-3 rounded-lg text-[10px] font-bold text-white tap-sm"
+                  style={{ background: "rgba(168,85,247,0.18)", border: "1px solid rgba(168,85,247,0.4)" }}>
+                      Revenir aux catégories
+                    </button>
+                }
                 </div> :
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -577,7 +586,7 @@ export default function Prospecteurs() {
             { href: "/gta-6", label: "GTA VI" },
             { href: "/about", label: "À propos de Matrix Hub" }]
             }
-            itemList={topServersSeo} />
+            itemList={view === "list" ? topServersSeo : undefined} />
           
         </div>
       </div>
