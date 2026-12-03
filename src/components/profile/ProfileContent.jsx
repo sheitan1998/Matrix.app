@@ -98,20 +98,20 @@ export default function ProfileContent({ onClose }) {
 
   const saveProfile = async () => {
     const cleanPseudo = editPseudo.trim();
-    if (!cleanPseudo) { toast.error("Le pseudo ne peut pas être vide."); return; }
-    if (cleanPseudo.includes("#")) { toast.error("Le pseudo ne doit pas contenir #."); return; }
+    if (!cleanPseudo) {toast.error("Le pseudo ne peut pas être vide.");return;}
+    if (cleanPseudo.includes("#")) {toast.error("Le pseudo ne doit pas contenir #.");return;}
     setSaving(true);
     try {
       const res = await base44.functions.invoke("updateProfile", {
         pseudo: cleanPseudo,
-        bio: editBio.trim(),
+        bio: editBio.trim()
       });
       const data = res?.data || res;
-      if (data?.error) { toast.error(data.error); return; }
+      if (data?.error) {toast.error(data.error);return;}
       setUser((u) => ({ ...u, pseudo: data?.user?.pseudo ?? cleanPseudo, bio: data?.user?.bio ?? editBio.trim(), pseudo_tag: data?.user?.pseudo_tag ?? u?.pseudo_tag }));
       setEditing(false);
       toast.success("Profil mis à jour");
-    } catch (err) { toast.error(err?.message || "Erreur lors de la mise à jour du profil"); }
+    } catch (err) {toast.error(err?.message || "Erreur lors de la mise à jour du profil");}
     setSaving(false);
   };
 
@@ -122,7 +122,7 @@ export default function ProfileContent({ onClose }) {
       await base44.auth.updateMe({ [field]: file_url });
       setUser((u) => ({ ...u, [field]: file_url }));
       toast.success(field === "avatar_url" ? "Photo de profil mise à jour" : "Bannière mise à jour");
-    } catch { /* error already toasted by uploadImageWithToast */ }
+    } catch {/* error already toasted by uploadImageWithToast */}
     setUploading(null);
   };
 
@@ -164,13 +164,13 @@ export default function ProfileContent({ onClose }) {
             </button>
           </div>
           <div className="flex items-center gap-2.5">
-            <button onClick={() => goTo("/boutique-nexus")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm" style={{ background: "rgba(168,85,247,0.15)" }}>
+            <button onClick={() => goTo("/boutique-nexus")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm hidden" style={{ background: "rgba(168,85,247,0.15)" }}>
               <Zap className="w-3.5 h-3.5" fill="currentColor" /> <span className="hidden sm:inline">Boutique Nexus</span><span className="sm:hidden">Nexus</span>
             </button>
-            <button onClick={() => goTo("/boutique-matrix")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm" style={{ background: "rgba(34,197,94,0.15)" }}>
+            <button onClick={() => goTo("/boutique-matrix")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm hidden" style={{ background: "rgba(34,197,94,0.15)" }}>
               <ShoppingBag className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Cosmétiques</span><span className="sm:hidden">Cosmétiques</span>
             </button>
-            <button onClick={() => goTo("/trix-store")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm" style={{ background: "rgba(245,158,11,0.15)" }}>
+            <button onClick={() => goTo("/trix-store")} className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90 tap-sm hidden" style={{ background: "rgba(245,158,11,0.15)" }}>
               <TrixIcon size={16} /> <span className="hidden sm:inline">Trix</span><span className="sm:hidden">Trix</span>
             </button>
           </div>
