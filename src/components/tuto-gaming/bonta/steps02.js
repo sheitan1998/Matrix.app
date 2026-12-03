@@ -377,7 +377,7 @@ export default {
       `Il explique que des élections approchent et veut savoir s'il sera réélu : il faut interroger Paro Cabanne, qui sait prédire l'avenir.`,
       `Aller voir Paro Cabanne [-33,-54]. Elle a besoin de plusieurs ressources.`,
       `Obtenir 1 x Poussière magik (drop à 100 % sur le Bozoteur, uniquement dans le donjon Chapiteau des Magik Riktus [-22,12] ; inutile de finir le donjon).`,
-      `Aller dans les lacs enchantés [-16,-7] et récolter de la Bave de Crapopo.`,
+      `Aller dans les lacs enchantés [-16,-7] et récolter 1 Bave de Crapopo.`,
       `Ramener le tout à Paro Cabanne [-33,-54] et demander sa prédiction sur les élections : Danathor sera concurrencé par son rival Tédeor, mais un renversement de situation le fera gagner.`,
       `Retourner voir Danathor [-36,-60] (ou Larry Poller [-34,-58] si Rimaraf n'a pas été empoisonné) et lui donner le résultat de la prédiction.`,
     ],
@@ -392,7 +392,7 @@ export default {
     ],
     resources: [
       { qty: 1, name: 'Poussière magik', note: `Drop à 100 % sur le Bozoteur, uniquement dans le Chapiteau des Magik Riktus [-22,12].` },
-      { name: 'Bave de Crapopo', note: `À récolter dans les lacs enchantés [-16,-7].` },
+      { qty: 1, name: 'Bave de Crapopo', note: `À récolter dans les lacs enchantés [-16,-7].` },
     ],
     dungeon: { name: 'Chapiteau des Magik Riktus [-22,12]', condition: `Obtenir la Poussière magik sur le Bozoteur ; il n'est pas obligatoire de vaincre le boss.` },
     choices: [

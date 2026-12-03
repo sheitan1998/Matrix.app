@@ -43,6 +43,13 @@ test('sewer route of quest 16 and quantity-less resources', () => {
   }
 });
 
+test('quest 34 and 106 player-facing data', () => {
+  const lettre = BEGINNER_QUESTS[bonta().find((q) => /lettre anonyme/.test(q.title)).slug].bonta;
+  assert.deepEqual(lettre.resources.map((r) => `${r.qty} × ${r.name}`), ['1 × Poussière magik', '1 × Bave de Crapopo']);
+  const h106 = BONTA_HEADERS.find((h) => h.title === 'Apprentissage : Disciple de Silvosse');
+  assert.match(h106.rewards, /Ordre de l’Œil Attentif \(rang Disciple\)/);
+});
+
 test('only valid coordinates are split', () => {
   const parts = splitCoordinates('Niveau 12, 3 x 5 en [-32,-57] puis [4,5]');
   assert.equal(parts.filter((p) => p.coord).length, 2);
