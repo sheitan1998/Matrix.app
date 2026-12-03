@@ -497,6 +497,12 @@ html[data-matrix-bg="image"] :is(.bg-card, [class*="bg-card"], .bg-popover, [cla
   -webkit-backdrop-filter: blur(var(--matrix-panel-blur));
   backdrop-filter: blur(var(--matrix-panel-blur));
 }
+/* Custom wallpaper: full-page route wrappers must not hide the global image. */
+html[data-matrix-bg="image"] :is(.min-h-screen, .min-h-full, .h-screen, main):is(.bg-background, .bg-black, .bg-gray-950, .bg-zinc-950, .bg-slate-950, .bg-neutral-950, [class*="bg-[#0"], [class*="bg-[#1"]):not(.fixed):not([data-theme-modal] *):not(#a) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
 /* ------------------------------------------------------------------
    Global theme enforcement (backgrounds, surfaces, text contrast)
    The theme-selection popup ([data-theme-modal]) is intentionally excluded.
