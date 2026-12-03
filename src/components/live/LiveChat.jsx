@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
-import { fetchYouTube } from "@/hooks/useYouTube";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Crown, Star, Send, MessageCircle, Euro, Smile, Youtube } from "lucide-react";
+import { Crown, Star, Send, MessageCircle, Euro, Smile } from "lucide-react";
 import { cn } from "@/lib/utils";
 import TrixDonationDialog from "./TrixDonationDialog";
-import EuroDonationDialog from "./EuroDonationDialog";
 import TrixIcon from "@/components/TrixIcon";
 import FloatingReactions from "./FloatingReactions";
+import YouTubeNativeChat from "./YouTubeNativeChat";
 
 const EMOJIS = ["😂", "❤️", "🔥", "👏", "😍", "🎉", "💯", "🤣", "😮", "👍", "💚", "🎮"];
 
@@ -46,7 +45,6 @@ function MessageItem({ m }) {
           {m.sub_tier === "vip" && <Crown className="w-3.5 h-3.5 text-trix" />}
           {m.sub_tier === "supporter" && <Star className="w-3.5 h-3.5 text-primary" />}
           {m.is_premium && <Crown className="w-3.5 h-3.5 text-premium" />}
-          {m._source === "youtube" && <Youtube className="w-3 h-3 text-[#FF0000]" />}
           <span className={cn("font-semibold",
             m.sub_tier === "vip" ? "text-trix" :
             m.sub_tier === "supporter" ? "text-primary" :
@@ -62,24 +60,18 @@ function MessageItem({ m }) {
   );
 }
 
-export default function LiveChat({ video, channel, user, onUserUpdate }) {
+function LocalLiveChat({ video, channel, user, onUserUpdate }) {
   const [localMsgs, setLocalMsgs] = useState([]);
-  const [ytMsgs, setYtMsgs] = useState([]);
   const [text, setText] = useState("");
   const [donateOpen, setDonateOpen] = useState(false);
-  const [euroOpen, setEuroOpen] = useState(false);
   const [showEmojis, setShowEmojis] = useState(false);
-  const [ytChatState, setYtChatState] = useState("idle");
   const scrollRef = useRef(null);
 
-  const isYouTubeLive = video?._source === "youtube" && video?.is_live;
-
-  // Merge local + YouTube messages, sorted by date
   const messages = useMemo(() => {
-    return [...localMsgs, ...ytMsgs]
+    return [...localMsgs]
       .sort((a, b) => new Date(a.created_date || 0) - new Date(b.created_date || 0))
       .slice(-200);
-  }, [localMsgs, ytMsgs]);
+  }, [localMsgs]);
 
   // Local chat messages (donations + platform messages)
   useEffect(() => {
@@ -102,66 +94,6 @@ export default function LiveChat({ video, channel, user, onUserUpdate }) {
     });
     return () => { active = false; unsubscribe(); };
   }, [video?.id]);
-
-  // YouTube Live Chat polling (requires YouTube OAuth token)
-  useEffect(() => {
-    if (!isYouTubeLive) return;
-    const oauthToken = localStorage.getItem("yt_oauth_token");
-    if (!oauthToken) {
-      setYtChatState("no_token");
-      return;
-    }
-
-    let active = true;
-    let pollTimer;
-    let pageToken;
-    setYtChatState("loading");
-
-    const poll = async () => {
-      let chatId = video.live_chat_id;
-      if (!chatId) {
-        const config = await fetchYouTube("getLiveChatId", { id: video.id });
-        chatId = config?.live_chat_id;
-      }
-      if (!chatId || !active) return;
-
-      const res = await fetchYouTube("liveChatMessages", { liveChatId: chatId, pageToken, oauthToken });
-      if (!active) return;
-      if (res?._error) {
-        setYtChatState("error");
-        console.warn("[LiveChat] YouTube live chat error:", res.message);
-        return;
-      }
-      if (!res?.messages) return;
-
-      setYtChatState("connected");
-      const newMsgs = res.messages;
-      if (!pageToken) {
-        setYtMsgs(newMsgs);
-      } else {
-        setYtMsgs((prev) => {
-          const existing = new Set(prev.map((m) => m.id));
-          return [...prev, ...newMsgs.filter((m) => !existing.has(m.id))];
-        });
-      }
-
-      pageToken = res.nextPageToken;
-      if (pageToken) {
-        const interval = Math.max(res.pollingIntervalMillis || 5000, 3000);
-        pollTimer = setTimeout(poll, interval);
-      }
-    };
-
-    poll().catch((e) => {
-      console.warn("[LiveChat] YouTube live chat error:", e?.message);
-      if (active) setYtChatState("error");
-    });
-
-    return () => {
-      active = false;
-      clearTimeout(pollTimer);
-    };
-  }, [isYouTubeLive, video?.id, video?.live_chat_id]);
 
   // Auto-scroll on new messages
   useEffect(() => {
@@ -207,20 +139,6 @@ export default function LiveChat({ video, channel, user, onUserUpdate }) {
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <MessageCircle className="w-4 h-4 text-muted-foreground" />
           <span className="font-semibold text-sm">Chat en direct</span>
-          {isYouTubeLive && (
-            <span className={cn("flex items-center gap-1 text-[10px] font-bold",
-              ytChatState === "connected" ? "text-green-400" :
-              ytChatState === "no_token" ? "text-amber-400" :
-              ytChatState === "error" ? "text-red-400" :
-              "text-[#FF0000]"
-            )}>
-              <Youtube className="w-3 h-3" /> YouTube
-              {ytChatState === "no_token" && " · Connectez-vous"}
-              {ytChatState === "loading" && " · ..."}
-              {ytChatState === "connected" && " · Connecté"}
-              {ytChatState === "error" && " · Erreur"}
-            </span>
-          )}
           <span className="ml-auto flex items-center gap-1 text-[10px] text-green-400 font-bold">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" /> LIVE
           </span>
@@ -232,11 +150,6 @@ export default function LiveChat({ video, channel, user, onUserUpdate }) {
         </div>
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-thin px-3 py-3 space-y-2 min-h-0">
-          {isYouTubeLive && ytChatState === "no_token" && (
-            <div className="rounded-lg p-3 bg-amber-500/10 border border-amber-500/30 text-xs text-amber-400 mb-2">
-              Connectez votre compte YouTube (icône YouTube en haut) pour voir le chat YouTube Live en temps réel.
-            </div>
-          )}
           {messages.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">Sois le premier à écrire 🎬</p>
           ) : (
@@ -273,29 +186,26 @@ export default function LiveChat({ video, channel, user, onUserUpdate }) {
               <Send className="w-4 h-4" />
             </Button>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              onClick={() => setDonateOpen(true)}
-              disabled={!user}
-              className="gradient-trix text-background font-bold hover:opacity-90 gap-1.5"
-            >
-              <TrixIcon size={16} />
-              TRIX
-            </Button>
-            <Button
-              onClick={() => setEuroOpen(true)}
-              disabled={!user}
-              className="bg-green-600 text-white font-bold hover:bg-green-600/90 gap-1.5"
-            >
-              <Euro className="w-4 h-4" />
-              Super Chat
-            </Button>
-          </div>
+          <Button
+            onClick={() => setDonateOpen(true)}
+            disabled={!user}
+            className="w-full gradient-trix text-background font-bold hover:opacity-90 gap-1.5"
+          >
+            <TrixIcon size={16} />
+            TRIX
+          </Button>
         </div>
       </div>
 
       <TrixDonationDialog open={donateOpen} onOpenChange={setDonateOpen} video={video} channel={channel} user={user} onSent={onUserUpdate} />
-      <EuroDonationDialog open={euroOpen} onOpenChange={setEuroOpen} video={video} channel={channel} user={user} onSent={onUserUpdate} />
     </>
   );
+}
+
+export default function LiveChat(props) {
+  const { video } = props;
+  if (video?._source === "youtube" && video?.is_live) {
+    return <YouTubeNativeChat videoId={video.id} />;
+  }
+  return <LocalLiveChat {...props} />;
 }

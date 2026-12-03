@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Flame, Radio, Rss, Clapperboard, Search, Youtube } from "lucide-react";
+import { Home, Flame, Radio, Rss, Clapperboard, Youtube } from "lucide-react";
 
 const TABS = [
   { to: "/stream", label: "Accueil", icon: Home },
@@ -8,7 +8,6 @@ const TABS = [
   { to: "/live", label: "En direct", icon: Radio },
   { to: "/subscriptions", label: "Abonnements", icon: Rss },
   { to: "/shorts", label: "Shorts", icon: Clapperboard },
-  { to: "/search", label: "Recherche", icon: Search },
 ];
 
 const isActive = (pathname, to) =>

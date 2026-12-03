@@ -109,14 +109,14 @@ export default function RechercheJoueur() {
 
   return (
     <div
-      className="min-h-screen relative"
+      className="min-h-screen relative vip-page"
       style={{
         background:
           "linear-gradient(180deg, rgba(18,9,28,0.85) 0%, rgba(26,14,46,0.82) 40%, rgba(18,9,28,0.88) 100%)",
       }}
     >
       <div
-        className="fixed inset-0 pointer-events-none"
+        className="fixed inset-0 pointer-events-none vip-own-bg"
         style={{
           backgroundImage:
             "url(/media/tuto-gaming/3215bd138_Gemini_Generated_Image_fjt2ptfjt2ptfjt2.png)",
@@ -127,7 +127,7 @@ export default function RechercheJoueur() {
         }}
       />
       <div
-        className="fixed inset-0 pointer-events-none"
+        className="fixed inset-0 pointer-events-none vip-own-bg"
         style={{
           background:
             "linear-gradient(180deg, rgba(18,9,28,0.55) 0%, rgba(18,9,28,0.4) 50%, rgba(18,9,28,0.7) 100%)",
