@@ -29,9 +29,13 @@ export default async function(req: Request): Promise<Response> {
           regionCode: params.regionCode || 'FR',
           hl: params.hl || 'fr',
           videoCategoryId: params.videoCategoryId,
+          pageToken: params.pageToken,
         }, apiKey);
         if (data._error) return Response.json(data, { status: data.status });
-        result = (data.items || []).map(mapVideoWithStats);
+        const trendingVideos = (data.items || []).map(mapVideoWithStats);
+        result = params.paginated
+          ? { videos: trendingVideos, nextPageToken: data.nextPageToken || null }
+          : trendingVideos;
         break;
       }
 

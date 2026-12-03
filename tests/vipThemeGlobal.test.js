@@ -33,6 +33,7 @@ test('VIP pages use transparent roots and drop their own wallpapers', () => {
     'src/components/profile/ProfileContent.jsx',
     'src/pages/prospecteurs/Prospecteurs.jsx',
     'src/pages/prospecteurs/BestCreator.jsx',
+    'src/pages/prospecteurs/RechercheJoueur.jsx',
   ];
   for (const page of pages) assert.match(read(page), /vip-page/, page);
   assert.match(read('src/pages/prospecteurs/BestCreator.jsx'), /vip-own-bg/);

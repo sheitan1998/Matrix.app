@@ -24,10 +24,7 @@ function sourcesFor(filter) {
   if (filter !== "all") {
     return [filter].filter((slug) => youtubeCategoryId(slug)).map(chartSource);
   }
-  return [
-    { action: "trending", params: { maxResults: 50 } },
-    ...CATEGORY_SLUGS.map(chartSource),
-  ];
+  return CATEGORY_SLUGS.map(chartSource);
 }
 
 /**

@@ -5,7 +5,7 @@ import PlayerAdCard from "./PlayerAdCard";
 export default function PlayerSearch({ players, loading, currentUser, onDelete, onBoost, onEdit, trixBalance, onPostClick }) {
   return (
     <div
-      className="rounded-2xl p-4 sm:p-5"
+      className="rounded-2xl p-4 sm:p-5 vip-glass"
       style={{
         background: "rgba(18, 9, 28, 0.6)",
         border: "1px solid rgba(138, 79, 255, 0.25)",

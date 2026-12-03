@@ -5,8 +5,10 @@ import { Radio, Heart, Users, Video } from "lucide-react";
 import VideoGrid from "@/components/video/VideoGrid";
 import usePullToRefresh from "@/hooks/usePullToRefresh";
 import PullToRefreshIndicator from "@/components/ui/PullToRefreshIndicator";
+import YouTubeSubscriptionsList from "@/components/youtube/YouTubeSubscriptionsList";
 
 const TABS = [
+{ id: "youtube", label: "Chaînes YouTube" },
 { id: "all", label: "Vue d'ensemble" },
 { id: "live", label: "Live" },
 { id: "videos", label: "Vidéos" },
@@ -21,7 +23,7 @@ const CATEGORIES = [
 
 
 export default function Subscriptions() {
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useState("youtube");
   const [videos, setVideos] = useState([]);
   const [liveVideos, setLiveVideos] = useState([]);
   const [channels, setChannels] = useState([]);
@@ -85,6 +87,8 @@ export default function Subscriptions() {
           </button>
         )}
       </div>
+
+      {tab === "youtube" && <YouTubeSubscriptionsList />}
 
       {/* Chaînes live */}
       {showLive &&
