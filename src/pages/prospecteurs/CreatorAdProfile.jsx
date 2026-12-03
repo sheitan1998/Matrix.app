@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, ArrowUp, ExternalLink, Loader2, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUp, BookOpen, ExternalLink, Loader2, Sparkles, Trophy, Webhook } from "lucide-react";
 import { CREATOR_PLATFORMS } from "@/components/prospecteurs/CreatorPlatformCards";
 import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
 import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
@@ -181,6 +181,25 @@ export default function CreatorAdProfile() {
               <ExternalLink className="w-3.5 h-3.5" /> Voir la chaîne {platform?.label}
             </a>
           )}
+        </div>
+
+        <div className="flex flex-col gap-2 mb-4" data-testid="creator-quick-links">
+          {isOwner && (
+            <Link
+              to={`/createur/${creator.slug || slug}/api`}
+              className="h-9 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 tap-sm"
+              style={{ background: "rgba(138,79,255,0.1)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}
+            >
+              <Webhook className="w-3.5 h-3.5" /> API et Webhook
+            </Link>
+          )}
+          <Link
+            to="/guides-createurs"
+            className="h-9 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 tap-sm"
+            style={{ background: "rgba(251,191,36,0.1)", color: "#fbbf24", border: "1px solid rgba(251,191,36,0.25)" }}
+          >
+            <BookOpen className="w-3.5 h-3.5" /> Guides et tutoriels créateurs
+          </Link>
         </div>
 
         <SeoBreadcrumbs

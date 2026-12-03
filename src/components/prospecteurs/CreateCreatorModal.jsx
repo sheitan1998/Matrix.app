@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Youtube, Twitch, Music2, Instagram, Ghost, Loader2, RefreshCw, ImageOff, Upload } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CreatorVisualFields from "./CreatorVisualFields";
@@ -188,8 +189,9 @@ export default function CreateCreatorModal({ channel, ownedCounts = {}, onClose,
     }
   };
 
-  return (
+  return createPortal(
     <div
+      data-matrix-modal
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: "rgba(10,5,15,0.85)", backdropFilter: "blur(8px)" }}
       onClick={onClose}
@@ -454,6 +456,7 @@ export default function CreateCreatorModal({ channel, ownedCounts = {}, onClose,
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

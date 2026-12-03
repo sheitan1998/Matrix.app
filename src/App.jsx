@@ -88,6 +88,8 @@ const RechercheJoueur = lazy(() => import('@/pages/prospecteurs/RechercheJoueur'
 const CreatorSearch = lazy(() => import('@/pages/prospecteurs/CreatorSearch'));
 const CreatorDetail = lazy(() => import('@/pages/prospecteurs/CreatorDetail'));
 const CreatorAdProfile = lazy(() => import('@/pages/prospecteurs/CreatorAdProfile'));
+const ServerApiPage = lazy(() => import('@/pages/prospecteurs/ServerApiPage'));
+const CreatorApiPage = lazy(() => import('@/pages/prospecteurs/CreatorApiPage'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
 const About = lazy(() => import('@/pages/About'));
 const Contact = lazy(() => import('@/pages/Contact'));
@@ -250,7 +252,9 @@ const AuthenticatedApp = () => {
           <Route path="/best-creator/guides" element={<Navigate to="/guides-createurs" replace />} />
           <Route path="/best-serveurs/guides" element={<Navigate to="/guides-serveurs" replace />} />
           <Route path="/servers/:slug" element={<ServerProfile />} />
+          <Route path="/servers/:slug/api" element={<ServerApiPage />} />
           <Route path="/createur/:slug" element={<CreatorAdProfile />} />
+          <Route path="/createur/:slug/api" element={<CreatorApiPage />} />
         </Route>
         <Route element={<ProtectedRoute unauthenticatedElement={<AuthGate />} />}>
           <Route path="/nexus" element={<Community />} />
