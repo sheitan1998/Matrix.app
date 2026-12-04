@@ -4,6 +4,7 @@ import { FRIGOST_CHILD_QUESTS } from './frigost/children.js';
 import { PANDALA_CHILD_QUESTS } from './pandala/children.js';
 import { DIMENSIONS_CHILD_QUESTS } from './dimensions/children.js';
 import { MONDIALES_CHILD_QUESTS } from './mondiales/children.js';
+import { ELIOCALYPSE_CHILD_QUESTS, VALONIA_CHILD_QUESTS } from './eliocalypse/children.js';
 
 export const CHILD_GROUP_PREFIX = 'Quêtes de ';
 const FRIGOST_CHILD_ENTRIES = (() => {
@@ -15,6 +16,17 @@ const FRIGOST_CHILD_ENTRIES = (() => {
   }
   return out;
 })();
+const groupedChildren = (list) => {
+  const out = [];
+  let group = '';
+  for (const k of list) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+};
+const ELIOCALYPSE_CHILD_ENTRIES = groupedChildren(ELIOCALYPSE_CHILD_QUESTS);
+const VALONIA_CHILD_ENTRIES = groupedChildren(VALONIA_CHILD_QUESTS);
 const MONDIALES_CHILD_ENTRIES = (() => {
   const out = [];
   let group = '';
@@ -103,10 +115,10 @@ const RAW_SECTIONS = [
       ['Sidimote', ['Les landes mortes', 'Hurlements de rire', 'Le double effet Gisgoul', "Les spores, c'est la santé", 'Vampyre, vous avez dit Vampyre ?']],
       ['Sufokia', ["Test d'étanchéité", 'Plouf !', 'La mer en héritage', 'La guerre des profondeurs', "L'appel de Koutoulou", 'Vous ne descendrez pas plus bas', 'Silence on coule', "Le bon air de la mer d'Asse", 'Sufokons ensemble']],
       ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie'].concat(PANDALA_CHILD_ENTRIES)],
-      ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence']],
+      ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence'].concat(ELIOCALYPSE_CHILD_ENTRIES)],
       ['Bonta et Brâkmar', ['Toutes les quêtes de Bonta et Brâkmar', 'Frères ennemis']],
       ['Forêt Maléfique', ['Toutes les quêtes de la Forêt Maléfique', 'Cherche et trouve', 'Mortelle randonnée']],
-      ['Archipel de Valonia', ["Toutes les quêtes de l'archipel de Valonia", "L'enfant regardait tomber la neige", 'Un clan hétéroclite', 'Conseiller en patrimoine', 'Le bouquet final']],
+      ['Archipel de Valonia', ["Toutes les quêtes de l'archipel de Valonia", "L'enfant regardait tomber la neige", 'Un clan hétéroclite', 'Conseiller en patrimoine', 'Le bouquet final'].concat(VALONIA_CHILD_ENTRIES)],
     ],
   },
   {
@@ -258,7 +270,9 @@ export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.cate
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Frigost' && !quest.group).map((quest) => quest.slug));
-SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && (quest.category === 'Dimensions Divines' || quest.category === 'Quêtes Mondiales') && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && (quest.category === 'Dimensions Divines' || quest.category === 'Quêtes Mondiales' || quest.category === 'Eliocalypse') && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
+const VALONIA_AGGREGATES = ["Toutes les quêtes de l'archipel de Valonia"].map(questSlug);
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Archipel de Valonia' && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX) && !VALONIA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
@@ -279,7 +293,7 @@ export function successOnlyListing(listing = QUEST_LISTING) {
         const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
-      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales')) {
+      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales' || category.name === 'Eliocalypse' || category.name === 'Archipel de Valonia')) {
         const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
