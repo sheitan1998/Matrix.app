@@ -3,12 +3,22 @@ import { BRAKMAR_APPRENTICESHIPS, BRAKMAR_QUESTS } from './brakmar/headers.js';
 import { FRIGOST_CHILD_QUESTS } from './frigost/children.js';
 import { PANDALA_CHILD_QUESTS } from './pandala/children.js';
 import { DIMENSIONS_CHILD_QUESTS } from './dimensions/children.js';
+import { MONDIALES_CHILD_QUESTS } from './mondiales/children.js';
 
 export const CHILD_GROUP_PREFIX = 'Quêtes de ';
 const FRIGOST_CHILD_ENTRIES = (() => {
   const out = [];
   let group = '';
   for (const k of FRIGOST_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
+const MONDIALES_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of MONDIALES_CHILD_QUESTS) {
     if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
     out.push(k.title);
   }
@@ -66,7 +76,7 @@ const RAW_SECTIONS = [
     intro: "Le nombre de quêtes disponibles dans Dofus est impressionnant et ne cesse d'augmenter au fil des mises à jour. En jeu, la grande majorité des quêtes sont nécessaires pour valider des succès. Dans cette section, nous avons regroupé les quêtes par succès et par zones (certaines quêtes présentes dans plusieurs zones spécifiques sont uniquement accessibles en tant que quêtes mondiales).",
     categories: [
       ['Général', ['Premier temps', 'Second temps']],
-      ['Quêtes Mondiales', ['Mais où sont les Dofus ?', 'Vert émeraude', 'Pourpre profond', 'Bleu turquoise', "Ocre d'ambre", "La fin de l'éternité", 'Quatre sur six', 'Blanc Ivoire', "Noir d'ébène", 'Six sur six', 'Le secret des Dofus : Prologue', 'En attendant le printemps', 'La Fratrie des Oubliés', 'Rêves de dragons', 'Le tour du monde en 27 donjons', 'Première édition de donjons', 'Donjons avancés', 'Donjons trois point cinq', 'Le siège des donjons', 'La tornade des donjons', 'La bonne attitude', 'Faire le keke', "L'osmose", 'La reine noire de la cité blanche ~ ~ Nouveau !']],
+      ['Quêtes Mondiales', ['Mais où sont les Dofus ?', 'Vert émeraude', 'Pourpre profond', 'Bleu turquoise', "Ocre d'ambre", "La fin de l'éternité", 'Quatre sur six', 'Blanc Ivoire', "Noir d'ébène", 'Six sur six', 'Le secret des Dofus : Prologue', 'En attendant le printemps', 'La Fratrie des Oubliés', 'Rêves de dragons', 'Le tour du monde en 27 donjons', 'Première édition de donjons', 'Donjons avancés', 'Donjons trois point cinq', 'Le siège des donjons', 'La tornade des donjons', 'La bonne attitude', 'Faire le keke', "L'osmose", 'La reine noire de la cité blanche ~ ~ Nouveau !'].concat(MONDIALES_CHILD_ENTRIES)],
       ['Alignement', ['Garde à vous. ~ Alignement 1 à 10', 'Chef oui chef. ~ Alignement 11 à 20', 'Adjugé glandu. ~ Alignement 21 à 30', 'Major de promotion canapé. ~ Alignement 31 à 40', 'Aspirateur. ~ Alignement 41 à 50', 'Lieutenant Colon. ~ Alignement 51 à 60', 'Ohé, ohé, capitaine abandonné. ~ Alignement 61 à 70', 'Commande et ment. ~ Alignement 71 à 80', 'Colonel Chachabert. ~ Alignement 81 à 90', "Travail d'intérêt général. ~ Alignement 91 à 100", 'À vos Ordres ! ~ Ordre 1 : Titres', "Mot d'Ordre. ~ Ordre 1 : Ornements", "Jusqu'à nouvel Ordre. ~ Ordre 2 : Titres", 'Ordre du jour. ~ Ordre 2 : Ornements', "Maintien de l'Ordre. ~ Ordre 3 : Titres", 'Mettre en Ordre. ~ Ordre 3 : Ornements', 'Tout est en Ordre. ~ Ordre 4 : Titres', "Dans l'Ordre des choses. ~ Ordre 4 : Ornements", 'Vos désirs sont des Ordres. ~ Ordre 5 : Titres', 'Vos désirs font désordre. ~ Ordre 5 : Ornements']],
       ['Alignement Bonta', BONTA_ENTRIES],
       ['Alignement Brâkmar', BRAKMAR_ENTRIES],
@@ -248,7 +258,7 @@ export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.cate
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Frigost' && !quest.group).map((quest) => quest.slug));
-SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Dimensions Divines' && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && (quest.category === 'Dimensions Divines' || quest.category === 'Quêtes Mondiales') && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
 const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
@@ -269,7 +279,7 @@ export function successOnlyListing(listing = QUEST_LISTING) {
         const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
-      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines')) {
+      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales')) {
         const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }

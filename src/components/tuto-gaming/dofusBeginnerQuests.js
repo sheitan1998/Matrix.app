@@ -5,6 +5,7 @@ import { FRIGOST_QUEST_DETAILS } from './dofusFrigostQuests.js';
 import { BRAKMAR_QUEST_DETAILS } from './dofusBrakmarQuests.js';
 import { PANDALA_QUEST_DETAILS } from './dofusPandalaQuests.js';
 import { DIMENSIONS_QUEST_DETAILS } from './dofusDimensionsQuests.js';
+import { MONDIALES_QUEST_DETAILS } from './dofusMondialesQuests.js';
 
 // Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
 const q = (slug) => (title) => `[${title}](/dofus/quetes/${slug})`;
@@ -491,4 +492,4 @@ Cette quête débloque l'accès à la Tourbière sans fond pour le succès ${SAC
 // Fiches Incarnam (5 succès, 24 quêtes, 2 prérequis externes) générées depuis dofusIncarnamData.js.
 Object.assign(BEGINNER_QUESTS, buildIncarnamDetails(BEGINNER_QUESTS));
 Object.assign(BEGINNER_QUESTS, buildBontaDetails());
-Object.assign(BEGINNER_QUESTS, FRIGOST_DETAILS, FRIGOST_QUEST_DETAILS, BRAKMAR_QUEST_DETAILS, PANDALA_QUEST_DETAILS, DIMENSIONS_QUEST_DETAILS);
+Object.assign(BEGINNER_QUESTS, FRIGOST_DETAILS, FRIGOST_QUEST_DETAILS, BRAKMAR_QUEST_DETAILS, PANDALA_QUEST_DETAILS, DIMENSIONS_QUEST_DETAILS, MONDIALES_QUEST_DETAILS);
