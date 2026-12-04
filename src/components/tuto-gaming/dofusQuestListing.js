@@ -1,12 +1,22 @@
 import BONTA_HEADERS from './bonta/headers.js';
 import { BRAKMAR_APPRENTICESHIPS, BRAKMAR_QUESTS } from './brakmar/headers.js';
 import { FRIGOST_CHILD_QUESTS } from './frigost/children.js';
+import { PANDALA_CHILD_QUESTS } from './pandala/children.js';
 
 export const CHILD_GROUP_PREFIX = 'Quêtes de ';
 const FRIGOST_CHILD_ENTRIES = (() => {
   const out = [];
   let group = '';
   for (const k of FRIGOST_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
+const PANDALA_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of PANDALA_CHILD_QUESTS) {
     if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
     out.push(k.title);
   }
@@ -72,7 +82,7 @@ const RAW_SECTIONS = [
       ['Saharach', ["Le plein d'Épice", 'Privé de désert', 'Au clair de la dune', 'Sous le soleil de Saharach', 'Que cherche la Corporation ?']],
       ['Sidimote', ['Les landes mortes', 'Hurlements de rire', 'Le double effet Gisgoul', "Les spores, c'est la santé", 'Vampyre, vous avez dit Vampyre ?']],
       ['Sufokia', ["Test d'étanchéité", 'Plouf !', 'La mer en héritage', 'La guerre des profondeurs', "L'appel de Koutoulou", 'Vous ne descendrez pas plus bas', 'Silence on coule', "Le bon air de la mer d'Asse", 'Sufokons ensemble']],
-      ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie']],
+      ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie'].concat(PANDALA_CHILD_ENTRIES)],
       ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence']],
       ['Bonta et Brâkmar', ['Toutes les quêtes de Bonta et Brâkmar', 'Frères ennemis']],
       ['Forêt Maléfique', ['Toutes les quêtes de la Forêt Maléfique', 'Cherche et trouve', 'Mortelle randonnée']],
@@ -228,6 +238,8 @@ export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.cate
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Frigost' && !quest.group).map((quest) => quest.slug));
+const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
 export const questListingPath = (slug) => `${isSuccessSlug(slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/${slug}`;
 
@@ -244,6 +256,10 @@ export function successOnlyListing(listing = QUEST_LISTING) {
     categories: section.categories.map((category) => {
       if (section.id === 'succes' && category.name === 'Incarnam') {
         const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
+        return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
+      }
+      if (section.id === 'succes' && category.name === 'Île de Pandala') {
+        const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
       if (section.id !== 'succes' || !SUCCESS_ONLY_CATEGORIES.includes(category.name)) return category;
