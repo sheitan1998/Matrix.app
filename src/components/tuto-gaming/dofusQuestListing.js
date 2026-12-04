@@ -1,4 +1,59 @@
 import BONTA_HEADERS from './bonta/headers.js';
+import { BRAKMAR_APPRENTICESHIPS, BRAKMAR_QUESTS } from './brakmar/headers.js';
+import { FRIGOST_CHILD_QUESTS } from './frigost/children.js';
+import { PANDALA_CHILD_QUESTS } from './pandala/children.js';
+import { DIMENSIONS_CHILD_QUESTS } from './dimensions/children.js';
+import { MONDIALES_CHILD_QUESTS } from './mondiales/children.js';
+import { ELIOCALYPSE_CHILD_QUESTS, VALONIA_CHILD_QUESTS } from './eliocalypse/children.js';
+
+export const CHILD_GROUP_PREFIX = 'Quêtes de ';
+const FRIGOST_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of FRIGOST_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
+const groupedChildren = (list) => {
+  const out = [];
+  let group = '';
+  for (const k of list) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+};
+const ELIOCALYPSE_CHILD_ENTRIES = groupedChildren(ELIOCALYPSE_CHILD_QUESTS);
+const VALONIA_CHILD_ENTRIES = groupedChildren(VALONIA_CHILD_QUESTS);
+const MONDIALES_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of MONDIALES_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
+const DIMENSIONS_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of DIMENSIONS_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
+const PANDALA_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of PANDALA_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
 
 // Fiches d'alignement Bonta : 100 quêtes principales (groupes de 10) puis les 15 apprentissages des ordres.
 const BONTA_ENTRIES = (() => {
@@ -13,6 +68,19 @@ const BONTA_ENTRIES = (() => {
   return out;
 })();
 
+// Fiches d'alignement Brâkmar : 100 emplacements de quêtes (groupes de 10) puis les 15 apprentissages des ordres.
+const BRAKMAR_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  const push = (name, entry) => { if (name !== group) { group = name; out.push(`# ${name}`); } out.push(entry); };
+  for (const q of BRAKMAR_QUESTS) {
+    const start = Math.floor((q.n - 1) / 10) * 10 + 1;
+    push(`Quêtes ${start} à ${start + 9}`, `${q.title} ~ Quête ${q.n}`);
+  }
+  for (const a of BRAKMAR_APPRENTICESHIPS) push(a.order, `${a.title} ~ Rang ${a.rank}`);
+  return out;
+})();
+
 // Format des entrées : "Titre ~ annotation ~ badge". Une entrée "# Nom" ouvre un sous-groupe dans la catégorie.
 const RAW_SECTIONS = [
   {
@@ -20,13 +88,14 @@ const RAW_SECTIONS = [
     intro: "Le nombre de quêtes disponibles dans Dofus est impressionnant et ne cesse d'augmenter au fil des mises à jour. En jeu, la grande majorité des quêtes sont nécessaires pour valider des succès. Dans cette section, nous avons regroupé les quêtes par succès et par zones (certaines quêtes présentes dans plusieurs zones spécifiques sont uniquement accessibles en tant que quêtes mondiales).",
     categories: [
       ['Général', ['Premier temps', 'Second temps']],
-      ['Quêtes Mondiales', ['Mais où sont les Dofus ?', 'Vert émeraude', 'Pourpre profond', 'Bleu turquoise', "Ocre d'ambre", "La fin de l'éternité", 'Quatre sur six', 'Blanc Ivoire', "Noir d'ébène", 'Six sur six', 'Le secret des Dofus : Prologue', 'En attendant le printemps', 'La Fratrie des Oubliés', 'Rêves de dragons', 'Le tour du monde en 27 donjons', 'Première édition de donjons', 'Donjons avancés', 'Donjons trois point cinq', 'Le siège des donjons', 'La tornade des donjons', 'La bonne attitude', 'Faire le keke', "L'osmose", 'La reine noire de la cité blanche ~ ~ Nouveau !']],
+      ['Quêtes Mondiales', ['Mais où sont les Dofus ?', 'Vert émeraude', 'Pourpre profond', 'Bleu turquoise', "Ocre d'ambre", "La fin de l'éternité", 'Quatre sur six', 'Blanc Ivoire', "Noir d'ébène", 'Six sur six', 'Le secret des Dofus : Prologue', 'En attendant le printemps', 'La Fratrie des Oubliés', 'Rêves de dragons', 'Le tour du monde en 27 donjons', 'Première édition de donjons', 'Donjons avancés', 'Donjons trois point cinq', 'Le siège des donjons', 'La tornade des donjons', 'La bonne attitude', 'Faire le keke', "L'osmose", 'La reine noire de la cité blanche ~ ~ Nouveau !'].concat(MONDIALES_CHILD_ENTRIES)],
       ['Alignement', ['Garde à vous. ~ Alignement 1 à 10', 'Chef oui chef. ~ Alignement 11 à 20', 'Adjugé glandu. ~ Alignement 21 à 30', 'Major de promotion canapé. ~ Alignement 31 à 40', 'Aspirateur. ~ Alignement 41 à 50', 'Lieutenant Colon. ~ Alignement 51 à 60', 'Ohé, ohé, capitaine abandonné. ~ Alignement 61 à 70', 'Commande et ment. ~ Alignement 71 à 80', 'Colonel Chachabert. ~ Alignement 81 à 90', "Travail d'intérêt général. ~ Alignement 91 à 100", 'À vos Ordres ! ~ Ordre 1 : Titres', "Mot d'Ordre. ~ Ordre 1 : Ornements", "Jusqu'à nouvel Ordre. ~ Ordre 2 : Titres", 'Ordre du jour. ~ Ordre 2 : Ornements', "Maintien de l'Ordre. ~ Ordre 3 : Titres", 'Mettre en Ordre. ~ Ordre 3 : Ornements', 'Tout est en Ordre. ~ Ordre 4 : Titres', "Dans l'Ordre des choses. ~ Ordre 4 : Ornements", 'Vos désirs sont des Ordres. ~ Ordre 5 : Titres', 'Vos désirs font désordre. ~ Ordre 5 : Ornements']],
       ['Alignement Bonta', BONTA_ENTRIES],
+      ['Alignement Brâkmar', BRAKMAR_ENTRIES],
       ['Almanax', ['Le repos du dragon']],
       ['Avis de recherche', ['Nourri, logé, blanchi', 'Balle aux prisonniers', 'Une chambre douillette', 'Perdu de recherche', "L'institut pisteur", 'Le plein de super-vilains', 'Dimension carcérale', 'Les sept saloupiots', 'Un tour en cellule', 'Maison de correction', "Au pain mouillé et surtout à l'eau", 'Un peu de soleil derrière les barreaux', 'Repris de justesse']],
       ['Archipel des Écailles', ['Larmes de crocodaille']],
-      ['Dimensions Divines', ['# Dofus des Veilleurs (multi-dimensions)', "D'un monde à l'autre", 'Aux portes de la nuit', 'Générations futures', 'Par-delà les apparences', '# Enutrosor', 'Même pas malle', 'Après les phorreurs, le réconfort', 'Le roi et moi', 'Raisons de retraite', '# Srambad', 'Sauvé par le gong', 'Crache ton venin', 'Le jeu du trône', 'Les voleurs de Srambad', '# Xélorium', 'Les temps qui courent', 'Carpe Diem', 'Les puits du fou', "Moments d'égarement", "Je rêvais d'un autre monde ~ Nébuleux", '# Ecaflipus', 'Errances félines', 'Tu peux toujours te gratter', 'Angoraphobie', 'On va tout défausser', '# Osavora', "Question d'équilibre", 'On se fait la bzzzbz', 'Le goût de la vie sauvage', 'La part du Rhoarim', 'À la petite semaine']],
+      ['Dimensions Divines', ['# Dofus des Veilleurs (multi-dimensions)', "D'un monde à l'autre", 'Aux portes de la nuit', 'Générations futures', 'Par-delà les apparences', '# Enutrosor', 'Même pas malle', 'Après les phorreurs, le réconfort', 'Le roi et moi', 'Raisons de retraite', '# Srambad', 'Sauvé par le gong', 'Crache ton venin', 'Le jeu du trône', 'Les voleurs de Srambad', '# Xélorium', 'Les temps qui courent', 'Carpe Diem', 'Les puits du fou', "Moments d'égarement", "Je rêvais d'un autre monde ~ Nébuleux", '# Ecaflipus', 'Errances félines', 'Tu peux toujours te gratter', 'Angoraphobie', 'On va tout défausser', '# Osavora', "Question d'équilibre", 'On se fait la bzzzbz', 'Le goût de la vie sauvage', 'La part du Rhoarim', 'À la petite semaine'].concat(DIMENSIONS_CHILD_ENTRIES)],
       ['Justiciers', ['Ça va faire du vilain', 'Bizutage', 'Formation pratique', 'Nouvelle fournée de Justiciers', 'Mort ou vif']],
       ['Tours de la Fratrie', ["L'armée des morts", 'Marche et crève', 'Cimetière marin']],
       ['Astrub', ['Un citoyen modèle', "L'occasion fait le larron", 'La grande biblioquête', "Mercenaire d'acier", 'Pas le temps de chômer', "L'habitat urbain", 'Escapades et embuscades']],
@@ -35,7 +104,7 @@ const RAW_SECTIONS = [
       ['Cania', ['La voyageuse imprudente', 'Caniablanca', 'Ça en valait la plaine']],
       ['Cauchemar des Ravageurs', ['Démons et merveilles']],
       ["Île d'Otomaï", ['Le nouveau monde', "L'île des naufragés", 'La grande kradoc', 'Scaéroplane à très grande vitesse', 'Un autre moyen de transport', 'Haute voltige', 'Service de dépannage', 'Paulette Pain-bèche la boulangère', 'Polka Merer a besoin de vous', 'La Potion Bulbique', 'Le fils caché', 'La femme perdue', 'Les Chasses de Crocodaille Dandi', 'Le Gardien du Pont de la Mort', 'La vengeance du Kito', 'La vengeance de Peggy la Porkass', 'Le Chevalier Noir et Rose', 'Sacrée Tourbière']],
-      ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne']],
+      ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne'].concat(FRIGOST_CHILD_ENTRIES)],
       ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
       ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
       ['Incarnam', ["En route pour l'aventure", 'Réponses à tout', 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam', 'Le village dans les nuages', 'Espoirs et tragédies', 'Dans la gueule du Milimilou', 'Destination Astrub', 'Transport peu commun', 'Des vestiges de légende', 'Vu du ciel', "Mise à l'épreuve", 'Champs de bataille', "Coups d'épée dans l'eau", 'Décime-moi des bouftous', 'Chasse aux chapardams', "Leçon d'humilité", 'Des chafers qui marchent', 'Produits naturels', 'Le métier des aventuriers', 'La hache et la pioche', 'Boune un jour, boune toujours', 'Préparation au combat', 'La galette secrète', 'Mort au rat !', 'Cryptologie', 'Un peu de pigment']],
@@ -45,11 +114,11 @@ const RAW_SECTIONS = [
       ['Saharach', ["Le plein d'Épice", 'Privé de désert', 'Au clair de la dune', 'Sous le soleil de Saharach', 'Que cherche la Corporation ?']],
       ['Sidimote', ['Les landes mortes', 'Hurlements de rire', 'Le double effet Gisgoul', "Les spores, c'est la santé", 'Vampyre, vous avez dit Vampyre ?']],
       ['Sufokia', ["Test d'étanchéité", 'Plouf !', 'La mer en héritage', 'La guerre des profondeurs', "L'appel de Koutoulou", 'Vous ne descendrez pas plus bas', 'Silence on coule', "Le bon air de la mer d'Asse", 'Sufokons ensemble']],
-      ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie']],
-      ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence']],
+      ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie'].concat(PANDALA_CHILD_ENTRIES)],
+      ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence'].concat(ELIOCALYPSE_CHILD_ENTRIES)],
       ['Bonta et Brâkmar', ['Toutes les quêtes de Bonta et Brâkmar', 'Frères ennemis']],
       ['Forêt Maléfique', ['Toutes les quêtes de la Forêt Maléfique', 'Cherche et trouve', 'Mortelle randonnée']],
-      ['Archipel de Valonia', ["Toutes les quêtes de l'archipel de Valonia", "L'enfant regardait tomber la neige", 'Un clan hétéroclite', 'Conseiller en patrimoine', 'Le bouquet final']],
+      ['Archipel de Valonia', ["Toutes les quêtes de l'archipel de Valonia", "L'enfant regardait tomber la neige", 'Un clan hétéroclite', 'Conseiller en patrimoine', 'Le bouquet final'].concat(VALONIA_CHILD_ENTRIES)],
     ],
   },
   {
@@ -116,7 +185,7 @@ const CANONICAL_OVERRIDES = {
 export const SUCCESS_BASE = '/dofus/succes';
 export const SUCCESS_SLUGS = ['la-grande-kradoc', 'haute-voltige', 'service-de-depannage', 'sacree-tourbiere'];
 // Zones dont le listing de premier niveau n'affiche que les succès (les quêtes restent dans la page du succès et sur leur route).
-export const SUCCESS_ONLY_CATEGORIES = ["Île d'Otomaï"];
+export const SUCCESS_ONLY_CATEGORIES = ["Île d'Otomaï", 'Île de Frigost'];
 export const QUEST_SLUG_ALIASES = {
   'dofus-emeraude': 'vert-emeraude',
   'dofus-pourpre': 'pourpre-profond',
@@ -200,6 +269,12 @@ export const QUEST_LISTING = buildQuestListing();
 export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.categories.flatMap((category) => category.quests));
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Frigost' && !quest.group).map((quest) => quest.slug));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && (quest.category === 'Dimensions Divines' || quest.category === 'Quêtes Mondiales' || quest.category === 'Eliocalypse') && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
+const VALONIA_AGGREGATES = ["Toutes les quêtes de l'archipel de Valonia"].map(questSlug);
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Archipel de Valonia' && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX) && !VALONIA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
+const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
 export const questListingPath = (slug) => `${isSuccessSlug(slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/${slug}`;
 
@@ -216,6 +291,10 @@ export function successOnlyListing(listing = QUEST_LISTING) {
     categories: section.categories.map((category) => {
       if (section.id === 'succes' && category.name === 'Incarnam') {
         const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
+        return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
+      }
+      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales' || category.name === 'Eliocalypse' || category.name === 'Archipel de Valonia')) {
+        const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
       if (section.id !== 'succes' || !SUCCESS_ONLY_CATEGORIES.includes(category.name)) return category;
