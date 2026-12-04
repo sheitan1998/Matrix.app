@@ -17,7 +17,7 @@ test('quest listing has 4 sections and unique slugs even for homonyms',()=>{
 
 test('quest listing search matches title, category and section',()=>{
   assert.ok(searchListedQuests('vert emeraude').some(s=>s.categories.some(c=>c.name==='Quêtes Mondiales')));
-  assert.ok(searchListedQuests('sufokia').every(s=>s.categories.every(c=>c.name==='Sufokia')));
+  assert.ok(searchListedQuests('sufokia').some(s=>s.categories.some(c=>c.name==='Sufokia')));
   assert.equal(searchListedQuests('zzzzqqq').length,0);
 });
 

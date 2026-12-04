@@ -2,12 +2,22 @@ import BONTA_HEADERS from './bonta/headers.js';
 import { BRAKMAR_APPRENTICESHIPS, BRAKMAR_QUESTS } from './brakmar/headers.js';
 import { FRIGOST_CHILD_QUESTS } from './frigost/children.js';
 import { PANDALA_CHILD_QUESTS } from './pandala/children.js';
+import { DIMENSIONS_CHILD_QUESTS } from './dimensions/children.js';
 
 export const CHILD_GROUP_PREFIX = 'Quêtes de ';
 const FRIGOST_CHILD_ENTRIES = (() => {
   const out = [];
   let group = '';
   for (const k of FRIGOST_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
+const DIMENSIONS_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of DIMENSIONS_CHILD_QUESTS) {
     if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
     out.push(k.title);
   }
@@ -63,7 +73,7 @@ const RAW_SECTIONS = [
       ['Almanax', ['Le repos du dragon']],
       ['Avis de recherche', ['Nourri, logé, blanchi', 'Balle aux prisonniers', 'Une chambre douillette', 'Perdu de recherche', "L'institut pisteur", 'Le plein de super-vilains', 'Dimension carcérale', 'Les sept saloupiots', 'Un tour en cellule', 'Maison de correction', "Au pain mouillé et surtout à l'eau", 'Un peu de soleil derrière les barreaux', 'Repris de justesse']],
       ['Archipel des Écailles', ['Larmes de crocodaille']],
-      ['Dimensions Divines', ['# Dofus des Veilleurs (multi-dimensions)', "D'un monde à l'autre", 'Aux portes de la nuit', 'Générations futures', 'Par-delà les apparences', '# Enutrosor', 'Même pas malle', 'Après les phorreurs, le réconfort', 'Le roi et moi', 'Raisons de retraite', '# Srambad', 'Sauvé par le gong', 'Crache ton venin', 'Le jeu du trône', 'Les voleurs de Srambad', '# Xélorium', 'Les temps qui courent', 'Carpe Diem', 'Les puits du fou', "Moments d'égarement", "Je rêvais d'un autre monde ~ Nébuleux", '# Ecaflipus', 'Errances félines', 'Tu peux toujours te gratter', 'Angoraphobie', 'On va tout défausser', '# Osavora', "Question d'équilibre", 'On se fait la bzzzbz', 'Le goût de la vie sauvage', 'La part du Rhoarim', 'À la petite semaine']],
+      ['Dimensions Divines', ['# Dofus des Veilleurs (multi-dimensions)', "D'un monde à l'autre", 'Aux portes de la nuit', 'Générations futures', 'Par-delà les apparences', '# Enutrosor', 'Même pas malle', 'Après les phorreurs, le réconfort', 'Le roi et moi', 'Raisons de retraite', '# Srambad', 'Sauvé par le gong', 'Crache ton venin', 'Le jeu du trône', 'Les voleurs de Srambad', '# Xélorium', 'Les temps qui courent', 'Carpe Diem', 'Les puits du fou', "Moments d'égarement", "Je rêvais d'un autre monde ~ Nébuleux", '# Ecaflipus', 'Errances félines', 'Tu peux toujours te gratter', 'Angoraphobie', 'On va tout défausser', '# Osavora', "Question d'équilibre", 'On se fait la bzzzbz', 'Le goût de la vie sauvage', 'La part du Rhoarim', 'À la petite semaine'].concat(DIMENSIONS_CHILD_ENTRIES)],
       ['Justiciers', ['Ça va faire du vilain', 'Bizutage', 'Formation pratique', 'Nouvelle fournée de Justiciers', 'Mort ou vif']],
       ['Tours de la Fratrie', ["L'armée des morts", 'Marche et crève', 'Cimetière marin']],
       ['Astrub', ['Un citoyen modèle', "L'occasion fait le larron", 'La grande biblioquête', "Mercenaire d'acier", 'Pas le temps de chômer', "L'habitat urbain", 'Escapades et embuscades']],
@@ -238,6 +248,7 @@ export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.cate
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Frigost' && !quest.group).map((quest) => quest.slug));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Dimensions Divines' && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
 const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
@@ -258,7 +269,7 @@ export function successOnlyListing(listing = QUEST_LISTING) {
         const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
-      if (section.id === 'succes' && category.name === 'Île de Pandala') {
+      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines')) {
         const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
