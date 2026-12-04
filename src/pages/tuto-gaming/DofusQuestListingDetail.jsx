@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { ALL_LISTED_QUESTS, QUEST_LISTING_BASE, SUCCESS_BASE, findListedQuest, isSuccessSlug, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
+import { ALL_LISTED_QUESTS, CHILD_GROUP_PREFIX, QUEST_LISTING_BASE, SUCCESS_BASE, findListedQuest, isSuccessSlug, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
 import { QUEST_DETAILS } from '@/components/tuto-gaming/dofusQuestDetails';
 import { BEGINNER_QUESTS } from '@/components/tuto-gaming/dofusBeginnerQuests';
 import QuestComments from '@/components/tuto-gaming/QuestComments';
@@ -88,7 +88,8 @@ export default function DofusQuestListingDetail() {
   const details = quest ? BEGINNER_QUESTS[quest.slug] || null : null;
   const legacy = quest ? QUEST_DETAILS[quest.slug] : null;
   if (!quest) return <main className="min-h-screen bg-background text-foreground px-4 py-6"><div className="max-w-4xl mx-auto"><h1 className="text-2xl font-bold mb-3">Quête introuvable</h1><Link to={QUEST_LISTING_BASE} className="text-primary underline">Retour à l'index des quêtes</Link></div></main>;
-  const siblings = ALL_LISTED_QUESTS.filter((other) => other.sectionId === quest.sectionId && other.category === quest.category);
+  const isChild = (other) => other.group.startsWith(CHILD_GROUP_PREFIX);
+  const siblings = ALL_LISTED_QUESTS.filter((other) => other.sectionId === quest.sectionId && other.category === quest.category && (isChild(quest) ? other.group === quest.group : !isChild(other)));
   const related = siblings.filter((other) => other.slug !== quest.slug);
   const index = siblings.findIndex((other) => other.slug === quest.slug);
   const prev = siblings[index - 1];

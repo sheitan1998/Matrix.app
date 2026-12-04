@@ -1,5 +1,17 @@
 import BONTA_HEADERS from './bonta/headers.js';
 import { BRAKMAR_APPRENTICESHIPS, BRAKMAR_QUESTS } from './brakmar/headers.js';
+import { FRIGOST_CHILD_QUESTS } from './frigost/children.js';
+
+export const CHILD_GROUP_PREFIX = 'Quêtes de ';
+const FRIGOST_CHILD_ENTRIES = (() => {
+  const out = [];
+  let group = '';
+  for (const k of FRIGOST_CHILD_QUESTS) {
+    if (k.group !== group) { group = k.group; out.push(`# ${CHILD_GROUP_PREFIX}« ${k.group} »`); }
+    out.push(k.title);
+  }
+  return out;
+})();
 
 // Fiches d'alignement Bonta : 100 quêtes principales (groupes de 10) puis les 15 apprentissages des ordres.
 const BONTA_ENTRIES = (() => {
@@ -50,7 +62,7 @@ const RAW_SECTIONS = [
       ['Cania', ['La voyageuse imprudente', 'Caniablanca', 'Ça en valait la plaine']],
       ['Cauchemar des Ravageurs', ['Démons et merveilles']],
       ["Île d'Otomaï", ['Le nouveau monde', "L'île des naufragés", 'La grande kradoc', 'Scaéroplane à très grande vitesse', 'Un autre moyen de transport', 'Haute voltige', 'Service de dépannage', 'Paulette Pain-bèche la boulangère', 'Polka Merer a besoin de vous', 'La Potion Bulbique', 'Le fils caché', 'La femme perdue', 'Les Chasses de Crocodaille Dandi', 'Le Gardien du Pont de la Mort', 'La vengeance du Kito', 'La vengeance de Peggy la Porkass', 'Le Chevalier Noir et Rose', 'Sacrée Tourbière']],
-      ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne']],
+      ['Île de Frigost', ['Jouer au docteur', 'Les survivants de Frigost', 'Agriculture ou alchimie', 'Problèmes et solutions', 'Fri carré', 'Objets trouvés', 'Halte au péage', "L'heure, c'est l'heure", 'Forage à tout va', 'La maire dénie', 'Les carrières de glace', "L'hiver arrive", "L'âme de glace", 'Ongles incarnés', 'Fraîchement pondu', 'Épilogue hivernal', 'Chahuteur clandestin', 'Chasse gardée', 'Tire la chasse', 'Une piqûre de plus', "L'hiver sera rude", 'Tourisme hivernal', 'Parent indigne', 'Dans les dents', 'Porte, monstre, trésor', 'Intérimaire frigostien', 'Ondine ensemble ce soir', 'Slip ou caleçon ?', "Mais où qu'ils sont les Frigostiens ?", 'La glace répare, la glace remplace', 'Noblesse oblige', 'Carnage de glace', "Donjons à l'ancienne", "Regarde ce que j'ai trouvé", "C'est assez", 'Là-bas sous la montagne'].concat(FRIGOST_CHILD_ENTRIES)],
       ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
       ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
       ['Incarnam', ["En route pour l'aventure", 'Réponses à tout', 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam', 'Le village dans les nuages', 'Espoirs et tragédies', 'Dans la gueule du Milimilou', 'Destination Astrub', 'Transport peu commun', 'Des vestiges de légende', 'Vu du ciel', "Mise à l'épreuve", 'Champs de bataille', "Coups d'épée dans l'eau", 'Décime-moi des bouftous', 'Chasse aux chapardams', "Leçon d'humilité", 'Des chafers qui marchent', 'Produits naturels', 'Le métier des aventuriers', 'La hache et la pioche', 'Boune un jour, boune toujours', 'Préparation au combat', 'La galette secrète', 'Mort au rat !', 'Cryptologie', 'Un peu de pigment']],
@@ -131,7 +143,7 @@ const CANONICAL_OVERRIDES = {
 export const SUCCESS_BASE = '/dofus/succes';
 export const SUCCESS_SLUGS = ['la-grande-kradoc', 'haute-voltige', 'service-de-depannage', 'sacree-tourbiere'];
 // Zones dont le listing de premier niveau n'affiche que les succès (les quêtes restent dans la page du succès et sur leur route).
-export const SUCCESS_ONLY_CATEGORIES = ["Île d'Otomaï"];
+export const SUCCESS_ONLY_CATEGORIES = ["Île d'Otomaï", 'Île de Frigost'];
 export const QUEST_SLUG_ALIASES = {
   'dofus-emeraude': 'vert-emeraude',
   'dofus-pourpre': 'pourpre-profond',
@@ -215,6 +227,7 @@ export const QUEST_LISTING = buildQuestListing();
 export const ALL_LISTED_QUESTS = QUEST_LISTING.flatMap((section) => section.categories.flatMap((category) => category.quests));
 export const findListedQuest = (slug) => ALL_LISTED_QUESTS.find((quest) => quest.slug === slug) || null;
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Alignement').map((quest) => quest.slug));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Frigost' && !quest.group).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
 export const questListingPath = (slug) => `${isSuccessSlug(slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/${slug}`;
 

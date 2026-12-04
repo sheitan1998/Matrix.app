@@ -10,12 +10,12 @@ export const FRIGOST_DETAILS = {
   "plan": "6 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Les monologues du vaccin.",
-   "Quête 2 : Épis d'Emi.",
-   "Quête 3 : Le mal a dit.",
-   "Quête 4 : Convoi humanitaire.",
-   "Quête 5 : Sang dessus-dessous.",
-   "Terminez par la quête Un remède à tous les maux pour valider le succès.",
+   "Commencez par la quête [Les monologues du vaccin](/dofus/quetes/les-monologues-du-vaccin).",
+   "Quête 2 : [Épis d'Emi](/dofus/quetes/epis-demi).",
+   "Quête 3 : [Le mal a dit](/dofus/quetes/le-mal-a-dit).",
+   "Quête 4 : [Convoi humanitaire](/dofus/quetes/convoi-humanitaire).",
+   "Quête 5 : [Sang dessus-dessous](/dofus/quetes/sang-dessus-dessous).",
+   "Terminez par la quête [Un remède à tous les maux](/dofus/quetes/un-remede-a-tous-les-maux) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Les survivants de Frigost](/dofus/succes/les-survivants-de-frigost)."
   ]
  },
@@ -29,16 +29,16 @@ export const FRIGOST_DETAILS = {
   "plan": "10 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Bricole Girl.",
-   "Quête 2 : Promenons-nous dans les bois.",
-   "Quête 3 : Les chasseurs.",
-   "Quête 4 : Il préfère la mort en mer.",
-   "Quête 5 : Chauffage à moindre frais.",
-   "Quête 6 : A la recherche de Dan Lavy.",
-   "Quête 7 : A qui profite le boufmouth.",
-   "Quête 8 : Dépôt de ravitaillement.",
-   "Quête 9 : Un ami qui ne vous veut pas que du bien.",
-   "Terminez par la quête Maya la belle pour valider le succès.",
+   "Commencez par la quête [Bricole Girl](/dofus/quetes/bricole-girl).",
+   "Quête 2 : [Promenons-nous dans les bois](/dofus/quetes/promenons-nous-dans-les-bois).",
+   "Quête 3 : [Les chasseurs](/dofus/quetes/les-chasseurs).",
+   "Quête 4 : [Il préfère la mort en mer](/dofus/quetes/il-prefere-la-mort-en-mer).",
+   "Quête 5 : [Chauffage à moindre frais](/dofus/quetes/chauffage-a-moindre-frais).",
+   "Quête 6 : [A la recherche de Dan Lavy](/dofus/quetes/a-la-recherche-de-dan-lavy).",
+   "Quête 7 : [A qui profite le boufmouth](/dofus/quetes/a-qui-profite-le-boufmouth).",
+   "Quête 8 : [Dépôt de ravitaillement](/dofus/quetes/depot-de-ravitaillement).",
+   "Quête 9 : [Un ami qui ne vous veut pas que du bien](/dofus/quetes/un-ami-qui-ne-vous-veut-pas-que-du-bien).",
+   "Terminez par la quête [Maya la belle](/dofus/quetes/maya-la-belle) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Jouer au docteur](/dofus/succes/jouer-au-docteur) · [Agriculture ou alchimie](/dofus/succes/agriculture-ou-alchimie)."
   ]
  },
@@ -52,26 +52,26 @@ export const FRIGOST_DETAILS = {
   "plan": "20 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête En semant, se ment.",
-   "Quête 2 : Pomdeupin vaut mieux que trois tu l'auras.",
-   "Quête 3 : Massacre au hakapik.",
-   "Quête 4 : Mettre son grain de sel.",
-   "Quête 5 : Mauvaise graine.",
-   "Quête 6 : Champ Pomy.",
-   "Quête 7 : Gant graine.",
-   "Quête 8 : Les graines de la discorde.",
-   "Quête 9 : Le champ des héros.",
-   "Quête 10 : Champ borde le château.",
-   "Quête 11 : Cent vingt-trois fleurs, point comme les autres.",
-   "Quête 12 : Botanique-nique-nique.",
-   "Quête 13 : A fleur de peau.",
-   "Quête 14 : Mes lys fleurs.",
-   "Quête 15 : Rose à lys, Rose à lys, oh !.",
-   "Quête 16 : Fleuries mais rougissent.",
-   "Quête 17 : Heureux qui, comme les lys.",
-   "Quête 18 : Le nom de la mycose.",
-   "Quête 19 : Crocs n'en bourrent.",
-   "Terminez par la quête Ville fleurie pour valider le succès.",
+   "Commencez par la quête [En semant, se ment](/dofus/quetes/en-semant-se-ment).",
+   "Quête 2 : [Pomdeupin vaut mieux que trois tu l'auras](/dofus/quetes/pomdeupin-vaut-mieux-que-trois-tu-lauras).",
+   "Quête 3 : [Massacre au hakapik](/dofus/quetes/massacre-au-hakapik).",
+   "Quête 4 : [Mettre son grain de sel](/dofus/quetes/mettre-son-grain-de-sel).",
+   "Quête 5 : [Mauvaise graine](/dofus/quetes/mauvaise-graine).",
+   "Quête 6 : [Champ Pomy](/dofus/quetes/champ-pomy).",
+   "Quête 7 : [Gant graine](/dofus/quetes/gant-graine).",
+   "Quête 8 : [Les graines de la discorde](/dofus/quetes/les-graines-de-la-discorde).",
+   "Quête 9 : [Le champ des héros](/dofus/quetes/le-champ-des-heros).",
+   "Quête 10 : [Champ borde le château](/dofus/quetes/champ-borde-le-chateau).",
+   "Quête 11 : [Cent vingt-trois fleurs, point comme les autres](/dofus/quetes/cent-vingt-trois-fleurs-point-comme-les-autres).",
+   "Quête 12 : [Botanique-nique-nique](/dofus/quetes/botanique-nique-nique).",
+   "Quête 13 : [A fleur de peau](/dofus/quetes/a-fleur-de-peau).",
+   "Quête 14 : [Mes lys fleurs](/dofus/quetes/mes-lys-fleurs).",
+   "Quête 15 : [Rose à lys, Rose à lys, oh !](/dofus/quetes/rose-a-lys-rose-a-lys-oh).",
+   "Quête 16 : [Fleuries mais rougissent](/dofus/quetes/fleuries-mais-rougissent).",
+   "Quête 17 : [Heureux qui, comme les lys](/dofus/quetes/heureux-qui-comme-les-lys).",
+   "Quête 18 : [Le nom de la mycose](/dofus/quetes/le-nom-de-la-mycose).",
+   "Quête 19 : [Crocs n'en bourrent](/dofus/quetes/crocs-nen-bourrent).",
+   "Terminez par la quête [Ville fleurie](/dofus/quetes/ville-fleurie) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Les survivants de Frigost](/dofus/succes/les-survivants-de-frigost) · [Problèmes et solutions](/dofus/succes/problemes-et-solutions)."
   ]
  },
@@ -85,16 +85,16 @@ export const FRIGOST_DETAILS = {
   "plan": "10 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Pauvre Kiki.",
-   "Quête 2 : Star ski et Dutch.",
-   "Quête 3 : Groméo et Ginette.",
-   "Quête 4 : La marche de l'impératrice.",
-   "Quête 5 : Gène et tique.",
-   "Quête 6 : Manque de re-peau.",
-   "Quête 7 : Scierie Bambelle.",
-   "Quête 8 : Semer ses graines.",
-   "Quête 9 : Une blague vaseuse ?.",
-   "Terminez par la quête Un volcan s'éteint pour valider le succès.",
+   "Commencez par la quête [Pauvre Kiki](/dofus/quetes/pauvre-kiki).",
+   "Quête 2 : [Star ski et Dutch](/dofus/quetes/star-ski-et-dutch).",
+   "Quête 3 : [Groméo et Ginette](/dofus/quetes/gromeo-et-ginette).",
+   "Quête 4 : [La marche de l'impératrice](/dofus/quetes/la-marche-de-limperatrice).",
+   "Quête 5 : [Gène et tique](/dofus/quetes/gene-et-tique).",
+   "Quête 6 : [Manque de re-peau](/dofus/quetes/manque-de-re-peau).",
+   "Quête 7 : [Scierie Bambelle](/dofus/quetes/scierie-bambelle).",
+   "Quête 8 : [Semer ses graines](/dofus/quetes/semer-ses-graines).",
+   "Quête 9 : [Une blague vaseuse ?](/dofus/quetes/une-blague-vaseuse).",
+   "Terminez par la quête [Un volcan s'éteint](/dofus/quetes/un-volcan-seteint) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Agriculture ou alchimie](/dofus/succes/agriculture-ou-alchimie) · [Fri carré](/dofus/succes/fri-carre)."
   ]
  },
@@ -108,9 +108,9 @@ export const FRIGOST_DETAILS = {
   "plan": "3 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête La terre banquise.",
-   "Quête 2 : La maire de glace.",
-   "Terminez par la quête Full Contact pour valider le succès.",
+   "Commencez par la quête [La terre banquise](/dofus/quetes/la-terre-banquise).",
+   "Quête 2 : [La maire de glace](/dofus/quetes/la-maire-de-glace).",
+   "Terminez par la quête [Full Contact](/dofus/quetes/full-contact) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Problèmes et solutions](/dofus/succes/problemes-et-solutions) · [Objets trouvés](/dofus/succes/objets-trouves)."
   ]
  },
@@ -124,15 +124,15 @@ export const FRIGOST_DETAILS = {
   "plan": "9 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Souvenir, souvenir.",
-   "Quête 2 : Bricoleur de génie.",
-   "Quête 3 : Un gros cube, un p'ti cube.",
-   "Quête 4 : Bijoux de famille.",
-   "Quête 5 : Obscurantisme.",
-   "Quête 6 : Monstre aux plantes.",
-   "Quête 7 : La transe du crystal.",
-   "Quête 8 : Art nacre.",
-   "Terminez par la quête Glourmandise pour valider le succès.",
+   "Commencez par la quête [Souvenir, souvenir](/dofus/quetes/souvenir-souvenir).",
+   "Quête 2 : [Bricoleur de génie](/dofus/quetes/bricoleur-de-genie).",
+   "Quête 3 : [Un gros cube, un p'ti cube](/dofus/quetes/un-gros-cube-un-pti-cube).",
+   "Quête 4 : [Bijoux de famille](/dofus/quetes/bijoux-de-famille).",
+   "Quête 5 : [Obscurantisme](/dofus/quetes/obscurantisme).",
+   "Quête 6 : [Monstre aux plantes](/dofus/quetes/monstre-aux-plantes).",
+   "Quête 7 : [La transe du crystal](/dofus/quetes/la-transe-du-crystal).",
+   "Quête 8 : [Art nacre](/dofus/quetes/art-nacre).",
+   "Terminez par la quête [Glourmandise](/dofus/quetes/glourmandise) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Fri carré](/dofus/succes/fri-carre) · [Halte au péage](/dofus/succes/halte-au-peage)."
   ]
  },
@@ -146,14 +146,14 @@ export const FRIGOST_DETAILS = {
   "plan": "8 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Antiroyaliste.",
-   "Quête 2 : Les joyeux de la couronne.",
-   "Quête 3 : Fais dodo, t'auras du gâteau.",
-   "Quête 4 : Lavomatique.",
-   "Quête 5 : C'est frais, mais c'est pas grave.",
-   "Quête 6 : Sans ma barbe,quelle barbe.",
-   "Quête 7 : Là-haut sur la montagne.",
-   "Terminez par la quête Le pic qui glace pour valider le succès.",
+   "Commencez par la quête [Antiroyaliste](/dofus/quetes/antiroyaliste).",
+   "Quête 2 : [Les joyeux de la couronne](/dofus/quetes/les-joyeux-de-la-couronne).",
+   "Quête 3 : [Fais dodo, t'auras du gâteau](/dofus/quetes/fais-dodo-tauras-du-gateau).",
+   "Quête 4 : [Lavomatique](/dofus/quetes/lavomatique).",
+   "Quête 5 : [C'est frais, mais c'est pas grave](/dofus/quetes/cest-frais-mais-cest-pas-grave).",
+   "Quête 6 : [Sans ma barbe,quelle barbe](/dofus/quetes/sans-ma-barbe-quelle-barbe).",
+   "Quête 7 : [Là-haut sur la montagne](/dofus/quetes/la-haut-sur-la-montagne).",
+   "Terminez par la quête [Le pic qui glace](/dofus/quetes/le-pic-qui-glace) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Objets trouvés](/dofus/succes/objets-trouves) · [L'heure, c'est l'heure](/dofus/succes/lheure-cest-lheure)."
   ]
  },
@@ -167,12 +167,12 @@ export const FRIGOST_DETAILS = {
   "plan": "6 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Blessure de chasse.",
-   "Quête 2 : Chasse dangereuse.",
-   "Quête 3 : Rentrer brocouille.",
-   "Quête 4 : L'abominable YeCh'Ti.",
-   "Quête 5 : Bonmonstres de neige.",
-   "Terminez par la quête Le convoi, le sage aussi pour valider le succès.",
+   "Commencez par la quête [Blessure de chasse](/dofus/quetes/blessure-de-chasse).",
+   "Quête 2 : [Chasse dangereuse](/dofus/quetes/chasse-dangereuse).",
+   "Quête 3 : [Rentrer brocouille](/dofus/quetes/rentrer-brocouille).",
+   "Quête 4 : [L'abominable YeCh'Ti](/dofus/quetes/labominable-yechti).",
+   "Quête 5 : [Bonmonstres de neige](/dofus/quetes/bonmonstres-de-neige).",
+   "Terminez par la quête [Le convoi, le sage aussi](/dofus/quetes/le-convoi-le-sage-aussi) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Halte au péage](/dofus/succes/halte-au-peage) · [Forage à tout va](/dofus/succes/forage-a-tout-va)."
   ]
  },
@@ -186,8 +186,8 @@ export const FRIGOST_DETAILS = {
   "plan": "2 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Pêche en eaux gelées.",
-   "Terminez par la quête Il est frais mon pichon pour valider le succès.",
+   "Commencez par la quête [Pêche en eaux gelées](/dofus/quetes/peche-en-eaux-gelees).",
+   "Terminez par la quête [Il est frais mon pichon](/dofus/quetes/il-est-frais-mon-pichon) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [L'heure, c'est l'heure](/dofus/succes/lheure-cest-lheure) · [La maire dénie](/dofus/succes/la-maire-denie)."
   ]
  },
@@ -201,13 +201,13 @@ export const FRIGOST_DETAILS = {
   "plan": "7 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Bienvenue à Frigost.",
-   "Quête 2 : L'essentiel est dans Lac Gelé.",
-   "Quête 3 : Les rescapés de Frigost.",
-   "Quête 4 : Frigost, une île pas comme les autres.",
-   "Quête 5 : Développement durable.",
-   "Quête 6 : Donjons et trouffions.",
-   "Terminez par la quête Au fion du trou pour valider le succès.",
+   "Commencez par la quête [Bienvenue à Frigost](/dofus/quetes/bienvenue-a-frigost).",
+   "Quête 2 : [L'essentiel est dans Lac Gelé](/dofus/quetes/lessentiel-est-dans-lac-gele).",
+   "Quête 3 : [Les rescapés de Frigost](/dofus/quetes/les-rescapes-de-frigost).",
+   "Quête 4 : [Frigost, une île pas comme les autres](/dofus/quetes/frigost-une-ile-pas-comme-les-autres).",
+   "Quête 5 : [Développement durable](/dofus/quetes/developpement-durable).",
+   "Quête 6 : [Donjons et trouffions](/dofus/quetes/donjons-et-trouffions).",
+   "Terminez par la quête [Au fion du trou](/dofus/quetes/au-fion-du-trou) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Forage à tout va](/dofus/succes/forage-a-tout-va) · [Les carrières de glace](/dofus/succes/les-carrieres-de-glace)."
   ]
  },
@@ -221,12 +221,12 @@ export const FRIGOST_DETAILS = {
   "plan": "6 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Hôtel de glace.",
-   "Quête 2 : La fonte des glaces.",
-   "Quête 3 : L'ombre et la glace.",
-   "Quête 4 : Lumière sur l'ombre.",
-   "Quête 5 : Qu'est-ce qu'on a fait des tuyaux ?.",
-   "Terminez par la quête Lâcher les gaz pour valider le succès.",
+   "Commencez par la quête [Hôtel de glace](/dofus/quetes/hotel-de-glace).",
+   "Quête 2 : [La fonte des glaces](/dofus/quetes/la-fonte-des-glaces).",
+   "Quête 3 : [L'ombre et la glace](/dofus/quetes/lombre-et-la-glace).",
+   "Quête 4 : [Lumière sur l'ombre](/dofus/quetes/lumiere-sur-lombre).",
+   "Quête 5 : [Qu'est-ce qu'on a fait des tuyaux ?](/dofus/quetes/quest-ce-quon-a-fait-des-tuyaux).",
+   "Terminez par la quête [Lâcher les gaz](/dofus/quetes/lacher-les-gaz) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [La maire dénie](/dofus/succes/la-maire-denie) · [L'hiver arrive](/dofus/succes/lhiver-arrive)."
   ]
  },
@@ -240,12 +240,12 @@ export const FRIGOST_DETAILS = {
   "plan": "6 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Les rescapés du Village Enseveli.",
-   "Quête 2 : Les derniers rescapés.",
-   "Quête 3 : La vie de château.",
-   "Quête 4 : La machine à démonter le temps.",
-   "Quête 5 : Il faut mettre un terme aux maîtres.",
-   "Terminez par la quête Un comte de faits divers pour valider le succès.",
+   "Commencez par la quête [Les rescapés du Village Enseveli](/dofus/quetes/les-rescapes-du-village-enseveli).",
+   "Quête 2 : [Les derniers rescapés](/dofus/quetes/les-derniers-rescapes).",
+   "Quête 3 : [La vie de château](/dofus/quetes/la-vie-de-chateau).",
+   "Quête 4 : [La machine à démonter le temps](/dofus/quetes/la-machine-a-demonter-le-temps).",
+   "Quête 5 : [Il faut mettre un terme aux maîtres](/dofus/quetes/il-faut-mettre-un-terme-aux-maitres).",
+   "Terminez par la quête [Un comte de faits divers](/dofus/quetes/un-comte-de-faits-divers) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Les carrières de glace](/dofus/succes/les-carrieres-de-glace) · [L'âme de glace](/dofus/succes/lame-de-glace)."
   ]
  },
@@ -259,10 +259,10 @@ export const FRIGOST_DETAILS = {
   "plan": "4 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Malédiction !.",
-   "Quête 2 : Mission Solution.",
-   "Quête 3 : Chaud et froid.",
-   "Terminez par la quête Le givre des révélations pour valider le succès.",
+   "Commencez par la quête [Malédiction !](/dofus/quetes/malediction).",
+   "Quête 2 : [Mission Solution](/dofus/quetes/mission-solution).",
+   "Quête 3 : [Chaud et froid](/dofus/quetes/chaud-et-froid).",
+   "Terminez par la quête [Le givre des révélations](/dofus/quetes/le-givre-des-revelations) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [L'hiver arrive](/dofus/succes/lhiver-arrive) · [Ongles incarnés](/dofus/succes/ongles-incarnes)."
   ]
  },
@@ -276,10 +276,10 @@ export const FRIGOST_DETAILS = {
   "plan": "4 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Inferno.",
-   "Quête 2 : Tous pour un.",
-   "Quête 3 : Voleur en tout genre.",
-   "Terminez par la quête Le travail c'est la santé pour valider le succès.",
+   "Commencez par la quête [Inferno](/dofus/quetes/inferno).",
+   "Quête 2 : [Tous pour un](/dofus/quetes/tous-pour-un).",
+   "Quête 3 : [Voleur en tout genre](/dofus/quetes/voleur-en-tout-genre).",
+   "Terminez par la quête [Le travail c'est la santé](/dofus/quetes/le-travail-cest-la-sante) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [L'âme de glace](/dofus/succes/lame-de-glace) · [Fraîchement pondu](/dofus/succes/fraichement-pondu)."
   ]
  },
@@ -293,7 +293,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Le Dofus des Glaces : elle valide à elle seule le succès.",
+   "Terminez la quête [Le Dofus des Glaces](/dofus/quetes/le-dofus-des-glaces) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Ongles incarnés](/dofus/succes/ongles-incarnes) · [Épilogue hivernal](/dofus/succes/epilogue-hivernal)."
   ]
  },
@@ -307,7 +307,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Mille et un jours, un destin : elle valide à elle seule le succès.",
+   "Terminez la quête [Mille et un jours, un destin](/dofus/quetes/mille-et-un-jours-un-destin) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Fraîchement pondu](/dofus/succes/fraichement-pondu) · [Chahuteur clandestin](/dofus/succes/chahuteur-clandestin)."
   ]
  },
@@ -321,7 +321,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Fight club : elle valide à elle seule le succès.",
+   "Terminez la quête [Fight club](/dofus/quetes/fight-club) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Épilogue hivernal](/dofus/succes/epilogue-hivernal) · [Chasse gardée](/dofus/succes/chasse-gardee)."
   ]
  },
@@ -335,12 +335,12 @@ export const FRIGOST_DETAILS = {
   "plan": "6 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Michel Shel Enquille un Bouftonmouth.",
-   "Quête 2 : Espèce Menacée.",
-   "Quête 3 : Pied joyeux.",
-   "Quête 4 : La mort vous va si bien.",
-   "Quête 5 : Passe ta larme à gauche.",
-   "Terminez par la quête Une mine patibulaire pour valider le succès.",
+   "Commencez par la quête [Michel Shel Enquille un Bouftonmouth](/dofus/quetes/michel-shel-enquille-un-bouftonmouth).",
+   "Quête 2 : [Espèce Menacée](/dofus/quetes/espece-menacee).",
+   "Quête 3 : [Pied joyeux](/dofus/quetes/pied-joyeux).",
+   "Quête 4 : [La mort vous va si bien](/dofus/quetes/la-mort-vous-va-si-bien).",
+   "Quête 5 : [Passe ta larme à gauche](/dofus/quetes/passe-ta-larme-a-gauche).",
+   "Terminez par la quête [Une mine patibulaire](/dofus/quetes/une-mine-patibulaire) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Chahuteur clandestin](/dofus/succes/chahuteur-clandestin) · [Tire la chasse](/dofus/succes/tire-la-chasse)."
   ]
  },
@@ -354,10 +354,10 @@ export const FRIGOST_DETAILS = {
   "plan": "4 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Complètement givré.",
-   "Quête 2 : L'appel de la forêt.",
-   "Quête 3 : Crocs en jambes.",
-   "Terminez par la quête Ourse molle pour valider le succès.",
+   "Commencez par la quête [Complètement givré](/dofus/quetes/completement-givre).",
+   "Quête 2 : [L'appel de la forêt](/dofus/quetes/lappel-de-la-foret).",
+   "Quête 3 : [Crocs en jambes](/dofus/quetes/crocs-en-jambes).",
+   "Terminez par la quête [Ourse molle](/dofus/quetes/ourse-molle) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Chasse gardée](/dofus/succes/chasse-gardee) · [Une piqûre de plus](/dofus/succes/une-piqure-de-plus)."
   ]
  },
@@ -371,7 +371,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Pas de vaccin pour les vilains : elle valide à elle seule le succès.",
+   "Terminez la quête [Pas de vaccin pour les vilains](/dofus/quetes/pas-de-vaccin-pour-les-vilains) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Tire la chasse](/dofus/succes/tire-la-chasse) · [L'hiver sera rude](/dofus/succes/lhiver-sera-rude)."
   ]
  },
@@ -385,7 +385,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Faire le tas de pins : elle valide à elle seule le succès.",
+   "Terminez la quête [Faire le tas de pins](/dofus/quetes/faire-le-tas-de-pins) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Une piqûre de plus](/dofus/succes/une-piqure-de-plus) · [Tourisme hivernal](/dofus/succes/tourisme-hivernal)."
   ]
  },
@@ -399,7 +399,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Vacances sur glace : elle valide à elle seule le succès.",
+   "Terminez la quête [Vacances sur glace](/dofus/quetes/vacances-sur-glace) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [L'hiver sera rude](/dofus/succes/lhiver-sera-rude) · [Parent indigne](/dofus/succes/parent-indigne)."
   ]
  },
@@ -413,7 +413,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Adoption éphémère : elle valide à elle seule le succès.",
+   "Terminez la quête [Adoption éphémère](/dofus/quetes/adoption-ephemere) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Tourisme hivernal](/dofus/succes/tourisme-hivernal) · [Dans les dents](/dofus/succes/dans-les-dents)."
   ]
  },
@@ -441,14 +441,14 @@ export const FRIGOST_DETAILS = {
   "plan": "8 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Porte, Royalmouth, trésor.",
-   "Quête 2 : Porte, Mansot Royal, trésor.",
-   "Quête 3 : Porte, Ben le Ripate, trésor.",
-   "Quête 4 : Porte, Obsidiantre, trésor.",
-   "Quête 5 : Porte, Tengu Givrefoux, trésor.",
-   "Quête 6 : Porte, Korriandre, trésor.",
-   "Quête 7 : Porte, Kolosso, trésor.",
-   "Terminez par la quête Porte, Glourséleste, trésor pour valider le succès.",
+   "Commencez par la quête [Porte, Royalmouth, trésor](/dofus/quetes/porte-royalmouth-tresor).",
+   "Quête 2 : [Porte, Mansot Royal, trésor](/dofus/quetes/porte-mansot-royal-tresor).",
+   "Quête 3 : [Porte, Ben le Ripate, trésor](/dofus/quetes/porte-ben-le-ripate-tresor).",
+   "Quête 4 : [Porte, Obsidiantre, trésor](/dofus/quetes/porte-obsidiantre-tresor).",
+   "Quête 5 : [Porte, Tengu Givrefoux, trésor](/dofus/quetes/porte-tengu-givrefoux-tresor).",
+   "Quête 6 : [Porte, Korriandre, trésor](/dofus/quetes/porte-korriandre-tresor).",
+   "Quête 7 : [Porte, Kolosso, trésor](/dofus/quetes/porte-kolosso-tresor).",
+   "Terminez par la quête [Porte, Glourséleste, trésor](/dofus/quetes/porte-glourseleste-tresor) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Dans les dents](/dofus/succes/dans-les-dents) · [Intérimaire frigostien](/dofus/succes/interimaire-frigostien)."
   ]
  },
@@ -462,8 +462,8 @@ export const FRIGOST_DETAILS = {
   "plan": "2 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Le calendrier des récoltes.",
-   "Terminez par la quête J'aurais voulu être un artisan pour valider le succès.",
+   "Commencez par la quête [Le calendrier des récoltes](/dofus/quetes/le-calendrier-des-recoltes).",
+   "Terminez par la quête [J'aurais voulu être un artisan](/dofus/quetes/jaurais-voulu-etre-un-artisan) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Porte, monstre, trésor](/dofus/succes/porte-monstre-tresor) · [Ondine ensemble ce soir](/dofus/succes/ondine-ensemble-ce-soir)."
   ]
  },
@@ -477,7 +477,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Et l'emmental ? : elle valide à elle seule le succès.",
+   "Terminez la quête [Et l'emmental ?](/dofus/quetes/et-lemmental) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Intérimaire frigostien](/dofus/succes/interimaire-frigostien) · [Slip ou caleçon ?](/dofus/succes/slip-ou-calecon)."
   ]
  },
@@ -491,7 +491,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête Chaud du S.L.I.P : elle valide à elle seule le succès.",
+   "Terminez la quête [Chaud du S.L.I.P](/dofus/quetes/chaud-du-s-l-i-p) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Ondine ensemble ce soir](/dofus/succes/ondine-ensemble-ce-soir) · [Mais où qu'ils sont les Frigostiens ?](/dofus/succes/mais-ou-quils-sont-les-frigostiens)."
   ]
  },
@@ -505,12 +505,12 @@ export const FRIGOST_DETAILS = {
   "plan": "6 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Rappel à la vie.",
-   "Quête 2 : Moteur à explosion.",
-   "Quête 3 : La fifile à son papa.",
-   "Quête 4 : Mutinerie chez les Armutins.",
-   "Quête 5 : Au-delà du mur.",
-   "Terminez par la quête Crise d'ex-Emma pour valider le succès.",
+   "Commencez par la quête [Rappel à la vie](/dofus/quetes/rappel-a-la-vie).",
+   "Quête 2 : [Moteur à explosion](/dofus/quetes/moteur-a-explosion).",
+   "Quête 3 : [La fifile à son papa](/dofus/quetes/la-fifile-a-son-papa).",
+   "Quête 4 : [Mutinerie chez les Armutins](/dofus/quetes/mutinerie-chez-les-armutins).",
+   "Quête 5 : [Au-delà du mur](/dofus/quetes/au-dela-du-mur).",
+   "Terminez par la quête [Crise d'ex-Emma](/dofus/quetes/crise-dex-emma) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Slip ou caleçon ?](/dofus/succes/slip-ou-calecon) · [La glace répare, la glace remplace](/dofus/succes/la-glace-repare-la-glace-remplace)."
   ]
  },
@@ -524,7 +524,7 @@ export const FRIGOST_DETAILS = {
   "plan": "1 quête à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Terminez la quête La machine à démonter le temps : elle valide à elle seule le succès.",
+   "Terminez la quête [La machine à démonter le temps](/dofus/quetes/la-machine-a-demonter-le-temps) : elle valide à elle seule le succès.",
    "Poursuivez l'île de Frigost avec : [Mais où qu'ils sont les Frigostiens ?](/dofus/succes/mais-ou-quils-sont-les-frigostiens) · [Noblesse oblige](/dofus/succes/noblesse-oblige)."
   ]
  },
@@ -538,11 +538,11 @@ export const FRIGOST_DETAILS = {
   "plan": "5 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Le tour de guet.",
-   "Quête 2 : Guerre froide.",
-   "Quête 3 : Les desseins de Sylargh.",
-   "Quête 4 : Vous avez demandé la peau lisse ?.",
-   "Terminez par la quête La dernière carte pour valider le succès.",
+   "Commencez par la quête [Le tour de guet](/dofus/quetes/le-tour-de-guet).",
+   "Quête 2 : [Guerre froide](/dofus/quetes/guerre-froide).",
+   "Quête 3 : [Les desseins de Sylargh](/dofus/quetes/les-desseins-de-sylargh).",
+   "Quête 4 : [Vous avez demandé la peau lisse ?](/dofus/quetes/vous-avez-demande-la-peau-lisse).",
+   "Terminez par la quête [La dernière carte](/dofus/quetes/la-derniere-carte) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [La glace répare, la glace remplace](/dofus/succes/la-glace-repare-la-glace-remplace) · [Carnage de glace](/dofus/succes/carnage-de-glace)."
   ]
  },
@@ -556,11 +556,11 @@ export const FRIGOST_DETAILS = {
   "plan": "5 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Blouson noir.",
-   "Quête 2 : Boîte de conserve.",
-   "Quête 3 : Le cinquième élément.",
-   "Quête 4 : Pousse mousse.",
-   "Terminez par la quête Trop sinistre pour valider le succès.",
+   "Commencez par la quête [Blouson noir](/dofus/quetes/blouson-noir).",
+   "Quête 2 : [Boîte de conserve](/dofus/quetes/boite-de-conserve).",
+   "Quête 3 : [Le cinquième élément](/dofus/quetes/le-cinquieme-element).",
+   "Quête 4 : [Pousse mousse](/dofus/quetes/pousse-mousse).",
+   "Terminez par la quête [Trop sinistre](/dofus/quetes/trop-sinistre) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Noblesse oblige](/dofus/succes/noblesse-oblige) · [Donjons à l'ancienne](/dofus/succes/donjons-a-lancienne)."
   ]
  },
@@ -574,11 +574,11 @@ export const FRIGOST_DETAILS = {
   "plan": "5 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Porte, Nileza, trésor.",
-   "Quête 2 : Porte, Sylargh, trésor.",
-   "Quête 3 : Porte, Klime, trésor.",
-   "Quête 4 : Porte, Missiz Frizz, trésor.",
-   "Terminez par la quête Porte, Comte Harebourg, trésor pour valider le succès.",
+   "Commencez par la quête [Porte, Nileza, trésor](/dofus/quetes/porte-nileza-tresor).",
+   "Quête 2 : [Porte, Sylargh, trésor](/dofus/quetes/porte-sylargh-tresor).",
+   "Quête 3 : [Porte, Klime, trésor](/dofus/quetes/porte-klime-tresor).",
+   "Quête 4 : [Porte, Missiz Frizz, trésor](/dofus/quetes/porte-missiz-frizz-tresor).",
+   "Terminez par la quête [Porte, Comte Harebourg, trésor](/dofus/quetes/porte-comte-harebourg-tresor) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Carnage de glace](/dofus/succes/carnage-de-glace) · [Regarde ce que j'ai trouvé](/dofus/succes/regarde-ce-que-jai-trouve)."
   ]
  },
@@ -592,11 +592,11 @@ export const FRIGOST_DETAILS = {
   "plan": "5 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Passer du Cocalane.",
-   "Quête 2 : Le jour de la serviette.",
-   "Quête 3 : Un string de caractère.",
-   "Quête 4 : Voila où ça nous mène.",
-   "Terminez par la quête Y'a pas écrit le poste pour valider le succès.",
+   "Commencez par la quête [Passer du Cocalane](/dofus/quetes/passer-du-cocalane).",
+   "Quête 2 : [Le jour de la serviette](/dofus/quetes/le-jour-de-la-serviette).",
+   "Quête 3 : [Un string de caractère](/dofus/quetes/un-string-de-caractere).",
+   "Quête 4 : [Voila où ça nous mène](/dofus/quetes/voila-ou-ca-nous-mene).",
+   "Terminez par la quête [Y'a pas écrit le poste](/dofus/quetes/ya-pas-ecrit-le-poste) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Donjons à l'ancienne](/dofus/succes/donjons-a-lancienne) · [C'est assez](/dofus/succes/cest-assez)."
   ]
  },
@@ -610,9 +610,9 @@ export const FRIGOST_DETAILS = {
   "plan": "3 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Ponctions létales.",
-   "Quête 2 : Grand corps malade.",
-   "Terminez par la quête Qui dit baume pour valider le succès.",
+   "Commencez par la quête [Ponctions létales](/dofus/quetes/ponctions-letales).",
+   "Quête 2 : [Grand corps malade](/dofus/quetes/grand-corps-malade).",
+   "Terminez par la quête [Qui dit baume](/dofus/quetes/qui-dit-baume) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [Regarde ce que j'ai trouvé](/dofus/succes/regarde-ce-que-jai-trouve) · [Là-bas sous la montagne](/dofus/succes/la-bas-sous-la-montagne)."
   ]
  },
@@ -626,16 +626,16 @@ export const FRIGOST_DETAILS = {
   "plan": "10 quêtes à terminer.",
   "important": "Le succès est validé, et ses récompenses remises, une fois toutes ses quêtes terminées.",
   "steps": [
-   "Commencez par la quête Frappez, ami, et entrez.",
-   "Quête 2 : De Brikke et de Brokke.",
-   "Quête 3 : Les Ninsoumis.",
-   "Quête 4 : La bible des rancunes.",
-   "Quête 5 : La dernière barbe avant la fin du monde.",
-   "Quête 6 : Lâches de glace.",
-   "Quête 7 : Le gang des postiches.",
-   "Quête 8 : Nincassable.",
-   "Quête 9 : Planche-Neige et les Sept Nimb'.",
-   "Terminez par la quête Les ennemis de mes ennemis sont mes ennemis. pour valider le succès.",
+   "Commencez par la quête [Frappez, ami, et entrez](/dofus/quetes/frappez-ami-et-entrez).",
+   "Quête 2 : [De Brikke et de Brokke](/dofus/quetes/de-brikke-et-de-brokke).",
+   "Quête 3 : [Les Ninsoumis](/dofus/quetes/les-ninsoumis).",
+   "Quête 4 : [La bible des rancunes](/dofus/quetes/la-bible-des-rancunes).",
+   "Quête 5 : [La dernière barbe avant la fin du monde](/dofus/quetes/la-derniere-barbe-avant-la-fin-du-monde).",
+   "Quête 6 : [Lâches de glace](/dofus/quetes/laches-de-glace).",
+   "Quête 7 : [Le gang des postiches](/dofus/quetes/le-gang-des-postiches).",
+   "Quête 8 : [Nincassable](/dofus/quetes/nincassable).",
+   "Quête 9 : [Planche-Neige et les Sept Nimb'](/dofus/quetes/planche-neige-et-les-sept-nimb).",
+   "Terminez par la quête [Les ennemis de mes ennemis sont mes ennemis.](/dofus/quetes/les-ennemis-de-mes-ennemis-sont-mes-ennemis) pour valider le succès.",
    "Poursuivez l'île de Frigost avec : [C'est assez](/dofus/succes/cest-assez)."
   ]
  }
