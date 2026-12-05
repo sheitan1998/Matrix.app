@@ -1,9 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const SITE_URL = "https://matrix-hub.app";
-// Google limite un fichier sitemap a 50 000 URLs : on decoupe par tranches de 10 000.
-const URLS_PER_FILE = 10000;
-const QUERY_LIMIT = 1000;
+// 5 000 URLs par fichier : une seule requete base (limite serveur) et une reponse
+// d'environ 400 Ko, telechargee en ~1 s meme quand Googlebot demande tout en parallele.
+const URLS_PER_FILE = 5000;
+const QUERY_LIMIT = 5000;
+const MAX_ATTEMPTS = 3;
 
 function escapeXml(value) {
   return String(value)
@@ -58,7 +60,27 @@ async function buildIndex(base44) {
   );
 }
 
-/** Une tranche de catalogue : 10 000 URLs maximum, lues en 10 requetes. */
+/** Une tranche du catalogue, avec reprise sur erreur temporaire (429 / reseau). */
+async function fetchSlice(base44, start, end, cursor) {
+  const options = { limit: QUERY_LIMIT, sort: "sort_index" };
+  if (cursor) options.cursor = cursor;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    try {
+      return await base44.asServiceRole.entities.NexusCatalogGame.filter(
+        { sort_index: { $gte: start, $lte: end } },
+        options
+      );
+    } catch (error) {
+      if (attempt === MAX_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+    }
+  }
+
+  return null;
+}
+
+/** Une tranche de catalogue : 5 000 URLs maximum, une seule requete. */
 async function buildPage(base44, page) {
   const start = (page - 1) * URLS_PER_FILE;
   const end = start + URLS_PER_FILE - 1;
@@ -67,13 +89,7 @@ async function buildPage(base44, page) {
   let cursor = null;
 
   while (urls.length < URLS_PER_FILE) {
-    const options = { limit: QUERY_LIMIT, sort: "sort_index" };
-    if (cursor) options.cursor = cursor;
-
-    const result = await base44.asServiceRole.entities.NexusCatalogGame.filter(
-      { sort_index: { $gte: start, $lte: end } },
-      options
-    );
+    const result = await fetchSlice(base44, start, end, cursor);
     const items = result?.items || [];
 
     for (const game of items) {
@@ -81,6 +97,7 @@ async function buildPage(base44, page) {
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
       urls.push(`  <url><loc>${escapeXml(`${SITE_URL}/nexus-game/${slug}`)}</loc></url>`);
+      if (urls.length >= URLS_PER_FILE) break;
     }
 
     if (!result?.has_more || !result?.next_cursor) break;
