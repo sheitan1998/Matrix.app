@@ -16,6 +16,7 @@ import ShopItemModal from "@/components/shop/ShopItemModal";
 import ShopFooter from "@/components/shop/ShopFooter";
 import CheckoutModal from "@/components/CheckoutModal";
 import ShopBackground, { SHOP_PAGE_COLOR } from "@/components/shop/ShopBackground";
+import AuthModal from "@/components/landing/AuthModal";
 
 export default function BoutiqueMatrix() {
   const qc = useQueryClient();
@@ -30,6 +31,14 @@ export default function BoutiqueMatrix() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [checkout, setCheckout] = useState(null);
   const [buying, setBuying] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  // La boutique se consulte librement ; un achat exige une connexion.
+  const requireAuth = () => {
+    if (user) return true;
+    setAuthOpen(true);
+    return false;
+  };
 
   const { data: items = [] } = useQuery({
     queryKey: ["matrix-shop-items"],
@@ -98,6 +107,7 @@ export default function BoutiqueMatrix() {
   const ownedEntry = (itemId) => owned.find((o) => o.item_id === itemId);
 
   const buyWithTrix = async (item) => {
+    if (!requireAuth()) return;
     const price = effectivePrices(item, config).priceTrix;
     if ((user?.trix_balance || 0) < price) {
       toast.error("Solde TRIX insuffisant");
@@ -122,7 +132,7 @@ export default function BoutiqueMatrix() {
   };
 
   const buyWithEuro = (item) => {
-    if (!user) return;
+    if (!requireAuth()) return;
     setCheckout({ functionName: "cosmeticShop", params: { action: "createCheckout", itemId: item.id } });
   };
 
@@ -175,6 +185,11 @@ export default function BoutiqueMatrix() {
         onBuyEuro={buyWithEuro} />
 
       }
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        redirectTo="/boutique-matrix" />
 
       {checkout &&
       <CheckoutModal

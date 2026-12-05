@@ -222,6 +222,13 @@ export function ThemeProvider({ children }) {
 
   const checkCustomBg = useCallback(async () => {
     try {
+      // Visiteur non connecté : aucun statut VIP à lire, pas d'appel utilisateur.
+      if (!(await base44.auth.isAuthenticated())) {
+        setHasCustomBg(false);
+        setCustomBgChecked(true);
+        setProfileReady(true);
+        return;
+      }
       const u = await base44.auth.me();
       const sub = u?.has_custom_bg || false;
       const until = u?.custom_bg_until;

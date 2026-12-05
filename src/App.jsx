@@ -255,6 +255,13 @@ const AuthenticatedApp = () => {
           <Route path="/servers/:slug/api" element={<ServerApiPage />} />
           <Route path="/createur/:slug" element={<CreatorAdProfile />} />
           <Route path="/createur/:slug/api" element={<CreatorApiPage />} />
+          {/* Consultation libre sans connexion */}
+          <Route path="/video-studio" element={<VideoStudio />} />
+          <Route path="/nexus-game" element={<NexusGame />} />
+          <Route path="/casino" element={<NexusGameRedirect />} />
+          <Route path="/roulette" element={<Navigate to="/nexus-game?game=roulette" replace />} />
+          <Route path="/outils" element={<Outils />} />
+          <Route path="/boutique-matrix" element={<BoutiqueMatrix />} />
         </Route>
         <Route element={<ProtectedRoute unauthenticatedElement={<AuthGate />} />}>
           <Route path="/nexus" element={<Community />} />
@@ -267,20 +274,14 @@ const AuthenticatedApp = () => {
             <Route path="/market/browse" element={<Marketplace />} />
             <Route path="/market/subscription" element={<MarketSubscription />} />
             <Route path="/market/:id" element={<ListingDetail />} />
-            <Route path="/nexus-game" element={<NexusGame />} />
-            <Route path="/casino" element={<NexusGameRedirect />} />
-            <Route path="/roulette" element={<Navigate to="/nexus-game?game=roulette" replace />} />
             <Route path="/community/subscription" element={<CommunitySubscription />} />
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/trix-store" element={<TrixStore />} />
-            <Route path="/video-studio" element={<VideoStudio />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/progression" element={<Progression />} />
             <Route path="/notifications" element={<Notifications />} />
-            <Route path="/outils" element={<Outils />} />
             <Route path="/live-bot" element={<BotSettings />} />
             <Route path="/mon-profil" element={<MonProfil />} />
-            <Route path="/boutique-matrix" element={<BoutiqueMatrix />} />
             <Route path="/boutique-nexus" element={<BoutiqueNexus />} />
             <Route path="/affiliate" element={<AffiliateDashboard />} />
             <Route path="/recherche-joueur" element={<RechercheJoueur />} />

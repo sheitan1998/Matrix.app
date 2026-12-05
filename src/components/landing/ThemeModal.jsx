@@ -6,8 +6,10 @@ import {
   Check, Sparkles, Loader2, RotateCcw
 } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import CheckoutModal from "@/components/CheckoutModal";
+import AuthModal from "@/components/landing/AuthModal";
 
 const PRICE_LABEL = "3,00 € — Paiement unique (accès à vie)";
 const MAX_SLOTS = 3;
@@ -34,9 +36,19 @@ const NEON_PRESETS = [
 
 export default function ThemeModal({ open, onClose }) {
   const { prefs, updatePrefs, hasCustomBg, refreshCustomBg } = useTheme();
+  const { user } = useAuth();
   const [uploadingSlot, setUploadingSlot] = useState(null);
   const [uploadError, setUploadError] = useState("");
   const [showCheckout, setShowCheckout] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  // Le thème VIP exige un compte : un visiteur est invité à se connecter.
+  const requireAuth = () => {
+    if (user) return true;
+    onClose?.();
+    setAuthOpen(true);
+    return false;
+  };
   const slots = Array.from({ length: MAX_SLOTS }, (_, i) => (Array.isArray(prefs.bgSlots) ? prefs.bgSlots[i] : "") || "");
 
   useEffect(() => {
@@ -137,7 +149,7 @@ export default function ThemeModal({ open, onClose }) {
                       key={mode.id}
                       onClick={() => {
                         if (isVipLocked && mode.id === "custom") {
-                          setShowCheckout(true);
+                          if (requireAuth()) setShowCheckout(true);
                           return;
                         }
                         updatePrefs({ mode: mode.id });
@@ -257,8 +269,13 @@ export default function ThemeModal({ open, onClose }) {
                             <span className="flex items-center gap-1"><Check className="w-3 h-3" style={{ color: "#a855f7" }} /> 3 images sauvegardées</span>
                             <span className="flex items-center gap-1"><Check className="w-3 h-3" style={{ color: "#a855f7" }} /> Accès à vie, sans abonnement</span>
                           </div>
+                          {!user && (
+                            <p className="text-[11px] font-bold mb-3" style={{ color: "#ffd700" }}>
+                              Connecte-toi pour acheter et activer le thème VIP.
+                            </p>
+                          )}
                           <button
-                            onClick={() => setShowCheckout(true)}
+                            onClick={() => { if (requireAuth()) setShowCheckout(true); }}
                             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-black text-white transition hover:scale-105 tap-sm"
                             style={{
                               background: "linear-gradient(135deg, #6200ea, #aa00ff)",
@@ -445,6 +462,12 @@ export default function ThemeModal({ open, onClose }) {
           onSuccess={handleSubSuccess}
         />
       )}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        redirectTo={typeof window !== "undefined" ? window.location.pathname + window.location.search : "/"}
+      />
     </AnimatePresence>,
     document.body
   );

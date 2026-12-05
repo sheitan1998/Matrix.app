@@ -14,7 +14,6 @@ import {
   HelpCircle,
   Globe,
   Check,
-  Lock,
   Crown,
   PanelLeftClose,
   PanelLeftOpen,
@@ -80,7 +79,7 @@ const SECTIONS = [
   { to: "/", label: "Accueil", icon: Home },
   { to: "/matrix-ai", label: "Matrix AI", icon: Sparkles },
   { to: "/video-studio", label: "Montage Vidéo", icon: Clapperboard },
-  { to: "/progression", label: "Niveaux/Progressions", icon: TrendingUp }]
+  { to: "/progression", label: "Niveaux/Progressions", icon: TrendingUp, authOnly: true }]
 
 },
 {
@@ -96,7 +95,7 @@ const SECTIONS = [
   quickActions: true,
   items: [
   { to: "/mon-profil", label: "Mon profil", icon: User },
-  { to: "/progression", label: "Classement", icon: Trophy }]
+  { to: "/progression", label: "Classement", icon: Trophy, authOnly: true }]
 
 }];
 
@@ -252,7 +251,7 @@ export default function Sidebar({ noTopbar = false }) {
   const { collapsed, toggle } = useCollapsed();
   const [faqOpen, setFaqOpen] = useState(false);
   useRegisterSidebar();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const isAdmin = user?.role === "admin";
   const { prefs } = useTheme();
   const isLight = prefs.mode === "light" || (prefs.mode === "custom" && (() => {
@@ -339,7 +338,7 @@ export default function Sidebar({ noTopbar = false }) {
         <SectionSeparator title={section.title} collapsed={collapsed} isLight={isLight} />
         }
           <div className="flex flex-col gap-0.5">
-            {section.items.map((item) =>
+            {section.items.filter((item) => !item.authOnly || isAuthenticated).map((item) =>
           <div key={(item.to || item.label) + (item.faq ? "_faq" : "")} className="group">
                 <NavItem {...item} active={item.to ? isActive(item.to) : false} collapsed={collapsed} faq={item.faq} onFaq={() => setFaqOpen(true)} isLight={isLight} />
               </div>

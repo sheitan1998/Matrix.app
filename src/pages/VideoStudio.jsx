@@ -10,6 +10,7 @@ import ProjectEditor from "@/components/video/ProjectEditor";
 import PhotoEditor from "@/components/video/PhotoEditor";
 import PhotoUpgradeModal from "@/components/video/PhotoUpgradeModal";
 import CheckoutModal from "@/components/CheckoutModal";
+import AuthModal from "@/components/landing/AuthModal";
 
 export default function VideoStudio() {
   const nav = useNavigate();
@@ -21,6 +22,7 @@ export default function VideoStudio() {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => { base44.auth.me().then(setUser).catch(() => {}); }, []);
 
@@ -43,6 +45,12 @@ export default function VideoStudio() {
   const myProjects = projects.filter(p => p.owner_email === user?.email);
 
   const createProject = async (name, resolution) => {
+    // Créer un projet enregistré exige un compte.
+    if (!user) {
+      setShowCreate(false);
+      setAuthOpen(true);
+      return;
+    }
     const proj = await base44.entities.VideoProject.create({
       name, resolution,
       owner_email: user.email,
@@ -177,8 +185,17 @@ export default function VideoStudio() {
         <PhotoUpgradeModal
           open={showUpgrade}
           onClose={() => setShowUpgrade(false)}
-          onSubscribe={() => { setShowUpgrade(false); setShowCheckout(true); }}
+          onSubscribe={() => {
+            setShowUpgrade(false);
+            if (!user) { setAuthOpen(true); return; }
+            setShowCheckout(true);
+          }}
         />
+
+        <AuthModal
+          open={authOpen}
+          onClose={() => setAuthOpen(false)}
+          redirectTo="/video-studio" />
 
         {showCheckout && (
           <CheckoutModal
