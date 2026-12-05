@@ -1,84 +1,112 @@
 import { useCallback, useEffect, useRef } from "react";
 
 const MEDIA_SELECTOR = "audio, video";
+const RAMP_SECONDS = 0.015;
+
+const clampLevel = (value) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+
+function collectMedia(root, media) {
+  if (!root) return;
+  try {
+    root.querySelectorAll(MEDIA_SELECTOR).forEach((element) => media.add(element));
+  } catch {
+    /* document inaccessible */
+  }
+}
 
 /**
- * Gestionnaire audio de la page.
+ * Médias réellement atteignables : page courante et iframes de même origine.
+ * Une iframe cross-origin (jeu tiers) est ignorée sans erreur par le navigateur.
+ */
+function reachableMedia() {
+  const media = new Set();
+  collectMedia(document, media);
+  document.querySelectorAll("iframe").forEach((frame) => {
+    try {
+      collectMedia(frame.contentDocument, media);
+    } catch {
+      /* cross-origin : accès interdit, ignoré */
+    }
+  });
+  return media;
+}
+
+/**
+ * Gestionnaire audio de la page (Web Audio API).
  *
- * Un GainNode maître (Web Audio API) applique le volume et la coupure du son
- * aux médias lus par la page. Le contexte n'est créé qu'à la première
+ * Un GainNode maître applique immédiatement le volume et la coupure du son
+ * à tous les médias atteignables. Le contexte est créé à la première
  * interaction (politique des navigateurs) via `prime()`.
- *
- * Un jeu chargé dans une iframe externe n'est pas routable depuis la page :
- * il reste piloté séparément (postMessage / paramètres d'URL) et son échec
- * n'interrompt jamais ce gestionnaire.
  */
 export default function usePageAudio({ volume = 100, muted = false } = {}) {
   const contextRef = useRef(null);
   const gainRef = useRef(null);
   const routedRef = useRef(null);
-  const level = muted ? 0 : Math.min(1, Math.max(0, volume / 100));
-  // Niveau courant appliqué dès la création du contexte (première interaction).
-  const levelRef = useRef(level);
-  levelRef.current = level;
+  const stateRef = useRef({ level: 0.8, muted: false });
 
-  const routePageMedia = useCallback(() => {
-    const context = contextRef.current;
-    const gain = gainRef.current;
-    if (!context || !gain || !routedRef.current) return;
-    document.querySelectorAll(MEDIA_SELECTOR).forEach((element) => {
-      if (routedRef.current.has(element)) return;
+  const level = muted ? 0 : clampLevel(volume / 100);
+  stateRef.current = { level, muted };
+
+  const applyToMedia = useCallback((context, gain) => {
+    reachableMedia().forEach((element) => {
       try {
-        const source = context.createMediaElementSource(element);
-        source.connect(gain);
-        routedRef.current.set(element, source);
+        if (routedRef.current && !routedRef.current.has(element)) {
+          context.createMediaElementSource(element).connect(gain);
+          routedRef.current.add(element);
+        }
+        element.muted = stateRef.current.muted;
       } catch {
-        /* média protégé ou cross-origin : ignoré sans interrompre la page */
+        try {
+          element.muted = stateRef.current.muted;
+        } catch {
+          /* média protégé : ignoré */
+        }
       }
     });
   }, []);
 
+  const applyGain = useCallback(() => {
+    const context = contextRef.current;
+    const gain = gainRef.current;
+    if (!context || !gain) return;
+    try {
+      gain.gain.setTargetAtTime(stateRef.current.level, context.currentTime, RAMP_SECONDS);
+    } catch {
+      gain.gain.value = stateRef.current.level;
+    }
+  }, []);
+
   const prime = useCallback(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined") return null;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
+    if (!AudioContextClass) return null;
     try {
       if (!contextRef.current) {
-        contextRef.current = new AudioContextClass();
-        gainRef.current = contextRef.current.createGain();
-        gainRef.current.connect(contextRef.current.destination);
-        routedRef.current = new WeakMap();
-        gainRef.current.gain.value = levelRef.current;
+        const context = new AudioContextClass();
+        const gain = context.createGain();
+        gain.gain.value = stateRef.current.level;
+        gain.connect(context.destination);
+        contextRef.current = context;
+        gainRef.current = gain;
+        routedRef.current = new WeakSet();
       }
       if (contextRef.current.state === "suspended") {
         contextRef.current.resume().catch(() => {});
       }
-      routePageMedia();
+      applyToMedia(contextRef.current, gainRef.current);
+      applyGain();
+      return gainRef.current;
     } catch {
-      /* Web Audio indisponible : les médias restent pilotés par leur volume */
+      return null;
     }
-  }, [routePageMedia]);
+  }, [applyGain, applyToMedia]);
 
+  // Application immédiate à chaque changement de réglage (dès que le contexte existe).
   useEffect(() => {
-    const context = contextRef.current;
-    const gain = gainRef.current;
-    if (gain && context) {
-      try {
-        gain.gain.setTargetAtTime(level, context.currentTime, 0.02);
-      } catch {
-        gain.gain.value = level;
-      }
-    }
-    document.querySelectorAll(MEDIA_SELECTOR).forEach((element) => {
-      try {
-        element.muted = muted;
-        // Un média routé est déjà atténué par le GainNode : pas de double réduction.
-        if (!routedRef.current?.has(element)) element.volume = level;
-      } catch {
-        /* volume non modifiable sur ce média */
-      }
-    });
-  }, [level, muted]);
+    if (!gainRef.current || !contextRef.current) return;
+    applyGain();
+    applyToMedia(contextRef.current, gainRef.current);
+  }, [level, muted, applyGain, applyToMedia]);
 
   useEffect(
     () => () => {

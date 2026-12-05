@@ -71,14 +71,14 @@ export default function NexusGameStage({ game }) {
   };
 
   const toggleMute = () => {
-    // L'état et l'affichage sont mis à jour immédiatement.
-    setAudio((prev) => ({ ...prev, muted: !prev.muted }));
+    // Le GainNode est prêt avant la mise à jour : le changement est appliqué sans délai.
     primePageAudio();
+    setAudio((prev) => ({ ...prev, muted: !prev.muted }));
   };
 
   const handleVolume = (value) => {
-    setAudio((prev) => ({ ...prev, volume: value, muted: value > 0 ? false : prev.muted }));
     primePageAudio();
+    setAudio((prev) => ({ ...prev, volume: value, muted: value > 0 ? false : prev.muted }));
   };
 
   const toggleFullscreen = async () => {
