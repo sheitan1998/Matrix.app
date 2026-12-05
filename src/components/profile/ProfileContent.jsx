@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { appParams, resolveAssetUrl } from "@/lib/app-params";
-import { Edit3, Check, X, Camera, Zap, Coins, Clapperboard, Award, Users, ShoppingBag, Lock, ChevronRight, ArrowLeft, Trophy, Backpack } from "lucide-react";
+import { Edit3, Check, X, Camera, Zap, Coins, Clapperboard, Award, Users, ShoppingBag, Lock, ChevronRight, ArrowLeft, Trophy, Backpack, TrendingUp } from "lucide-react";
 import { ACHIEVEMENTS as ALL_ACHIEVEMENTS } from "@/lib/achievementsData";
 import { toast } from "sonner";
 import { formatTrix } from "@/lib/format";
@@ -21,9 +21,11 @@ import DesktopDownloadButton from "@/components/DesktopDownloadButton";
 import SupportTicketModal from "@/components/profile/SupportTicketModal";
 import ImageCropModal from "@/components/profile/ImageCropModal";
 import ProfileTabPanel from "@/components/profile/ProfileTabPanel";
+import ProgressionPanel from "@/components/progression/ProgressionPanel";
 
 const TABS = [
 { key: "overview", label: "Vue d'ensemble", icon: Zap },
+{ key: "progression", label: "Niveaux / Progression", icon: TrendingUp },
 { key: "friends", label: "Amis", icon: Users },
 { key: "inventory", label: "Inventaire", icon: Backpack },
 { key: "cosmetics", label: "Cosmétiques", icon: Award },
@@ -392,6 +394,7 @@ export default function ProfileContent({ onClose }) {
                 </div>
               </div>
             }
+            {tab === "progression" && <ProgressionPanel />}
             {tab === "friends" && <FriendsPanel user={user} onClose={onClose} />}
             {tab === "inventory" && <InventoryPanel user={user} />}
             {tab === "cosmetics" && <CosmeticsPanel user={user} />}

@@ -3,10 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import {
   Home,
   Clapperboard,
-  TrendingUp,
   ShoppingBag,
   User,
-  Trophy,
   Wrench,
   Moon,
   Sun,
@@ -79,8 +77,7 @@ const SECTIONS = [
   items: [
   { to: "/", label: "Accueil", icon: Home },
   { to: "/matrix-ai", label: "Matrix AI", icon: Sparkles },
-  { to: "/video-studio", label: "Montage Vidéo", icon: Clapperboard },
-  { to: "/progression", label: "Niveaux/Progressions", icon: TrendingUp, authOnly: true }]
+  { to: "/video-studio", label: "Montage Vidéo", icon: Clapperboard }]
 
 },
 {
@@ -95,8 +92,7 @@ const SECTIONS = [
   title: "Mon compte",
   quickActions: true,
   items: [
-  { to: "/mon-profil", label: "Mon profil", icon: User },
-  { to: "/progression", label: "Classement", icon: Trophy, authOnly: true }]
+  { to: "/mon-profil", label: "Mon profil", icon: User }]
 
 }];
 
