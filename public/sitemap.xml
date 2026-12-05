@@ -2,6 +2,9 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>https://matrix-hub.app/sitemap-pages.xml</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/sitemap-gaming.xml</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapGames</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/functions/sitemapGames?page=1</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/functions/sitemapGames?page=2</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/functions/sitemapGames?page=3</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/functions/sitemapGames?page=4</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/functions/sitemapDynamic</loc></sitemap>
 </sitemapindex>

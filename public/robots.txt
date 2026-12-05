@@ -34,9 +34,10 @@ Disallow: /auth/
 # Pages de résultats et de lecture générées dynamiquement
 Disallow: /search
 
-# API et fonctions techniques (le sitemap dynamique reste accessible)
+# API et fonctions techniques (les sitemaps dynamiques restent accessibles)
 Disallow: /api/
 Allow: /functions/sitemapDynamic
+Allow: /functions/sitemapGames
 Disallow: /functions/
 
 # Robots des moteurs de recherche IA : accès aux pages publiques autorisé
