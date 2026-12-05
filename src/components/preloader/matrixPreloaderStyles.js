@@ -20,12 +20,15 @@ const PRELOADER_CSS = `
   --mx-l2: #12062c;
   --mx-l3: #1b0a40;
 
-  /* Durée totale de l'animation (disparition comprise) */
-  --mx-d: 3500ms;
+  /* Durée totale de l'animation (disparition comprise).
+     Verrouillée : aucun autre style ne doit pouvoir la raccourcir. */
+  --mx-d: 3500ms !important;
 
   position: fixed;
   inset: 0;
   z-index: 9999;
+  /* Décor pur : ne bloque jamais les clics sur le site en dessous. */
+  pointer-events: none;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -284,7 +287,7 @@ const PRELOADER_CSS = `
 @keyframes mx-zoom { from { transform: scale(1); } to { transform: scale(1.45); } }
 @keyframes mx-exit { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; pointer-events: none; } }
 @keyframes mx-exit-simple {
-  0%, 55% { opacity: 1; visibility: visible; }
+  0%, 90% { opacity: 1; visibility: visible; }
   100%    { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
@@ -298,9 +301,8 @@ const PRELOADER_CSS = `
     display: none;
   }
   .mx-edge { stroke-dashoffset: 0; }
-  /* Logo fixe puis fondu rapide */
+  /* Logo fixe pendant toute la durée (3500 ms), puis fondu court en fin de chargement. */
   .mx-preloader {
-    --mx-d: 350ms;
     animation: mx-exit-simple var(--mx-d) linear both;
   }
 }

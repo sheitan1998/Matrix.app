@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import MatrixPreloaderLogo from "./MatrixPreloaderLogo";
 import PRELOADER_CSS from "./matrixPreloaderStyles";
 
+/** Durée d'affichage garantie, identique à --mx-d dans les styles. */
+const PRELOADER_DURATION_MS = 3500;
+
 /** Étincelles du décor (positions, tailles, dérives et départs). */
 const SPARKS = [
   { x: "6%", s: 3, dx: 40, t: 0.02 },
@@ -35,29 +38,41 @@ export default function MatrixPreloader() {
     const element = overlayRef.current;
     if (!element) return undefined;
 
+    const startedAt = Date.now();
     let removed = false;
+    let exitTimer = null;
     const remove = () => {
       if (removed) return;
       removed = true;
       setVisible(false);
+    };
+    // Si une animation est raccourcie par un style externe, l'écran reste
+    // affiché jusqu'à la fin des 3500 ms avant de disparaître.
+    const removeAtEnd = () => {
+      const remaining = PRELOADER_DURATION_MS - (Date.now() - startedAt);
+      if (remaining <= 0) {
+        remove();
+        return;
+      }
+      if (!exitTimer) exitTimer = setTimeout(remove, remaining);
     };
     const onAnimationEnd = (event) => {
       if (
         event.target === element &&
         (event.animationName === "mx-exit" || event.animationName === "mx-exit-simple")
       ) {
-        remove();
+        removeAtEnd();
       }
     };
 
     element.addEventListener("animationend", onAnimationEnd);
     // Filet de sécurité (onglet en arrière-plan, animation interrompue, etc.).
-    const duration = parseFloat(window.getComputedStyle(element).getPropertyValue("--mx-d")) || 3500;
-    const timer = setTimeout(remove, duration + 300);
+    const timer = setTimeout(remove, PRELOADER_DURATION_MS + 400);
 
     return () => {
       element.removeEventListener("animationend", onAnimationEnd);
       clearTimeout(timer);
+      if (exitTimer) clearTimeout(exitTimer);
     };
   }, []);
 
