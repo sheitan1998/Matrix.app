@@ -355,6 +355,7 @@ export default function MatrixAI() {
           "radial-gradient(1100px 600px at 15% -10%, rgba(138,79,255,0.16), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,0.10), transparent 55%), #0b0614",
       }}
     >
+      <h1 className="sr-only">Matrix AI — assistant IA pour gamers et créateurs</h1>
       <AiSidebar
         conversations={conversations}
         activeId={activeId}

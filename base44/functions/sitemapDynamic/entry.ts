@@ -4,7 +4,6 @@ const SITE_URL = "https://matrix-hub.app";
 const MIN_SERVER_DESCRIPTION = 30;
 const MIN_CREATOR_DESCRIPTION = 80;
 const MAX_URLS = 2000;
-const MAX_GAME_URLS = 25000;
 
 /** Une annonce expirée (recherche de joueurs) n'est jamais indexée. */
 function isExpiredAd(server: any): boolean {
@@ -57,13 +56,14 @@ export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
 
-    const [serversPage, creatorsPage, categoriesPage, gamesPage, questsPage, wikiPage] = await Promise.allSettled([
+    const [serversPage, creatorsPage, categoriesPage, gamesPage, questsPage, wikiPage, pagesPage] = await Promise.allSettled([
       base44.asServiceRole.entities.ServerAd.filter({ type: "server" }, { sort: "-updated_date", limit: MAX_URLS }),
       base44.asServiceRole.entities.CreatorChannel.filter({ is_active: true }, { sort: "-updated_date", limit: MAX_URLS }),
       base44.asServiceRole.entities.ServerCategory.filter({ is_active: true }, { sort: "sort_order", limit: 500 }),
       base44.asServiceRole.entities.Game.filter({ is_active: true }, { sort: "sort_order", limit: 500 }),
       base44.asServiceRole.entities.Quest.filter({}, { sort: "-updated_date", limit: MAX_URLS }),
       base44.asServiceRole.entities.WikiEntry.filter({}, { sort: "-updated_date", limit: MAX_URLS }),
+      base44.asServiceRole.entities.DynamicPage.filter({ status: "published" }, { sort: "-updated_date", limit: 500 }),
     ]);
 
     const urls = [];
@@ -120,27 +120,13 @@ export default async function (req) {
       add(`${SITE_URL}/createur/${slug}`, creator.updated_date);
     }
 
-    // Pages dédiées du catalogue Nexus Game (/nexus-game/:slug).
-    // Lecture paginée : le catalogue peut dépasser plusieurs dizaines de milliers de jeux.
-    const catalogSlugs: string[] = [];
-    let catalogCursor = null;
-    let catalogPages = 0;
-    const catalogStartedAt = Date.now();
-    while (catalogSlugs.length < MAX_GAME_URLS && catalogPages < 60 && Date.now() - catalogStartedAt < 25000) {
-      const options: any = { limit: 1000, sort: "sort_index" };
-      if (catalogCursor) options.cursor = catalogCursor;
-      const page = await base44.asServiceRole.entities.NexusCatalogGame.list(options);
-      const items = page?.items || [];
-      for (const game of items) {
-        if (game?.slug) catalogSlugs.push(game.slug);
-        if (catalogSlugs.length >= MAX_GAME_URLS) break;
-      }
-      catalogPages += 1;
-      if (!page?.has_more || !page?.next_cursor) break;
-      catalogCursor = page.next_cursor;
-    }
-    for (const slug of catalogSlugs.slice(0, MAX_GAME_URLS)) {
-      add(`${SITE_URL}/nexus-game/${slug}`);
+    // Les pages dédiées du catalogue Nexus Game sont servies par le sitemap dédié
+    // /functions/sitemapGames (catalogue complet, sans limite de volume ici).
+
+    // Pages éditoriales publiées (/page/:slug) — jamais les brouillons.
+    for (const page of rowsOf(pagesPage)) {
+      if (!page?.slug || page.status !== "published" || page.is_active === false) continue;
+      add(`${SITE_URL}/page/${page.slug}`, page.updated_date);
     }
 
     // Guides gaming : mêmes règles d'éligibilité que les pages (contenu réel, pas de fiche vide).

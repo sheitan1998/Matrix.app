@@ -49,6 +49,11 @@ const ROUTES = {
     description:
       "Optimisez votre personnage Dofus : stuff builder, caractéristiques, classes, sorts, quêtes, almanax et cartes du monde dans un outil gratuit.",
   },
+  "/dofus/quetes": {
+    title: "Dofus : toutes les quêtes par succès — solutions | Matrix Hub",
+    description:
+      "Index complet des quêtes Dofus classées par succès : niveaux, prérequis, récompenses et solutions pas à pas pour chaque quête du jeu.",
+  },
   "/rocket-league": {
     title: "Rocket League : boutique, presets et statistiques | Matrix Hub",
     description:
@@ -121,25 +126,30 @@ const ROUTES = {
     description:
       "Montez vos vidéos directement dans le navigateur avec Matrix Hub : timeline, clips, effets, éditeur photo intégré et export, sans logiciel à installer.",
   },
+  // Espace membre (connexion requise) : titres lisibles mais jamais indexés.
   "/shorts": {
     title: "Shorts gaming : vidéos verticales de la communauté | Matrix Hub",
     description:
       "Regardez des vidéos courtes et verticales de créateurs gaming : meilleurs moments, astuces express et clips à partager, à faire défiler d'un geste.",
+    noindex: true,
   },
   "/live": {
     title: "Lives en direct : streams de la communauté | Matrix Hub",
     description:
       "Retrouvez les lives du moment sur Matrix Hub : streams de créateurs, chat en temps réel, réactions et nombre de spectateurs pour rejoindre le bon direct.",
+    noindex: true,
   },
   "/trending": {
     title: "Tendances : vidéos et streams les plus regardés | Matrix Hub",
     description:
       "Découvrez les vidéos et les contenus qui montent sur Matrix Hub : les plus vus du moment, les nouveautés populaires et les créateurs à suivre.",
+    noindex: true,
   },
   "/stream": {
     title: "Streaming : vidéos, lives et créateurs à découvrir | Matrix Hub",
     description:
       "Parcourez la page streaming de Matrix Hub : vidéos récentes, lives en cours et chaînes de créateurs de la communauté, classés par catégories de jeux.",
+    noindex: true,
   },
   "/about": {
     title: "À propos de Matrix Hub — la plateforme gaming tout-en-un",
@@ -269,6 +279,22 @@ function resolveDynamic(parts) {
       title: `Farming Simulator 25 — mods ${category} | Matrix Hub`,
       description: `Mods ${category} pour Farming Simulator 25 : téléchargements, descriptions et notes de la communauté Matrix Hub.`,
     };
+  }
+  if (parts[0] === "dofus" && parts[2]) {
+    const isSuccess = parts[1] === "succes" || parts[1] === "quetes-par-succes";
+    const isQuest = parts[1] === "quetes" || parts[1] === "quete";
+    if (isSuccess || isQuest) {
+      const name = titleize(parts[2]);
+      return isSuccess
+        ? {
+            title: `Succès Dofus ${name} — quêtes et récompenses | Matrix Hub`,
+            description: `Succès Dofus « ${name} » sur Matrix Hub : quêtes à réaliser, niveaux, prérequis et récompenses pour valider ce succès.`,
+          }
+        : {
+            title: `Quête Dofus ${name} — solution, étapes et récompenses | Matrix Hub`,
+            description: `Solution de la quête Dofus « ${name} » sur Matrix Hub : prérequis, positionnement du PNJ, étapes détaillées, combats et récompenses.`,
+          };
+    }
   }
   if (parts[0] === "jeu" && parts[1]) {
     const game = titleize(parts[1]);

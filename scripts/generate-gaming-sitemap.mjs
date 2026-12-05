@@ -8,7 +8,8 @@ import { ALL_LISTED_QUESTS, questListingPath, SUCCESS_SLUGS } from "../src/compo
 import { OPEN_GAMES } from "../src/lib/openGames.js";
 
 const SITE = "https://matrix-hub.app";
-const urls = [`${SITE}/dofus`, `${SITE}/dofus/quetes`];
+// /dofus et /dofus/quetes sont deja listes dans sitemap-pages.xml (pas de doublon).
+const urls = [];
 const seen = new Set(urls);
 
 const add = (path) => {

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Loader2, FileQuestion } from "lucide-react";
 import BlockRenderer from "@/components/tuto-gaming/BlockRenderer";
+import usePageSEO from "@/hooks/usePageSEO";
 
 export default function DynamicPage() {
   const { slug } = useParams();
@@ -39,14 +40,25 @@ export default function DynamicPage() {
       }
 
       setPage(p);
-      // Set SEO
-      document.title = p.seo_title || `${p.title} — Matrix Hub`;
       setLoading(false);
     }).catch(() => {
       setNotFound(true);
       setLoading(false);
     });
   }, [slug]);
+
+  // Titre, description et URL canonique propres à la page éditoriale.
+  usePageSEO(
+    page
+      ? {
+          title: page.seo_title || `${page.title} — Matrix Hub`,
+          description: page.seo_description || page.description || undefined,
+          path: `/page/${page.slug}`,
+        }
+      : notFound
+        ? { noindex: true, title: "Page introuvable — Matrix Hub" }
+        : {}
+  );
 
   if (loading) {
     return (

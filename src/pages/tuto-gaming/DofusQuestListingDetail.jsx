@@ -8,6 +8,7 @@ import QuestComments from '@/components/tuto-gaming/QuestComments';
 import AuthModal from '@/components/landing/AuthModal';
 import CoordText from '@/components/tuto-gaming/CopyCoordinates';
 import { useAuth } from '@/lib/AuthContext';
+import usePageSEO from '@/hooks/usePageSEO';
 
 const LINK_RE = /\[([^\]]+)\]\((\/dofus\/(?:quetes|succes)\/[a-z0-9\u00e0-\u00ff-]+)\)/g;
 const FALLBACK = 'Informations en cours de rédaction.';
@@ -84,6 +85,18 @@ export default function DofusQuestListingDetail() {
   const quest = findListedQuest(slug);
   const { pathname } = useLocation();
   const canonical = quest ? (pathname.startsWith(`${isSuccessSlug(quest.slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/`) ? null : quest.slug) : resolveQuestSlug(slug);
+
+  // Métadonnées propres à chaque quête / succès Dofus (titre, description, URL canonique).
+  usePageSEO(
+    quest
+      ? {
+          title: `${quest.title} — ${isSuccessSlug(quest.slug) ? 'succès' : 'quête'} Dofus | Matrix Hub`,
+          description: `${isSuccessSlug(quest.slug) ? 'Succès' : 'Quête'} Dofus « ${quest.title} » (${quest.sectionTitle} · ${quest.category}) : prérequis, positionnement, étapes, combats et récompenses détaillés sur Matrix Hub.`,
+          path: questListingPath(quest.slug),
+        }
+      : { noindex: true, title: 'Quête introuvable — Dofus | Matrix Hub' }
+  );
+
   if (canonical) return <Navigate to={questListingPath(canonical)} replace />;
   const details = quest ? BEGINNER_QUESTS[quest.slug] || null : null;
   const legacy = quest ? QUEST_DETAILS[quest.slug] : null;
