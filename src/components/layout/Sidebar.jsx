@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import ThemeModal from "@/components/landing/ThemeModal";
 import FaqPanel from "@/components/landing/FaqPanel";
 import SidebarQuickActions from "@/components/layout/SidebarQuickActions";
+import AdvancedSidebarItem from "@/components/layout/AdvancedSidebarItem";
 import { useRegisterSidebar } from "@/hooks/useSidebarPresence";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -368,9 +369,7 @@ export default function Sidebar({ noTopbar = false }) {
 
         }
 
-
-
-
+        <AdvancedSidebarItem collapsed={collapsed} isLight={isLight} />
       </div>
 
     </>
