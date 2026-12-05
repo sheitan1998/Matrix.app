@@ -1,5 +1,7 @@
 const FEED_URL = "https://gamemonetize.com/feed.php";
-export const FEED_PAGE_SIZE = 500;
+// Le flux accepte de grands lots : 2000 jeux par page réduit fortement le nombre
+// de requêtes nécessaires pour parcourir tout le catalogue.
+export const FEED_PAGE_SIZE = 2000;
 const REQUEST_TIMEOUT_MS = 20000;
 const PAGE_ATTEMPTS = 2;
 
@@ -176,5 +178,6 @@ export async function syncCatalogChunk(base44, { startPage = 1, pages = 8 } = {}
   }
 
   const { created, updated } = await upsertGames(base44, collected);
-  return { fetched: collected.length, created, updated, lastPage, complete };
+  // advanced = au moins une page du flux a réellement été lue (sinon le flux a refusé).
+  return { fetched: collected.length, created, updated, lastPage, complete, advanced: lastPage >= startPage };
 }

@@ -1,9 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { waitUntil } from "base44:runtime";
 import { syncCatalogChunk } from "../../shared/nexusCatalog.ts";
 
 const STATE_KEY = "nexus-catalog-sync";
-const SYNC_INTERVAL_MS = 5 * 60 * 1000;
 const BOOTSTRAP_PAGES = 8;
 const BACKGROUND_PAGES = 8;
 const REFRESH_PAGES = 2;
@@ -35,17 +33,18 @@ async function readState(base44) {
   try {
     const rows = await base44.asServiceRole.entities.GameCatalogCache.filter({ key: STATE_KEY }, null, 1);
     const row = Array.isArray(rows) ? rows[0] : rows?.items?.[0];
-    if (!row) return { id: null, fetched_at: 0, sync_page: 1, complete: false, total: 0 };
+    if (!row) return { id: null, fetched_at: 0, sync_page: 1, complete: false, total: 0, stall_count: 0 };
     return {
       id: row.id,
       fetched_at: Date.parse(row.fetched_at) || 0,
       sync_page: Number(row.sync_page) || 1,
       complete: Boolean(row.complete),
       total: Number(row.total) || 0,
+      stall_count: Number(row.stall_count) || 0,
     };
   } catch (error) {
     console.warn(`[gameCatalog] etat de synchronisation illisible: ${error?.message || error}`);
-    return { id: null, fetched_at: 0, sync_page: 1, complete: false, total: 0 };
+    return { id: null, fetched_at: 0, sync_page: 1, complete: false, total: 0, stall_count: 0 };
   }
 }
 
@@ -59,6 +58,7 @@ async function saveState(base44, state) {
       fetched_at: new Date(state.fetched_at || Date.now()).toISOString(),
       sync_page: Number(state.sync_page) || 1,
       complete: Boolean(state.complete),
+      stall_count: Number(state.stall_count) || 0,
     };
     if (state.id) {
       await entities.update(state.id, payload);
@@ -77,10 +77,12 @@ async function saveState(base44, state) {
  * Le verrou (fetched_at) est posé avant l'appel réseau pour éviter
  * deux synchronisations simultanées.
  */
-async function runSync(base44, pages, startPage) {
+async function runSync(base44, pages, startPage, full = false) {
   const state = await readState(base44);
   const from = startPage || state.sync_page || 1;
-  const chunkSize = state.complete && !startPage ? Math.min(pages, REFRESH_PAGES) : pages;
+  // Mode complet (passe mensuelle) : on enchaîne toutes les pages restantes,
+  // y compris lors d'une nouvelle passe sur un catalogue déjà complet.
+  const chunkSize = full ? pages : state.complete && !startPage ? Math.min(pages, REFRESH_PAGES) : pages;
 
   const lockId = await saveState(base44, {
     id: state.id,
@@ -88,23 +90,40 @@ async function runSync(base44, pages, startPage) {
     sync_page: from,
     complete: state.complete,
     total: state.total,
+    stall_count: state.stall_count,
   });
 
   try {
     const result = await syncCatalogChunk(base44, { startPage: from, pages: chunkSize });
+    const advanced = result.lastPage >= from;
+    const stallCount = advanced ? 0 : (state.stall_count || 0) + 1;
     const total = await base44.asServiceRole.entities.NexusCatalogGame.count();
+    const nextPage = result.complete ? 1 : result.lastPage + 1;
     await saveState(base44, {
       id: lockId || state.id,
       fetched_at: Date.now(),
-      sync_page: result.complete ? 1 : result.lastPage + 1,
+      sync_page: nextPage,
       complete: result.complete,
       total,
+      stall_count: stallCount,
     });
     console.log(`[gameCatalog] pages ${from}-${result.lastPage}: ${result.created} créés, ${result.updated} mis à jour, total ${total}`);
-    return result;
+    return { ...result, advanced, stall_count: stallCount, next_page: nextPage, total };
   } catch (error) {
     console.error(`[gameCatalog] synchronisation interrompue: ${error?.message || error}`);
-    return null;
+    const stallCount = (state.stall_count || 0) + 1;
+    await saveState(base44, {
+      id: lockId || state.id,
+      fetched_at: Date.now(),
+      sync_page: from,
+      complete: state.complete,
+      total: state.total,
+      stall_count: stallCount,
+    });
+    return {
+      fetched: 0, created: 0, updated: 0, lastPage: from - 1,
+      complete: false, advanced: false, stall_count: stallCount, next_page: from,
+    };
   }
 }
 
@@ -139,8 +158,11 @@ export default async function (req) {
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
       if (user.role !== "admin") return Response.json({ error: "Forbidden" }, { status: 403 });
 
-      const pages = Math.min(Math.max(Number(body.pages) || BACKGROUND_PAGES, 1), 20);
-      const result = await runSync(base44, pages);
+      // full = passe mensuelle : toutes les pages restantes, sans limite de rafraîchissement.
+      const full = body.full === true;
+      const maxPages = full ? 60 : 20;
+      const pages = Math.min(Math.max(Number(body.pages) || BACKGROUND_PAGES, 1), maxPages);
+      const result = await runSync(base44, pages, null, full);
       const total = await base44.asServiceRole.entities.NexusCatalogGame.count();
       return Response.json({ ok: Boolean(result), result, total });
     }
@@ -152,12 +174,9 @@ export default async function (req) {
       // Premier appel : on remplit immédiatement une première tranche du catalogue.
       await runSync(base44, BOOTSTRAP_PAGES, 1);
       stored = await base44.asServiceRole.entities.NexusCatalogGame.count();
-    } else {
-      const state = await readState(base44);
-      if (Date.now() - state.fetched_at > SYNC_INTERVAL_MS) {
-        waitUntil(runSync(base44, BACKGROUND_PAGES));
-      }
     }
+    // Le rafraîchissement régulier est assuré uniquement par la synchronisation
+    // mensuelle (workflow planifié) : plus aucune synchronisation à la visite.
 
     if (stored === 0) {
       return Response.json({ games: [], total: 0, has_more: false, next_cursor: null, error: "Catalogue indisponible" });

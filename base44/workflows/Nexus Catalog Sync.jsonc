@@ -3,30 +3,669 @@
     "document": {
       "dsl": "1.0.0",
       "name": "nexus_catalog_sync",
-      "version": "1.0",
+      "version": "1.2",
       "namespace": "base44"
     },
     "do": [
       {
-        "sync_catalog": {
+        "sync_1": {
           "call": "invoke_backend_function",
           "with": {
             "function_name": "gameCatalog",
             "args": {
               "action": "sync",
-              "pages": 8
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_1",
+          "x-base44": {
+            "title": "Tranche 1",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_1": {
+          "switch": [
+            {
+              "when": "${ .sync_1.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_1.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_1.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_1"
+            }
+          ]
+        }
+      },
+      {
+        "wait_1": {
+          "wait": "PT1M",
+          "then": "sync_2",
+          "x-base44": {
+            "title": "Pause avant la tranche 2"
+          }
+        }
+      },
+      {
+        "sync_2": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_2",
+          "x-base44": {
+            "title": "Tranche 2",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_2": {
+          "switch": [
+            {
+              "when": "${ .sync_2.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_2.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_2.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_2"
+            }
+          ]
+        }
+      },
+      {
+        "wait_2": {
+          "wait": "PT1M",
+          "then": "sync_3",
+          "x-base44": {
+            "title": "Pause avant la tranche 3"
+          }
+        }
+      },
+      {
+        "sync_3": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_3",
+          "x-base44": {
+            "title": "Tranche 3",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_3": {
+          "switch": [
+            {
+              "when": "${ .sync_3.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_3.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_3.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_3"
+            }
+          ]
+        }
+      },
+      {
+        "wait_3": {
+          "wait": "PT1M",
+          "then": "sync_4",
+          "x-base44": {
+            "title": "Pause avant la tranche 4"
+          }
+        }
+      },
+      {
+        "sync_4": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_4",
+          "x-base44": {
+            "title": "Tranche 4",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_4": {
+          "switch": [
+            {
+              "when": "${ .sync_4.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_4.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_4.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_4"
+            }
+          ]
+        }
+      },
+      {
+        "wait_4": {
+          "wait": "PT1M",
+          "then": "sync_5",
+          "x-base44": {
+            "title": "Pause avant la tranche 5"
+          }
+        }
+      },
+      {
+        "sync_5": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_5",
+          "x-base44": {
+            "title": "Tranche 5",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_5": {
+          "switch": [
+            {
+              "when": "${ .sync_5.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_5.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_5.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_5"
+            }
+          ]
+        }
+      },
+      {
+        "wait_5": {
+          "wait": "PT1M",
+          "then": "sync_6",
+          "x-base44": {
+            "title": "Pause avant la tranche 6"
+          }
+        }
+      },
+      {
+        "sync_6": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_6",
+          "x-base44": {
+            "title": "Tranche 6",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_6": {
+          "switch": [
+            {
+              "when": "${ .sync_6.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_6.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_6.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_6"
+            }
+          ]
+        }
+      },
+      {
+        "wait_6": {
+          "wait": "PT1M",
+          "then": "sync_7",
+          "x-base44": {
+            "title": "Pause avant la tranche 7"
+          }
+        }
+      },
+      {
+        "sync_7": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_7",
+          "x-base44": {
+            "title": "Tranche 7",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_7": {
+          "switch": [
+            {
+              "when": "${ .sync_7.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_7.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_7.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_7"
+            }
+          ]
+        }
+      },
+      {
+        "wait_7": {
+          "wait": "PT1M",
+          "then": "sync_8",
+          "x-base44": {
+            "title": "Pause avant la tranche 8"
+          }
+        }
+      },
+      {
+        "sync_8": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_8",
+          "x-base44": {
+            "title": "Tranche 8",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_8": {
+          "switch": [
+            {
+              "when": "${ .sync_8.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_8.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_8.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_8"
+            }
+          ]
+        }
+      },
+      {
+        "wait_8": {
+          "wait": "PT1M",
+          "then": "sync_9",
+          "x-base44": {
+            "title": "Pause avant la tranche 9"
+          }
+        }
+      },
+      {
+        "sync_9": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_9",
+          "x-base44": {
+            "title": "Tranche 9",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_9": {
+          "switch": [
+            {
+              "when": "${ .sync_9.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_9.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_9.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_9"
+            }
+          ]
+        }
+      },
+      {
+        "wait_9": {
+          "wait": "PT1M",
+          "then": "sync_10",
+          "x-base44": {
+            "title": "Pause avant la tranche 10"
+          }
+        }
+      },
+      {
+        "sync_10": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_10",
+          "x-base44": {
+            "title": "Tranche 10",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_10": {
+          "switch": [
+            {
+              "when": "${ .sync_10.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_10.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_10.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_10"
+            }
+          ]
+        }
+      },
+      {
+        "wait_10": {
+          "wait": "PT1M",
+          "then": "sync_11",
+          "x-base44": {
+            "title": "Pause avant la tranche 11"
+          }
+        }
+      },
+      {
+        "sync_11": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
+            }
+          },
+          "then": "check_11",
+          "x-base44": {
+            "title": "Tranche 11",
+            "description": "Pages suivantes du flux"
+          }
+        }
+      },
+      {
+        "check_11": {
+          "switch": [
+            {
+              "when": "${ .sync_11.ok == false }",
+              "then": "end",
+              "x-base44": {
+                "title": "Synchronisation en erreur"
+              }
+            },
+            {
+              "when": "${ .sync_11.result.complete == true }",
+              "then": "end",
+              "x-base44": {
+                "title": "Catalogue complet"
+              }
+            },
+            {
+              "when": "${ .sync_11.result.stall_count >= 5 }",
+              "then": "end",
+              "x-base44": {
+                "title": "Flux indisponible"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "wait_11"
+            }
+          ]
+        }
+      },
+      {
+        "wait_11": {
+          "wait": "PT1M",
+          "then": "sync_12",
+          "x-base44": {
+            "title": "Pause avant la tranche 12"
+          }
+        }
+      },
+      {
+        "sync_12": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 6,
+              "full": true
             }
           },
           "then": "end",
           "x-base44": {
-            "title": "Synchroniser le catalogue",
-            "description": "R\u00e9cup\u00e8re la tranche suivante du flux de jeux"
+            "title": "Tranche 12",
+            "description": "Derni\u00e8re tranche de la passe mensuelle"
           }
         }
       }
     ]
   },
-  "description": "Synchronise en continu le catalogue Nexus Game (flux GameDistribution/GameMonetize) par tranches de pages, avec reprise automatique et sans doublon.",
+  "description": "Passe mensuelle compl\u00e8te du catalogue Nexus Game (flux GameDistribution/GameMonetize) : encha\u00eene les tranches de pages jusqu'\u00e0 la fin du flux, sans doublon et avec reprise automatique.",
   "name": "Nexus Catalog Sync",
   "trigger": {
     "condition": null,
@@ -34,7 +673,7 @@
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "*/5 * * * *",
+      "cron_expression": "0 3 1 * *",
       "one_time_date": null,
       "timezone": "UTC",
       "interval_value": null,

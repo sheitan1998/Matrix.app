@@ -33,6 +33,11 @@
       "type": "boolean",
       "default": false,
       "description": "Le flux a ete parcouru jusqu'a la derniere page"
+    },
+    "stall_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Tranches consecutives sans progression (arret de securite de la synchronisation mensuelle)"
     }
   },
   "required": [
