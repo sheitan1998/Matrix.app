@@ -1,11 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { createResponseCache } from "./responseCache.js";
 
 const SITE_URL = "https://matrix-hub.app";
-// 5 000 URLs par fichier : une seule requete base (limite serveur) et une reponse
-// d'environ 400 Ko, telechargee en ~1 s meme quand Googlebot demande tout en parallele.
 const URLS_PER_FILE = 5000;
 const QUERY_LIMIT = 5000;
-const MAX_ATTEMPTS = 3;
+const readCached = createResponseCache();
 
 function escapeXml(value) {
   return String(value)
@@ -16,25 +15,25 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
-function xmlResponse(body) {
-  return new Response(body, {
+function xmlResponse(body, req, cache, page) {
+  return new Response(req.method === "HEAD" ? null : body, {
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=3600, stale-if-error=86400",
+      "X-Sitemap-Cache": cache,
+      "X-Sitemap-Page": page,
     },
   });
 }
 
-function urlsetResponse(urls) {
-  return xmlResponse(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`
-  );
+function urlsetXml(urls) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 }
 
 /** Index maximal du catalogue : sert a calculer le nombre de sous-sitemaps. */
 async function readMaxSortIndex(base44) {
-  const page = await base44.asServiceRole.entities.NexusCatalogGame.list({ sort: "-sort_index", limit: 1 });
+  const page = await base44.asServiceRole.entities.NexusCatalogGame.list({ sort: "-sort_index", limit: 1, fields: ["sort_index"] });
   const value = Number((page?.items || [])[0]?.sort_index);
   return Number.isFinite(value) ? value : 0;
 }
@@ -55,29 +54,17 @@ async function buildIndex(base44) {
     );
   }
 
-  return xmlResponse(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</sitemapindex>`
-  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</sitemapindex>`;
 }
 
-/** Une tranche du catalogue, avec reprise sur erreur temporaire (429 / reseau). */
+/** Ne lit que les métadonnées nécessaires, jamais les descriptions et médias. */
 async function fetchSlice(base44, start, end, cursor) {
-  const options = { limit: QUERY_LIMIT, sort: "sort_index" };
+  const options = { limit: QUERY_LIMIT, sort: "sort_index", fields: ["slug", "sort_index"] };
   if (cursor) options.cursor = cursor;
-
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-    try {
-      return await base44.asServiceRole.entities.NexusCatalogGame.filter(
-        { sort_index: { $gte: start, $lte: end } },
-        options
-      );
-    } catch (error) {
-      if (attempt === MAX_ATTEMPTS) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
-    }
-  }
-
-  return null;
+  return await base44.asServiceRole.entities.NexusCatalogGame.filter(
+    { sort_index: { $gte: start, $lte: end } },
+    options
+  );
 }
 
 /** Une tranche de catalogue : 5 000 URLs maximum, une seule requete. */
@@ -104,22 +91,39 @@ async function buildPage(base44, page) {
     cursor = result.next_cursor;
   }
 
-  return urlsetResponse(urls);
+  return urlsetXml(urls);
 }
 
 export default async function (req) {
+  const startedAt = Date.now();
+  let key = "index";
   try {
-    const base44 = createClientFromRequest(req);
-    const requested = new URL(req.url).searchParams.get("page");
-
-    // Sans parametre : index sitemap (soumis a Google Search Console).
-    if (!requested) return await buildIndex(base44);
-
-    const page = Number.parseInt(requested, 10);
-    if (!Number.isFinite(page) || page < 1) return urlsetResponse([]);
-
-    return await buildPage(base44, page);
+    // GET/HEAD publics : query string. POST SDK : même page via le payload.
+    const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+    const requested = new URL(req.url).searchParams.get("page") ?? body?.page;
+    const page = requested == null || requested === "" ? null : Number(requested);
+    if (page !== null && (!/^\d+$/.test(String(requested)) || !Number.isSafeInteger(page) || page < 1)) {
+      return Response.json({ error: "page must be a positive integer" }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    key = page === null ? "index" : String(page);
+    const result = await readCached(key, async () => {
+      // Lecture volontairement publique de métadonnées du catalogue public uniquement.
+      // Aucun appel auth.me() et aucune donnée utilisateur.
+      const base44 = createClientFromRequest(req);
+      return page === null ? await buildIndex(base44) : await buildPage(base44, page);
+    });
+    if (result.error) {
+      console.warn(JSON.stringify({ event: "sitemapGames.stale", page: key, upstream_status: Number(result.error?.status || result.error?.response?.status || 500), message: result.error?.message }));
+    }
+    console.info(JSON.stringify({ event: "sitemapGames.response", method: req.method, page: key, status: 200, cache: result.cache, duration_ms: Date.now() - startedAt }));
+    return xmlResponse(result.body, req, result.cache, key);
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    const upstreamStatus = Number(error?.status || error?.response?.status);
+    const status = Number.isInteger(upstreamStatus) && upstreamStatus >= 400 && upstreamStatus <= 599 ? upstreamStatus : 500;
+    console.error(JSON.stringify({ event: "sitemapGames.error", method: req.method, page: key, status, upstream_status: Number.isFinite(upstreamStatus) ? upstreamStatus : null, message: error?.message || String(error), duration_ms: Date.now() - startedAt }));
+    const headers = { "Cache-Control": "no-store" };
+    if (status === 429 || status === 503) headers["Retry-After"] = "60";
+    // Ne jamais déguiser un échec en sitemap vide avec HTTP 200.
+    return Response.json({ error: "Sitemap temporarily unavailable" }, { status, headers });
   }
 }
