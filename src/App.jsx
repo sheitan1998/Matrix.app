@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ParamRedirect from '@/components/ParamRedirect';
 import RouteSEO from '@/components/seo/RouteSEO';
+import MatrixPreloader from '@/components/preloader/MatrixPreloader';
 import ImageAltEnforcer from '@/components/seo/ImageAltEnforcer';
 import LanguageBridge from '@/components/profile/LanguageBridge';
 import AuthGate from '@/components/AuthGate';
@@ -165,11 +166,8 @@ const AuthenticatedApp = () => {
   }, []);
 
   if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background">
-        <div className="w-9 h-9 border-4 border-secondary border-t-primary rounded-full animate-spin"></div>
-      </div>
-    );
+    // L'écran de chargement Matrix Hub couvre l'arrivée : plus de spinner intermédiaire.
+    return <div className="fixed inset-0 bg-background" />;
   }
 
   return (
@@ -352,6 +350,7 @@ function App() {
         <Router>
           <AuthenticatedApp />
         </Router>
+        <MatrixPreloader />
         <Toaster />
         <SonnerToaster theme="dark" position="bottom-right" richColors />
       </QueryClientProvider>
