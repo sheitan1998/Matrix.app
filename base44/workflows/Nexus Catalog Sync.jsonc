@@ -1,0 +1,48 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "nexus_catalog_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_catalog": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gameCatalog",
+            "args": {
+              "action": "sync",
+              "pages": 8
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Synchroniser le catalogue",
+            "description": "R\u00e9cup\u00e8re la tranche suivante du flux de jeux"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Synchronise en continu le catalogue Nexus Game (flux GameDistribution/GameMonetize) par tranches de pages, avec reprise automatique et sans doublon.",
+  "name": "Nexus Catalog Sync",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

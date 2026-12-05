@@ -1,0 +1,139 @@
+{
+  "name": "NexusCatalogGame",
+  "type": "object",
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "description": "Identifiant du jeu dans le flux GameMonetize/GameDistribution (cle d'unicite)"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Slug URL unique de la page dediee (/nexus-game/:slug)"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "instructions": {
+      "type": "string",
+      "description": "Commandes et instructions fournies par le jeu"
+    },
+    "url": {
+      "type": "string",
+      "description": "URL de l'iframe du jeu"
+    },
+    "thumb": {
+      "type": "string",
+      "description": "Image de couverture du jeu"
+    },
+    "category": {
+      "type": "string"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "landscape",
+        "portrait"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "landscape"
+    },
+    "compatibility": {
+      "type": "string",
+      "enum": [
+        "desktop",
+        "mobile"
+      ],
+      "enumColors": [
+        "gray",
+        "green"
+      ],
+      "default": "desktop"
+    },
+    "duration": {
+      "type": "string",
+      "enum": [
+        "short",
+        "long"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue"
+      ],
+      "default": "long"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "default": "easy"
+    },
+    "width": {
+      "type": "number",
+      "default": 0
+    },
+    "height": {
+      "type": "number",
+      "default": 0
+    },
+    "sort_index": {
+      "type": "number",
+      "default": 0,
+      "description": "Position du jeu dans le flux (0 = plus recent / populaire)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "external_id",
+    "slug",
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

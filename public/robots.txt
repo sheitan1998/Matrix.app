@@ -22,8 +22,6 @@ Disallow: /market
 Disallow: /recherche-joueur
 Disallow: /recherche-createur
 Disallow: /playlists
-Disallow: /video-studio
-Disallow: /outils
 
 # Authentification
 Disallow: /login

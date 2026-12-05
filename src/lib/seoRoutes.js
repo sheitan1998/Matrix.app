@@ -111,6 +111,16 @@ const ROUTES = {
     description:
       "Posez vos questions à Matrix AI : conseils de jeu, idées de contenu, aide à la rédaction de descriptions et réponses rapides pour la communauté gaming.",
   },
+  "/outils": {
+    title: "Outils en ligne gratuits : calculatrice, PDF, code | Matrix Hub",
+    description:
+      "Utilisez gratuitement les outils Matrix Hub sans installation : calculatrice scientifique, convertisseur d'unités et de devises, tableur, éditeur de code, PDF, générateur de hash et test de connexion.",
+  },
+  "/video-studio": {
+    title: "Montage vidéo en ligne gratuit — éditeur vidéo | Matrix Hub",
+    description:
+      "Montez vos vidéos directement dans le navigateur avec Matrix Hub : timeline, clips, effets, éditeur photo intégré et export, sans logiciel à installer.",
+  },
   "/shorts": {
     title: "Shorts gaming : vidéos verticales de la communauté | Matrix Hub",
     description:
@@ -177,8 +187,6 @@ const NOINDEX_PREFIXES = [
   "/recherche-joueur",
   "/recherche-createur",
   "/playlists",
-  "/outils",
-  "/video-studio",
   "/subscriptions",
   "/trending",
   "/watch",
@@ -267,6 +275,13 @@ function resolveDynamic(parts) {
     return {
       title: `${game} — boutique, quêtes et succès | Matrix Hub`,
       description: `Base de données ${game} sur Matrix Hub : boutique en jeu, quêtes, collections et succès alimentés par des données publiques.`,
+    };
+  }
+  if (parts[0] === "nexus-game" && parts[1]) {
+    const name = titleize(parts[1].replace(/-\d+$/, ""));
+    return {
+      title: `${name} — jouer en ligne gratuitement | Matrix Hub`,
+      description: `Jouez à ${name} gratuitement sur Matrix Hub : lecteur intégré, commandes audio et jeux similaires du catalogue Nexus Game.`,
     };
   }
   if (parts[0] === "servers" && parts[1]) {

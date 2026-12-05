@@ -4,29 +4,40 @@
   "properties": {
     "key": {
       "type": "string",
-      "description": "Identifiant du cache (ex: nexus-game-catalog)"
+      "description": "Identifiant du cache (ex: nexus-catalog-sync)"
     },
     "games_json": {
       "type": "string",
-      "description": "Dernier catalogue valide (tableau de jeux serialise en JSON)"
+      "description": "Ancien catalogue serialise (conserve pour compatibilite)"
     },
     "total": {
       "type": "number",
       "default": 0,
-      "description": "Nombre de jeux dans le catalogue sauvegarde"
+      "description": "Nombre de jeux synchronises"
     },
     "source": {
       "type": "string",
-      "default": "public-feed",
-      "description": "Origine du catalogue"
+      "default": "gamemonetize-feed"
     },
     "fetched_at": {
       "type": "string",
       "format": "date-time",
-      "description": "Date de la derniere recuperation reussie du flux"
+      "description": "Date de la derniere synchronisation (ou du verrou de synchronisation)"
+    },
+    "sync_page": {
+      "type": "number",
+      "default": 1,
+      "description": "Prochaine page du flux a recuperer (1 = reprise au debut)"
+    },
+    "complete": {
+      "type": "boolean",
+      "default": false,
+      "description": "Le flux a ete parcouru jusqu'a la derniere page"
     }
   },
-  "required": ["key"],
+  "required": [
+    "key"
+  ],
   "rls": {
     "read": {
       "user_condition": {

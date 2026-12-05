@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, User, ShoppingBag, Gamepad2, Loader2, RefreshCw, SearchX } from "lucide-react";
+import { ArrowLeft, Gamepad2, Loader2, RefreshCw, SearchX } from "lucide-react";
 import CasinoToken from "@/components/casino/CasinoToken";
 import useCasinoCoins from "@/hooks/useCasinoCoins";
 import { formatBet } from "@/components/casino/slotThemes";
@@ -11,7 +11,6 @@ import NexusFeaturedGames from "@/components/nexus/catalogue/NexusFeaturedGames"
 import NexusCategoryRow from "@/components/nexus/catalogue/NexusCategoryRow";
 import NexusGameCard from "@/components/nexus/catalogue/NexusGameCard";
 import NexusFilters from "@/components/nexus/catalogue/NexusFilters";
-import NexusGamePlayer from "@/components/nexus/catalogue/NexusGamePlayer";
 import NexusArcadePlayer from "@/components/nexus/catalogue/NexusArcadePlayer";
 import SeoContentBlock from "@/components/seo/SeoContentBlock";
 
@@ -26,7 +25,6 @@ export default function NexusGame() {
 
   const catalog = useGameCatalog();
   const [balance, setBalance, refreshBalance] = useCasinoCoins();
-  const [selectedGame, setSelectedGame] = useState(null);
   const [arcadeGame, setArcadeGame] = useState(null);
 
   useEffect(() => {
@@ -128,8 +126,8 @@ export default function NexusGame() {
               <Gamepad2 className="w-4 h-4" style={{ color: "#a855f7" }} />
               <h2 className="text-xs font-black tracking-wider uppercase text-white">Catalogue de jeux</h2>
               <span className="ml-auto text-[10px] text-white/40">
-                {catalog.filtered.length}
-                {catalog.filtered.length !== catalog.total ? ` / ${catalog.total}` : ""} jeu{catalog.filtered.length !== 1 ? "x" : ""}
+                {catalog.games.length}
+                {catalog.games.length !== catalog.total ? ` / ${catalog.total}` : ""} jeu{catalog.games.length !== 1 ? "x" : ""}
               </span>
             </div>
 
@@ -154,7 +152,7 @@ export default function NexusGame() {
                   Réessayer
                 </button>
               </div> :
-            catalog.filtered.length === 0 ?
+            catalog.games.length === 0 ?
             <div
               className="rounded-xl p-8 text-center"
               style={{ background: "rgba(18,9,28,0.7)", border: "1px dashed rgba(168,85,247,0.25)" }}>
@@ -172,8 +170,8 @@ export default function NexusGame() {
 
             <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-                  {catalog.visibleGames.map((game) =>
-                <NexusGameCard key={game.id} game={game} onPlay={setSelectedGame} />
+                  {catalog.games.map((game) =>
+                <NexusGameCard key={game.id} game={game} />
                 )}
                 </div>
                 {catalog.hasMore &&
@@ -183,7 +181,7 @@ export default function NexusGame() {
                   className="h-10 px-6 rounded-xl text-xs font-black uppercase tracking-wider text-white transition hover:opacity-90 tap-sm"
                   style={{ background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.4)", color: "#e9d5ff" }}>
                   
-                      Afficher plus de jeux
+                      {catalog.loadingMore ? "Chargement..." : "Afficher plus de jeux"}
                     </button>
                   </div>
               }
@@ -219,8 +217,6 @@ export default function NexusGame() {
           } />
         
       </div>
-
-      <NexusGamePlayer game={selectedGame} onClose={() => setSelectedGame(null)} />
 
       <NexusArcadePlayer
         game={arcadeGame}

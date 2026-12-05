@@ -61,6 +61,7 @@ const MarketHome = lazy(() => import('@/pages/marketplace/MarketHome'));
 const MarketSubscription = lazy(() => import('@/pages/marketplace/MarketSubscription'));
 const ListingDetail = lazy(() => import('@/pages/marketplace/ListingDetail'));
 const NexusGame = lazy(() => import('@/pages/NexusGame'));
+const NexusGameDetail = lazy(() => import('@/pages/nexus/NexusGameDetail'));
 const Prospecteurs = lazy(() => import('@/pages/prospecteurs/Prospecteurs'));
 const BestCreator = lazy(() => import('@/pages/prospecteurs/BestCreator'));
 const CategoryServers = lazy(() => import('@/pages/prospecteurs/CategoryServers'));
@@ -258,6 +259,7 @@ const AuthenticatedApp = () => {
           {/* Consultation libre sans connexion */}
           <Route path="/video-studio" element={<VideoStudio />} />
           <Route path="/nexus-game" element={<NexusGame />} />
+          <Route path="/nexus-game/:gameSlug" element={<NexusGameDetail />} />
           <Route path="/casino" element={<NexusGameRedirect />} />
           <Route path="/roulette" element={<Navigate to="/nexus-game?game=roulette" replace />} />
           <Route path="/outils" element={<Outils />} />

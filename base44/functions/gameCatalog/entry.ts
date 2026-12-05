@@ -1,220 +1,200 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { waitUntil } from "base44:runtime";
+import { syncCatalogChunk } from "../../shared/nexusCatalog.ts";
 
-const FEED_URL = "https://gamemonetize.com/feed.php";
-const MAX_PAGES = 40;
-const BATCH_SIZE = 4;
+const STATE_KEY = "nexus-catalog-sync";
+const SYNC_INTERVAL_MS = 5 * 60 * 1000;
+const BOOTSTRAP_PAGES = 8;
+const BACKGROUND_PAGES = 8;
+const REFRESH_PAGES = 2;
 const PAGE_SIZE = 48;
-const CACHE_TTL_MS = 15 * 60 * 1000;
-const PAGE_TIMEOUT_MS = 8000;
-const PAGE_ATTEMPTS = 2;
-const RETRY_DELAY_MS = 400;
-const CACHE_KEY = "nexus-game-catalog";
 
-let cache = { at: 0, games: [], source: "public-feed" };
+const toClient = (row) => ({
+  id: row.id,
+  external_id: row.external_id,
+  slug: row.slug,
+  title: row.title,
+  description: row.description || "",
+  instructions: row.instructions || "",
+  url: row.url,
+  thumb: row.thumb || "",
+  category: row.category || "Casual",
+  categories: row.categories || [],
+  tags: row.tags || [],
+  format: row.format || "landscape",
+  compatibility: row.compatibility || "desktop",
+  duration: row.duration || "long",
+  difficulty: row.difficulty || "easy",
+  width: row.width || 0,
+  height: row.height || 0,
+});
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Une page vide ou invalide signifie la fin du flux ; une erreur réseau/HTTP est remontée après un réessai court.
-async function fetchPage(page) {
-  let lastError;
-  for (let attempt = 1; attempt <= PAGE_ATTEMPTS; attempt++) {
-    try {
-      const response = await fetch(`${FEED_URL}?format=0&num=${PAGE_SIZE}&page=${page}`, {
-        signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
-        headers: { "User-Agent": "MATRIX-NexusGame/1.0" },
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      lastError = error;
-      console.warn(`[gameCatalog] page ${page} tentative ${attempt}/${PAGE_ATTEMPTS} échouée: ${error?.message || error}`);
-      if (attempt < PAGE_ATTEMPTS) await sleep(RETRY_DELAY_MS * attempt);
-    }
-  }
-  throw lastError;
-}
-
-// Cache persistant (entité) : survit aux cold starts, utilisé si le flux live échoue.
-async function loadPersistedCache(base44) {
+async function readState(base44) {
   try {
-    const rows = await base44.asServiceRole.entities.GameCatalogCache.filter({ key: CACHE_KEY }, null, 1);
+    const rows = await base44.asServiceRole.entities.GameCatalogCache.filter({ key: STATE_KEY }, null, 1);
     const row = Array.isArray(rows) ? rows[0] : rows?.items?.[0];
-    if (!row?.games_json) return null;
-    const games = JSON.parse(row.games_json);
-    if (!Array.isArray(games) || !games.length) return null;
-    return { id: row.id, games, at: Date.parse(row.fetched_at) || 0, source: row.source || "public-feed" };
+    if (!row) return { id: null, fetched_at: 0, sync_page: 1, complete: false, total: 0 };
+    return {
+      id: row.id,
+      fetched_at: Date.parse(row.fetched_at) || 0,
+      sync_page: Number(row.sync_page) || 1,
+      complete: Boolean(row.complete),
+      total: Number(row.total) || 0,
+    };
   } catch (error) {
-    console.error(`[gameCatalog] lecture du cache persistant impossible: ${error?.message || error}`);
-    return null;
+    console.warn(`[gameCatalog] etat de synchronisation illisible: ${error?.message || error}`);
+    return { id: null, fetched_at: 0, sync_page: 1, complete: false, total: 0 };
   }
 }
 
-async function savePersistedCache(base44, games, at) {
+async function saveState(base44, state) {
   try {
     const entities = base44.asServiceRole.entities.GameCatalogCache;
-    const rows = await entities.filter({ key: CACHE_KEY }, null, 1);
-    const existing = Array.isArray(rows) ? rows[0] : rows?.items?.[0];
     const payload = {
-      key: CACHE_KEY,
-      games_json: JSON.stringify(games),
-      total: games.length,
-      source: "public-feed",
-      fetched_at: new Date(at).toISOString(),
+      key: STATE_KEY,
+      total: Number(state.total) || 0,
+      source: "gamemonetize-feed",
+      fetched_at: new Date(state.fetched_at || Date.now()).toISOString(),
+      sync_page: Number(state.sync_page) || 1,
+      complete: Boolean(state.complete),
     };
-    if (existing?.id) await entities.update(existing.id, payload);
-    else await entities.create(payload);
+    if (state.id) {
+      await entities.update(state.id, payload);
+      return state.id;
+    }
+    const created = await entities.create(payload);
+    return created?.id || null;
   } catch (error) {
-    console.error(`[gameCatalog] écriture du cache persistant impossible: ${error?.message || error}`);
+    console.warn(`[gameCatalog] etat de synchronisation non enregistre: ${error?.message || error}`);
+    return state.id || null;
   }
 }
 
-const CATEGORY_RULES = [
-  { key: "Action", words: ["action", "shoot", "shooter", "fight", "combat", "battle", "war", "zombie", "ninja", "survival"] },
-  { key: "Aventure", words: ["adventure", "rpg", "quest", "explore", "platform"] },
-  { key: "Course", words: ["racing", "race", "car", "driving", "driver", "moto", "bike", "truck"] },
-  { key: "Sport", words: ["sport", "soccer", "football", "basket", "golf", "tennis", "pool", "boxing"] },
-  { key: "Puzzle", words: ["puzzle", "match", "mahjong", "block", "jigsaw", "bubble", "tile"] },
-  { key: "Arcade", words: ["arcade", "retro", "classic", "runner", "endless", "flyer", "stack"] },
-  { key: "Stratégie", words: ["strategy", "tower", "defense", "defence", "management", "empire", "war"] },
-  { key: "Simulation", words: ["simulation", "simulator", "farm", "life", "build", "city", "tycoon"] },
-  { key: "Casual", words: ["casual", "clicker", "idle", "girls", "cooking", "dress", "makeover", "hyper"] },
-  { key: "Réflexion", words: ["brain", "logic", "quiz", "trivia", "math", "memory", "thinking"] },
-  { key: "Multijoueur", words: ["multiplayer", "multi player", "2 player", "2player", ".io", "io game", "duo"] },
-];
+/**
+ * Récupère une tranche du flux puis enregistre la position suivante.
+ * Le verrou (fetched_at) est posé avant l'appel réseau pour éviter
+ * deux synchronisations simultanées.
+ */
+async function runSync(base44, pages, startPage) {
+  const state = await readState(base44);
+  const from = startPage || state.sync_page || 1;
+  const chunkSize = state.complete && !startPage ? Math.min(pages, REFRESH_PAGES) : pages;
 
-function deriveCategories(text) {
-  return CATEGORY_RULES.filter((rule) => rule.words.some((word) => text.includes(word))).map((rule) => rule.key);
-}
+  const lockId = await saveState(base44, {
+    id: state.id,
+    fetched_at: Date.now(),
+    sync_page: from,
+    complete: state.complete,
+    total: state.total,
+  });
 
-function normalize(game) {
-  const tags = String(game.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean);
-  const category = game.category || "Casual";
-  const text = `${game.title || ""} ${category} ${tags.join(" ")}`.toLowerCase();
-  const width = Number(game.width) || 0;
-  const height = Number(game.height) || 0;
-
-  const shortGame = ["casual", "arcade", "clicker", "cooking", "girls", "puzzle"].some((word) => text.includes(word));
-  const hardGame = ["shoot", "battle", "survival", "war", "racing", "boss"].some((word) => text.includes(word));
-  const mediumGame = ["puzzle", "strategy", "logic", "brain", "tower"].some((word) => text.includes(word));
-
-  return {
-    id: String(game.id),
-    title: game.title || "Jeu sans titre",
-    description: String(game.description || "").slice(0, 320),
-    instructions: String(game.instructions || "").slice(0, 300),
-    url: game.url,
-    thumb: game.thumb,
-    category,
-    tags: tags.slice(0, 6),
-    categories: Array.from(new Set([category, ...deriveCategories(text)])),
-    width,
-    height,
-    format: height > width ? "portrait" : "landscape",
-    compatibility: height > width ? "mobile" : "desktop",
-    duration: shortGame ? "short" : "long",
-    difficulty: hardGame ? "hard" : mediumGame ? "medium" : "easy",
-  };
+  try {
+    const result = await syncCatalogChunk(base44, { startPage: from, pages: chunkSize });
+    const total = await base44.asServiceRole.entities.NexusCatalogGame.count();
+    await saveState(base44, {
+      id: lockId || state.id,
+      fetched_at: Date.now(),
+      sync_page: result.complete ? 1 : result.lastPage + 1,
+      complete: result.complete,
+      total,
+    });
+    console.log(`[gameCatalog] pages ${from}-${result.lastPage}: ${result.created} créés, ${result.updated} mis à jour, total ${total}`);
+    return result;
+  } catch (error) {
+    console.error(`[gameCatalog] synchronisation interrompue: ${error?.message || error}`);
+    return null;
+  }
 }
 
 export default async function (req) {
   try {
     const body = await req.json().catch(() => ({}));
-    if (body.action && body.action !== "catalog") {
-      return Response.json({ error: "Unknown action" }, { status: 400 });
-    }
-
-    const cachedResponse = (stale = false) => Response.json({
-      games: cache.games,
-      total: cache.games.length,
-      cached: true,
-      stale,
-      source: cache.source,
-      updated_at: new Date(cache.at).toISOString(),
-    });
-
-    if (!body.refresh && cache.games.length && Date.now() - cache.at < CACHE_TTL_MS) {
-      return cachedResponse();
-    }
-
     const base44 = createClientFromRequest(req);
+    const action = body.action || "catalog";
 
-    // Cold start : on repart du dernier catalogue valide persisté.
-    if (!cache.games.length) {
-      const persisted = await loadPersistedCache(base44);
-      if (persisted) {
-        cache = { at: persisted.at, games: persisted.games, source: persisted.source };
-        if (!body.refresh && Date.now() - cache.at < CACHE_TTL_MS) return cachedResponse();
-      }
-    }
+    if (action === "game") {
+      const slug = String(body.slug || "").trim();
+      if (!slug) return Response.json({ error: "slug is required" }, { status: 400 });
 
-    // Pagination jusqu'à épuisement du flux (et non plus 3 pages fixes = 144 jeux).
-    const seen = new Set();
-    const games = [];
-    let hadError = false;
-    let exhausted = false;
+      const page = await base44.asServiceRole.entities.NexusCatalogGame.filter({ slug }, { limit: 1 });
+      const game = page?.items?.[0];
+      if (!game) return Response.json({ error: "Not found" }, { status: 404 });
 
-    for (let start = 1; start <= MAX_PAGES && !exhausted; start += BATCH_SIZE) {
-      const pageNumbers = Array.from({ length: Math.min(BATCH_SIZE, MAX_PAGES - start + 1) }, (_, i) => start + i);
-      const results = await Promise.allSettled(pageNumbers.map((page) => fetchPage(page)));
+      const similarPage = await base44.asServiceRole.entities.NexusCatalogGame.filter(
+        { category: game.category, slug: { $ne: slug } },
+        { sort: "-sort_index", limit: 8 }
+      );
 
-      const before = games.length;
-      for (const result of results) {
-        if (result.status !== "fulfilled") {
-          hadError = true;
-          console.error(`[gameCatalog] page abandonnée: ${result.reason?.message || result.reason}`);
-          continue;
-        }
-        const batch = result.value;
-        if (batch.length < PAGE_SIZE) exhausted = true;
-        for (const raw of batch) {
-          if (!raw?.id || !raw?.url || seen.has(String(raw.id))) continue;
-          seen.add(String(raw.id));
-          games.push(normalize(raw));
-        }
-      }
-      if (games.length === before && !hadError) exhausted = true;
-    }
-
-    if (!games.length) {
-      if (cache.games.length) {
-        console.error("[gameCatalog] flux live indisponible, catalogue de secours servi (stale)");
-        return cachedResponse(true);
-      }
-      console.error("[gameCatalog] flux live indisponible et aucun cache disponible");
-      return Response.json({ error: "Catalogue indisponible" }, { status: 502 });
-    }
-
-    // Une page en échec ne doit pas faire disparaître des jeux déjà connus.
-    if (hadError) {
-      for (const game of cache.games) {
-        if (!seen.has(game.id)) { seen.add(game.id); games.push(game); }
-      }
-    }
-
-    cache = { at: Date.now(), games, source: "public-feed" };
-    await savePersistedCache(base44, games, cache.at);
-
-    return Response.json({
-      games,
-      total: games.length,
-      cached: false,
-      stale: false,
-      source: cache.source,
-      updated_at: new Date(cache.at).toISOString(),
-    });
-  } catch (error) {
-    console.error(`[gameCatalog] erreur inattendue: ${error?.message || error}`);
-    if (cache.games.length) {
       return Response.json({
-        games: cache.games,
-        total: cache.games.length,
-        cached: true,
-        stale: true,
-        source: cache.source,
-        updated_at: new Date(cache.at).toISOString(),
+        game: toClient(game),
+        similar: (similarPage?.items || []).map(toClient),
       });
     }
+
+    if (action === "sync") {
+      // Synchronisation déclenchée par le workflow planifié (administrateur uniquement).
+      const user = await base44.auth.me().catch((error) => (error.status === 401 ? null : Promise.reject(error)));
+      if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+      if (user.role !== "admin") return Response.json({ error: "Forbidden" }, { status: 403 });
+
+      const pages = Math.min(Math.max(Number(body.pages) || BACKGROUND_PAGES, 1), 20);
+      const result = await runSync(base44, pages);
+      const total = await base44.asServiceRole.entities.NexusCatalogGame.count();
+      return Response.json({ ok: Boolean(result), result, total });
+    }
+
+    if (action !== "catalog") return Response.json({ error: "Unknown action" }, { status: 400 });
+
+    let stored = await base44.asServiceRole.entities.NexusCatalogGame.count();
+    if (stored === 0) {
+      // Premier appel : on remplit immédiatement une première tranche du catalogue.
+      await runSync(base44, BOOTSTRAP_PAGES, 1);
+      stored = await base44.asServiceRole.entities.NexusCatalogGame.count();
+    } else {
+      const state = await readState(base44);
+      if (Date.now() - state.fetched_at > SYNC_INTERVAL_MS) {
+        waitUntil(runSync(base44, BACKGROUND_PAGES));
+      }
+    }
+
+    if (stored === 0) {
+      return Response.json({ games: [], total: 0, has_more: false, next_cursor: null, error: "Catalogue indisponible" });
+    }
+
+    const query = { is_active: true };
+    const category = String(body.category || "Tous");
+    if (category && category !== "Tous") query.categories = { $in: [category] };
+    if (body.format && body.format !== "all") query.format = String(body.format);
+    if (body.compatibility && body.compatibility !== "all") query.compatibility = String(body.compatibility);
+    if (body.duration && body.duration !== "all") query.duration = String(body.duration);
+    if (body.difficulty && body.difficulty !== "all") query.difficulty = String(body.difficulty);
+
+    const search = String(body.search || "").trim().slice(0, 60);
+    if (search) {
+      const rx = { $regex: escapeRegex(search), $options: "i" };
+      query.$or = [{ title: rx }, { tags: rx }];
+    }
+
+    const sort = body.sort === "alpha" ? "title" : "sort_index";
+    const limit = Math.min(Math.max(Number(body.limit) || PAGE_SIZE, 12), 96);
+    const options = { sort, limit };
+    if (body.cursor) options.cursor = String(body.cursor);
+
+    const result = await base44.asServiceRole.entities.NexusCatalogGame.filter(query, options);
+    const items = result?.items || [];
+    const total = await base44.asServiceRole.entities.NexusCatalogGame.count(query);
+
+    return Response.json({
+      games: items.map(toClient),
+      total,
+      stored_total: stored,
+      has_more: Boolean(result?.has_more),
+      next_cursor: result?.next_cursor || null,
+      updated_at: new Date().toISOString(),
+    });
+  } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
 }

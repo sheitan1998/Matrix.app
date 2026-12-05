@@ -15,31 +15,9 @@ export const GAME_CATEGORIES = [
   "Multijoueur",
 ];
 
-const INITIAL_VISIBLE = 24;
-const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
-const REQUEST_TIMEOUT_MS = 20000;
-const RETRY_DELAY_MS = 800;
-const STORAGE_KEY = "nexus-game-catalog:v1";
-
-function readStoredCatalog() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed?.games) || !parsed.games.length) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function storeCatalog(games, updatedAt) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ games, updatedAt }));
-  } catch (err) {
-    console.warn("[useGameCatalog] cache local indisponible:", err?.message || err);
-  }
-}
+const PAGE_SIZE = 48;
+const SEARCH_DEBOUNCE_MS = 400;
+const REQUEST_TIMEOUT_MS = 45000;
 
 function withTimeout(promise, ms) {
   let timer;
@@ -49,125 +27,102 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-async function fetchCatalog(force) {
-  let lastError;
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      const res = await withTimeout(
-        base44.functions.invoke("gameCatalog", { action: "catalog", refresh: force }),
-        REQUEST_TIMEOUT_MS
-      );
-      const data = res?.data || {};
-      if (data.error || !Array.isArray(data.games) || !data.games.length) {
-        throw new Error(data.error || "Réponse catalogue invalide");
-      }
-      return data;
-    } catch (err) {
-      lastError = err;
-      console.warn(`[useGameCatalog] tentative ${attempt}/2 échouée:`, err?.message || err);
-      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-    }
-  }
-  throw lastError;
-}
-
+/**
+ * Catalogue Nexus Game paginé côté serveur : chaque page est une requête
+ * filtrée (catégorie, recherche, format…) et le total vient du serveur.
+ */
 export default function useGameCatalog() {
-  const [initial] = useState(readStoredCatalog);
-  const [games, setGames] = useState(initial?.games || []);
+  const [games, setGames] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [cursor, setCursor] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const [stale, setStale] = useState(Boolean(initial));
+  const [updatedAt, setUpdatedAt] = useState(null);
+
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState("Tous");
   const [sortBy, setSortBy] = useState("popular");
   const [format, setFormat] = useState("all");
   const [compatibility, setCompatibility] = useState("all");
   const [duration, setDuration] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
-  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
-  const [updatedAt, setUpdatedAt] = useState(initial?.updatedAt || null);
-  const gamesRef = useRef(games);
-  const mountedRef = useRef(true);
+
+  const requestRef = useRef(0);
 
   useEffect(() => {
-    gamesRef.current = games;
-  }, [games]);
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  const load = useCallback(async ({ silent = false, force = false } = {}) => {
-    if (!silent) {
-      setLoading(true);
-      setError("");
-    }
-    try {
-      const data = await fetchCatalog(force);
-      if (!mountedRef.current) return;
-      setError("");
-      setGames(data.games);
-      setStale(Boolean(data.stale));
-      setUpdatedAt(data.updated_at || null);
-      if (!data.stale) storeCatalog(data.games, data.updated_at || null);
-    } catch (err) {
-      console.error("[useGameCatalog] catalogue live indisponible:", err?.message || err);
-      if (!mountedRef.current) return;
-      if (gamesRef.current.length) {
-        setStale(true);
-      } else if (!silent) {
-        setError("Impossible de joindre le catalogue. Réessaie dans un instant.");
+  const load = useCallback(
+    async ({ append = false, nextCursor = null } = {}) => {
+      const requestId = ++requestRef.current;
+      if (append) setLoadingMore(true);
+      else {
+        setLoading(true);
+        setError("");
       }
-    } finally {
-      if (mountedRef.current && !silent) setLoading(false);
-    }
-  }, []);
 
-  // Chargement initial puis vérification périodique : le nombre de jeux suit le flux.
+      try {
+        const res = await withTimeout(
+          base44.functions.invoke("gameCatalog", {
+            action: "catalog",
+            limit: PAGE_SIZE,
+            search: debouncedSearch,
+            category,
+            sort: sortBy,
+            format,
+            compatibility,
+            duration,
+            difficulty,
+            ...(nextCursor ? { cursor: nextCursor } : {}),
+          }),
+          REQUEST_TIMEOUT_MS
+        );
+        const data = res?.data || {};
+        if (data.error) throw new Error(data.error);
+        if (requestId !== requestRef.current) return;
+
+        const incoming = Array.isArray(data.games) ? data.games : [];
+        setGames((prev) => (append ? [...prev, ...incoming] : incoming));
+        setTotal(Number(data.total) || 0);
+        setHasMore(Boolean(data.has_more));
+        setCursor(data.next_cursor || null);
+        setUpdatedAt(data.updated_at || null);
+      } catch (err) {
+        if (requestId !== requestRef.current) return;
+        console.error("[useGameCatalog] catalogue indisponible:", err?.message || err);
+        if (!append) {
+          setGames([]);
+          setTotal(0);
+          setHasMore(false);
+          setCursor(null);
+        }
+        setError("Impossible de joindre le catalogue. Réessaie dans un instant.");
+      } finally {
+        if (requestId === requestRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [debouncedSearch, category, sortBy, format, compatibility, duration, difficulty]
+  );
+
   useEffect(() => {
-    load();
-    const timer = setInterval(() => load({ silent: true }), REFRESH_INTERVAL_MS);
-    return () => clearInterval(timer);
+    load({ append: false });
   }, [load]);
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    let list = games.filter((game) => {
-      if (query) {
-        const haystack = `${game.title} ${game.tags.join(" ")}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      if (category !== "Tous" && !game.categories.includes(category)) return false;
-      if (format !== "all" && game.format !== format) return false;
-      if (compatibility !== "all" && game.compatibility !== compatibility) return false;
-      if (duration !== "all" && game.duration !== duration) return false;
-      if (difficulty !== "all" && game.difficulty !== difficulty) return false;
-      return true;
-    });
-
-    if (sortBy === "alpha") {
-      list = [...list].sort((a, b) => a.title.localeCompare(b.title, "fr"));
-    } else if (sortBy === "newest") {
-      list = [...list].sort((a, b) => Number(b.id) - Number(a.id));
-    }
-
-    return list;
-  }, [games, search, category, sortBy, format, compatibility, duration, difficulty]);
-
-  useEffect(() => {
-    setVisibleCount(INITIAL_VISIBLE);
-  }, [search, category, sortBy, format, compatibility, duration, difficulty]);
-
-  const activeFilterCount = [
-    category !== "Tous",
-    format !== "all",
-    compatibility !== "all",
-    duration !== "all",
-    difficulty !== "all",
-  ].filter(Boolean).length;
+  const activeFilterCount = useMemo(
+    () =>
+      [category !== "Tous", format !== "all", compatibility !== "all", duration !== "all", difficulty !== "all"].filter(
+        Boolean
+      ).length,
+    [category, format, compatibility, duration, difficulty]
+  );
 
   const resetFilters = () => {
     setCategory("Tous");
@@ -179,18 +134,21 @@ export default function useGameCatalog() {
     setSearch("");
   };
 
+  const loadMore = useCallback(() => {
+    if (loading || loadingMore || !hasMore || !cursor) return;
+    load({ append: true, nextCursor: cursor });
+  }, [loading, loadingMore, hasMore, cursor, load]);
+
   return {
     games,
-    total: games.length,
+    filtered: games,
+    visibleGames: games,
+    total,
     updatedAt,
-    refresh: () => load({ silent: true, force: true }),
-    reload: () => load({ force: true }),
-    stale,
-    filtered,
-    visibleGames: filtered.slice(0, visibleCount),
-    hasMore: filtered.length > visibleCount,
-    loadMore: () => setVisibleCount((count) => count + INITIAL_VISIBLE),
+    stale: false,
+    hasMore,
     loading,
+    loadingMore,
     error,
     search,
     setSearch,
@@ -208,5 +166,7 @@ export default function useGameCatalog() {
     setDifficulty,
     activeFilterCount,
     resetFilters,
+    loadMore,
+    reload: () => load({ append: false }),
   };
 }

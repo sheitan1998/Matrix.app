@@ -4,6 +4,7 @@ const SITE_URL = "https://matrix-hub.app";
 const MIN_SERVER_DESCRIPTION = 30;
 const MIN_CREATOR_DESCRIPTION = 80;
 const MAX_URLS = 2000;
+const MAX_GAME_URLS = 25000;
 
 /** Une annonce expirée (recherche de joueurs) n'est jamais indexée. */
 function isExpiredAd(server: any): boolean {
@@ -48,9 +49,9 @@ function toEntry(loc, lastmod) {
 }
 
 /**
- * Sitemap dynamique des annonces publiques éligibles.
+ * Sitemap dynamique des pages publiques éligibles.
  * Seuls les contenus suffisamment complets sont inclus : pas d'annonce vide,
- * pas de contenu de faible qualité, aucune page privée.
+ * pas de contenu de faible qualité, aucune page privée, aucun doublon.
  */
 export default async function (req) {
   try {
@@ -66,8 +67,20 @@ export default async function (req) {
     ]);
 
     const urls = [];
+    const seenLocs = new Set<string>();
+    const add = (loc, lastmod) => {
+      if (!loc || seenLocs.has(loc)) return;
+      seenLocs.add(loc);
+      urls.push(toEntry(loc, lastmod));
+    };
 
-    const servers = serversPage.status === "fulfilled" ? serversPage.value.items || [] : [];
+    const rowsOf = (result) => {
+      if (result.status !== "fulfilled") return [];
+      const value = result.value;
+      return Array.isArray(value) ? value : value?.items || [];
+    };
+
+    const servers = rowsOf(serversPage);
     // Même règle que le noindex des fiches : contenu réel, slug présent, non expirée.
     const eligibleServers = servers.filter(
       (server: any) => server?.title && (server.slug || server.id) && !isExpiredAd(server) && hasServerContent(server)
@@ -86,33 +99,51 @@ export default async function (req) {
       }
     }
 
-    const categories = categoriesPage.status === "fulfilled" ? categoriesPage.value.items || [] : [];
+    const categories = rowsOf(categoriesPage);
     for (const category of categories) {
       if (!category.slug) continue;
       if (!usedSlugs.has(String(category.slug)) && !usedNames.has(String(category.name))) continue;
-      urls.push(toEntry(`${SITE_URL}/best-serveurs/category/${category.slug}`, category.updated_date));
+      add(`${SITE_URL}/best-serveurs/category/${category.slug}`, category.updated_date);
     }
 
     for (const server of eligibleServers) {
       const slug = server.slug || server.id;
       if (!slug) continue;
-      urls.push(toEntry(`${SITE_URL}/servers/${slug}`, server.updated_date));
+      add(`${SITE_URL}/servers/${slug}`, server.updated_date);
     }
 
-    const creators = creatorsPage.status === "fulfilled" ? creatorsPage.value.items || [] : [];
+    const creators = rowsOf(creatorsPage);
     for (const creator of creators) {
       const slug = creator.slug || creator.id;
       const description = (creator.description || "").replace(/\s+/g, " ").trim();
       if (!slug || description.length < MIN_CREATOR_DESCRIPTION) continue;
-      urls.push(toEntry(`${SITE_URL}/createur/${slug}`, creator.updated_date));
+      add(`${SITE_URL}/createur/${slug}`, creator.updated_date);
     }
 
-    // Guides gaming : memes regles d'eligibilite que les pages (contenu reel, pas de fiche vide).
-    const rowsOf = (result) => {
-      if (result.status !== "fulfilled") return [];
-      const value = result.value;
-      return Array.isArray(value) ? value : value?.items || [];
-    };
+    // Pages dédiées du catalogue Nexus Game (/nexus-game/:slug).
+    // Lecture paginée : le catalogue peut dépasser plusieurs dizaines de milliers de jeux.
+    const catalogSlugs: string[] = [];
+    let catalogCursor = null;
+    let catalogPages = 0;
+    const catalogStartedAt = Date.now();
+    while (catalogSlugs.length < MAX_GAME_URLS && catalogPages < 60 && Date.now() - catalogStartedAt < 25000) {
+      const options: any = { limit: 1000, sort: "sort_index" };
+      if (catalogCursor) options.cursor = catalogCursor;
+      const page = await base44.asServiceRole.entities.NexusCatalogGame.list(options);
+      const items = page?.items || [];
+      for (const game of items) {
+        if (game?.slug) catalogSlugs.push(game.slug);
+        if (catalogSlugs.length >= MAX_GAME_URLS) break;
+      }
+      catalogPages += 1;
+      if (!page?.has_more || !page?.next_cursor) break;
+      catalogCursor = page.next_cursor;
+    }
+    for (const slug of catalogSlugs.slice(0, MAX_GAME_URLS)) {
+      add(`${SITE_URL}/nexus-game/${slug}`);
+    }
+
+    // Guides gaming : mêmes règles d'éligibilité que les pages (contenu réel, pas de fiche vide).
     const clean = (text) => String(text || "").replace(/\s+/g, " ").trim();
     const quests = rowsOf(questsPage).filter(
       (quest) =>
@@ -134,13 +165,13 @@ export default async function (req) {
     for (const game of rowsOf(gamesPage)) {
       if (!game.slug) continue;
       if (!gamesWithContent.has(game.slug) && clean(game.description).length < 40) continue;
-      urls.push(toEntry(`${SITE_URL}/tuto-gaming/${game.slug}`, game.updated_date));
+      add(`${SITE_URL}/tuto-gaming/${game.slug}`, game.updated_date);
     }
     for (const quest of quests) {
-      urls.push(toEntry(`${SITE_URL}/tuto-gaming/${quest.game_slug}/quest/${quest.id}`, quest.updated_date));
+      add(`${SITE_URL}/tuto-gaming/${quest.game_slug}/quest/${quest.id}`, quest.updated_date);
     }
     for (const entry of wikiEntries) {
-      urls.push(toEntry(`${SITE_URL}/tuto-gaming/${entry.game_slug}/wiki/${entry.id}`, entry.updated_date));
+      add(`${SITE_URL}/tuto-gaming/${entry.game_slug}/wiki/${entry.id}`, entry.updated_date);
     }
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
