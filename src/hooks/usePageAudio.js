@@ -18,6 +18,9 @@ export default function usePageAudio({ volume = 100, muted = false } = {}) {
   const gainRef = useRef(null);
   const routedRef = useRef(null);
   const level = muted ? 0 : Math.min(1, Math.max(0, volume / 100));
+  // Niveau courant appliqué dès la création du contexte (première interaction).
+  const levelRef = useRef(level);
+  levelRef.current = level;
 
   const routePageMedia = useCallback(() => {
     const context = contextRef.current;
@@ -45,6 +48,7 @@ export default function usePageAudio({ volume = 100, muted = false } = {}) {
         gainRef.current = contextRef.current.createGain();
         gainRef.current.connect(contextRef.current.destination);
         routedRef.current = new WeakMap();
+        gainRef.current.gain.value = levelRef.current;
       }
       if (contextRef.current.state === "suspended") {
         contextRef.current.resume().catch(() => {});

@@ -1,25 +1,29 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { buildGameEmbedUrl, ensureGameDistributionSdk } from "@/lib/gameDistributionSdk";
 import GameAudioControls from "./GameAudioControls";
 import usePageAudio from "@/hooks/usePageAudio";
 
+const DEFAULT_AUDIO = { muted: false, volume: 80 };
+
 /**
  * Lecteur iframe d'un jeu GameDistribution/GameMonetize avec contrôles audio.
- * Le son est piloté par postMessage ; au rechargement, le réglage est aussi
- * transmis dans l'URL pour les jeux qui lisent les paramètres du lecteur.
+ *
+ * L'état audio est la source de vérité : il est appliqué immédiatement au
+ * GainNode de la page et transmis au lecteur (postMessage), sans rechargement.
+ * « Recharger le jeu » relance uniquement l'iframe en conservant le réglage
+ * courant (paramètres d'URL), sans recharger la page du navigateur.
  */
 export default function NexusGameStage({ game }) {
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(80);
-  const [applied, setApplied] = useState({ muted: false, volume: 80 });
+  const [audio, setAudio] = useState(DEFAULT_AUDIO);
+  const [applied, setApplied] = useState(DEFAULT_AUDIO);
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const iframeRef = useRef(null);
   const containerRef = useRef(null);
-  // Gestionnaire audio de la page (GainNode) : agit sur les médias lus par la page.
-  const { prime: primePageAudio } = usePageAudio({ volume, muted });
+  // Gestionnaire audio de la page (GainNode) : appliqué dès l'interaction.
+  const { prime: primePageAudio } = usePageAudio(audio);
 
   const src = useMemo(() => buildGameEmbedUrl(game?.url, applied), [game?.url, applied]);
 
@@ -28,38 +32,53 @@ export default function NexusGameStage({ game }) {
   }, [game?.url, reloadKey]);
 
   // Commandes envoyées au lecteur : les jeux compatibles les appliquent en direct.
-  useEffect(() => {
+  // Une iframe non coopérative les ignore sans provoquer d'erreur.
+  const pushAudio = useCallback(() => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
-    const payloads = [
-      { type: "gd-sdk", action: "audio", muted, volume: volume / 100 },
-      { type: "setVolume", volume: volume / 100, muted },
-      { type: "mute", muted },
-    ];
-    payloads.forEach((payload) => {
+    const level = audio.volume / 100;
+    [
+      { type: "gd-sdk", action: "audio", muted: audio.muted, volume: level },
+      { type: "gd-sdk", action: "setVolume", muted: audio.muted, volume: level },
+      { type: "setVolume", volume: level, muted: audio.muted },
+      { type: "mute", muted: audio.muted },
+    ].forEach((payload) => {
       try {
         win.postMessage(payload, "*");
       } catch {
         /* lecteur non coopératif : le rechargement applique le réglage */
       }
     });
-  }, [muted, volume, reloadKey]);
+  }, [audio.muted, audio.volume]);
+
+  // Application immédiate à chaque changement de réglage.
+  useEffect(() => {
+    pushAudio();
+  }, [pushAudio, reloadKey]);
+
+  const handleLoad = () => {
+    setLoading(false);
+    // Le lecteur écoute maintenant : on lui transmet l'état courant.
+    pushAudio();
+    // Certains jeux initialisent leur SDK juste après le chargement.
+    setTimeout(pushAudio, 400);
+  };
 
   const reloadWithAudio = () => {
-    setApplied({ muted, volume });
-    setLoading(true);
+    // Le réglage courant est conservé et appliqué au nouveau lecteur.
+    setApplied({ ...audio });
     setReloadKey((key) => key + 1);
   };
 
   const toggleMute = () => {
+    // L'état et l'affichage sont mis à jour immédiatement.
+    setAudio((prev) => ({ ...prev, muted: !prev.muted }));
     primePageAudio();
-    setMuted((value) => !value);
   };
 
   const handleVolume = (value) => {
+    setAudio((prev) => ({ ...prev, volume: value, muted: value > 0 ? false : prev.muted }));
     primePageAudio();
-    setVolume(value);
-    if (value > 0) setMuted(false);
   };
 
   const toggleFullscreen = async () => {
@@ -92,7 +111,7 @@ export default function NexusGameStage({ game }) {
           ref={iframeRef}
           src={src}
           title={game.title}
-          onLoad={() => setLoading(false)}
+          onLoad={handleLoad}
           allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; clipboard-write"
           allowFullScreen
           className="w-full h-full border-0"
@@ -100,8 +119,8 @@ export default function NexusGameStage({ game }) {
       </div>
 
       <GameAudioControls
-        muted={muted}
-        volume={volume}
+        muted={audio.muted}
+        volume={audio.volume}
         onToggleMute={toggleMute}
         onVolumeChange={handleVolume}
         onReload={reloadWithAudio}

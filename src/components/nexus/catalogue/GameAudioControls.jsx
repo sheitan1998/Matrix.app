@@ -42,7 +42,7 @@ export default function GameAudioControls({
         value={level}
         onChange={(event) => onVolumeChange(Number(event.target.value))}
         aria-label="Volume du jeu"
-        className="w-20 sm:w-24 h-1 cursor-pointer"
+        className="w-20 sm:w-24 h-1.5 cursor-pointer"
         style={{ accentColor: "#a855f7" }}
       />
 
