@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { buildGameEmbedUrl, ensureGameDistributionSdk } from "@/lib/gameDistributionSdk";
 import GameAudioControls from "./GameAudioControls";
+import usePageAudio from "@/hooks/usePageAudio";
 
 /**
  * Lecteur iframe d'un jeu GameDistribution/GameMonetize avec contrôles audio.
@@ -17,6 +18,8 @@ export default function NexusGameStage({ game }) {
   const [fullscreen, setFullscreen] = useState(false);
   const iframeRef = useRef(null);
   const containerRef = useRef(null);
+  // Gestionnaire audio de la page (GainNode) : agit sur les médias lus par la page.
+  const { prime: primePageAudio } = usePageAudio({ volume, muted });
 
   const src = useMemo(() => buildGameEmbedUrl(game?.url, applied), [game?.url, applied]);
 
@@ -48,9 +51,13 @@ export default function NexusGameStage({ game }) {
     setReloadKey((key) => key + 1);
   };
 
-  const toggleMute = () => setMuted((value) => !value);
+  const toggleMute = () => {
+    primePageAudio();
+    setMuted((value) => !value);
+  };
 
   const handleVolume = (value) => {
+    primePageAudio();
     setVolume(value);
     if (value > 0) setMuted(false);
   };
@@ -69,16 +76,6 @@ export default function NexusGameStage({ game }) {
 
   return (
     <div className="space-y-2">
-      <GameAudioControls
-        muted={muted}
-        volume={volume}
-        onToggleMute={toggleMute}
-        onVolumeChange={handleVolume}
-        onReload={reloadWithAudio}
-        onFullscreen={toggleFullscreen}
-        fullscreen={fullscreen}
-      />
-
       <div
         ref={containerRef}
         className="relative w-full rounded-2xl overflow-hidden"
@@ -101,9 +98,16 @@ export default function NexusGameStage({ game }) {
           className="w-full h-full border-0"
         />
       </div>
-      <p className="text-[10px] text-white/30">
-        Si le son reste actif, utilisez le bouton de rechargement : le réglage sera appliqué au lancement du jeu.
-      </p>
+
+      <GameAudioControls
+        muted={muted}
+        volume={volume}
+        onToggleMute={toggleMute}
+        onVolumeChange={handleVolume}
+        onReload={reloadWithAudio}
+        onFullscreen={toggleFullscreen}
+        fullscreen={fullscreen}
+      />
     </div>
   );
 }
