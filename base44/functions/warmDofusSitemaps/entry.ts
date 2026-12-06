@@ -18,7 +18,7 @@ export default async function (req) {
       return Response.json({ error: "page must be a valid positive integer" }, { status: 400 });
     }
     key = page === null ? "index" : String(page);
-    // Regeneration effective a CHAQUE passage du workflow (meme avant les 24 h).
+    // Regeneration a chaque passage mensuel ; l'ancien cache reste servi entre deux passages.
     const entry = await buildDofusSitemap(page);
     if (page === null) bodyForIndex(entry.itemCount);
     else bodyForEntries(entry.entries.split("\n"));

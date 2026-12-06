@@ -1,19 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { createResponseCache } from "../base44/functions/sitemapGames/responseCache.js";
+import { loadSitemapModule } from './helpers/loadSitemapModule.js';
+
+const { createResponseCache } = await loadSitemapModule('base44/shared/responseCache.ts');
 
 async function loadHandler(entities) {
-  const key = `sitemap-test-${crypto.randomUUID()}`;
-  globalThis[key] = { asServiceRole: { entities: { NexusCatalogGame: entities } } };
-  const source = (await readFile(new URL("../base44/functions/sitemapGames/entry.ts", import.meta.url), "utf8"))
-    .replace("import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';", `const client = globalThis[${JSON.stringify(key)}]; const createClientFromRequest = () => client;`)
-    .replace('"./responseCache.js"', JSON.stringify(new URL("../base44/functions/sitemapGames/responseCache.js", import.meta.url).href));
-  try {
-    return (await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`)).default;
-  } finally {
-    delete globalThis[key];
-  }
+  const module = await loadSitemapModule('base44/functions/sitemapGames/entry.ts', {
+    asServiceRole: { entities: { NexusCatalogGame: entities } },
+  });
+  return module.default;
 }
 
 function request(page, method = "GET") {

@@ -14,7 +14,7 @@ export function bodyForIndex(fileCount = 5) {
 }
 
 export function bodyForEntries(entries) {
-  if (entries.length > URLS_PER_FILE || entries.some((entry) => !/^[a-z0-9-]+-\d+$/.test(entry))) {
+  if (entries.length > URLS_PER_FILE || new Set(entries).size !== entries.length || entries.some((entry) => !/^[a-z0-9-]+-\d+$/.test(entry))) {
     throw new Error("Invalid Dofus sitemap entries");
   }
   const body = urlsetXml(entries.map((entry) => `  <url><loc>${escapeXml(`${SITE_URL}/dofus/items/${entry}`)}</loc></url>`));
@@ -62,6 +62,18 @@ export async function readStored(base44, key) {
  */
 export async function writeStored(base44, key, entry, existingRecords = []) {
   const text = entry.entries || "";
+  // Valider AVANT toute ecriture : un lot invalide ne doit pas remplacer le dernier cache sain.
+  if (!Number.isSafeInteger(entry.itemCount) || entry.itemCount < 1 || !Number.isFinite(entry.generatedAt)) {
+    throw new Error("Invalid sitemap cache metadata; previous generation preserved");
+  }
+  if (key === "index") {
+    if (entry.itemCount > MAX_FILES) throw new Error("Invalid sitemap index size");
+    bodyForIndex(entry.itemCount);
+  } else {
+    const entries = text.split("\n");
+    if (entries.length !== entry.itemCount) throw new Error("Incomplete sitemap cache; previous generation preserved");
+    bodyForEntries(entries);
+  }
   const contents = [];
   for (let index = 0; index < text.length; index += CHUNK_SIZE) contents.push(text.slice(index, index + CHUNK_SIZE));
   if (!contents.length) contents.push("");
