@@ -111,6 +111,7 @@ const FortniteStats = lazy(() => import('@/pages/fortnite/FortniteStats'));
 const Dofus = lazy(() => import('@/pages/tuto-gaming/Dofus'));
 const DofusQuestListingPage = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingPage'));
 const DofusQuestListingDetail = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingDetail'));
+const DofusItemDetail = lazy(() => import('@/pages/tuto-gaming/DofusItemDetail'));
 const GTA6 = lazy(() => import('@/pages/tuto-gaming/GTA6'));
 const Rust = lazy(() => import('@/pages/tuto-gaming/Rust'));
 const Valheim = lazy(() => import('@/pages/tuto-gaming/Valheim'));
@@ -210,6 +211,7 @@ const AuthenticatedApp = () => {
         <Route path="/fortnite-cosmetics/:cosmeticId" element={<FortniteCosmetics />} />
         <Route path="/fortnite-stats" element={<FortniteStats />} />
         <Route path="/dofus" element={<Dofus />} />
+        <Route path="/dofus/items/:slugId" element={<DofusItemDetail />} />
         <Route path="/dofus/quetes" element={<DofusQuestListingPage />} />
         <Route path="/dofus/quetes/:slug" element={<DofusQuestListingDetail />} />
         <Route path="/dofus/quete/:slug" element={<DofusQuestListingDetail />} />

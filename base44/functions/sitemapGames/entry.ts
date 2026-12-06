@@ -1,19 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { createResponseCache } from "./responseCache.js";
+import { escapeXml, urlsetXml, sitemapIndexXml } from "../../shared/sitemapXml.ts";
 
 const SITE_URL = "https://matrix-hub.app";
 const URLS_PER_FILE = 5000;
 const QUERY_LIMIT = 5000;
 const readCached = createResponseCache();
-
-function escapeXml(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 function xmlResponse(body, req, cache, page) {
   return new Response(req.method === "HEAD" ? null : body, {
@@ -25,10 +17,6 @@ function xmlResponse(body, req, cache, page) {
       "X-Sitemap-Page": page,
     },
   });
-}
-
-function urlsetXml(urls) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 }
 
 /** Index maximal du catalogue : sert a calculer le nombre de sous-sitemaps. */
@@ -46,15 +34,13 @@ async function readMaxSortIndex(base44) {
 async function buildIndex(base44) {
   const maxSortIndex = await readMaxSortIndex(base44);
   const fileCount = Math.max(1, Math.ceil((maxSortIndex + 1) / URLS_PER_FILE));
-  const entries = [];
+  const urls = [];
 
   for (let page = 1; page <= fileCount; page += 1) {
-    entries.push(
-      `  <sitemap><loc>${escapeXml(`${SITE_URL}/functions/sitemapGames?page=${page}`)}</loc></sitemap>`
-    );
+    urls.push(`${SITE_URL}/functions/sitemapGames?page=${page}`);
   }
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</sitemapindex>`;
+  return sitemapIndexXml(urls);
 }
 
 /** Ne lit que les métadonnées nécessaires, jamais les descriptions et médias. */

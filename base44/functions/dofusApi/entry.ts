@@ -1,6 +1,6 @@
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
 import { dofusFallback, fallbackDofusPage } from "../../shared/dofusFallback.ts";
-import { normalizeDofusAchievement, normalizeDofusAlmanax, normalizeDofusBreed, normalizeDofusHarvestCoverage, normalizeDofusItem, normalizeDofusMapArea, normalizeDofusQuest, normalizeDofusSet, normalizeDofusSpell, normalizeDofusWorld, loadDofusRecipes } from "../../shared/dofusData.ts";
+import { normalizeDofusAchievement, normalizeDofusAlmanax, normalizeDofusBreed, normalizeDofusHarvestCoverage, normalizeDofusItem, normalizeDofusMapArea, normalizeDofusQuest, normalizeDofusSet, normalizeDofusSpell, normalizeDofusWorld, loadDofusRecipes, loadDofusRecipeDetails, dofusItemSlug } from "../../shared/dofusData.ts";
 
 const CACHE_TTL = 60 * 60 * 1000;
 const CACHE_TTL_TYPES = 24 * 60 * 60 * 1000;
@@ -182,6 +182,105 @@ async function resolveQuestReferences(quest,lang) {
   for(const item of items)result[`item:${item.id}`]=localize(item.name)||`Objet ${item.id}`;
   for(const monster of monsters)result[`monster:${monster.id}`]=localize(monster.name)||`Monstre ${monster.id}`;
   return result;
+}
+
+const localizeDofus = (value, lang) => value?.[lang] || value?.fr || '';
+const selectFields = (fields) => ({ '$select[]': fields });
+
+async function loadItemSetDetails(item, lang) {
+  const inline = item?.itemSet;
+  if (!inline || typeof inline !== 'object' || !Array.isArray(inline.items) || !inline.items.length) return null;
+  const memberIds = [...new Set(inline.items.map(Number).filter(id => Number.isInteger(id) && id > 0))].slice(0, 20);
+  let members = [];
+  try {
+    members = (await fetchDofusByIds('items', memberIds, 8000)).map(member => normalizeDofusItem(member, lang));
+  } catch { members = []; }
+  return {
+    id: Number(inline.id) || 0,
+    name: localizeDofus(inline.name, lang) || `Panoplie ${inline.id}`,
+    level: Number(inline.level) || 0,
+    members: members.map(member => ({ id: member.id, name: member.name, slug: member.slug, img: member.img, level: member.level, type: member.type })),
+    bonuses: (inline.effects || []).map(effects => (effects || []).map(effect => ({
+      from: effect.from ?? 0,
+      to: effect.to ?? 0,
+      value: effect.value,
+      effectId: effect.effectId,
+      characteristic: effect.characteristic,
+      category: effect.category,
+    }))),
+  };
+}
+
+async function loadItemDrops(item, lang) {
+  const ids = [...new Set((item.dropMonsterIds || []).map(Number).filter(id => Number.isInteger(id) && id > 0))].slice(0, 6);
+  if (!ids.length) return [];
+  try {
+    const response = await fetchDofusCollection('monsters', {
+      '$limit': String(ids.length),
+      'id[$in]': ids.map(String),
+      ...selectFields(['id', 'name', 'slug', 'drops', 'isBoss', 'grades', 'img']),
+    }, 8000);
+    return (response.data || []).map(monster => {
+      const drop = (monster.drops || []).find(value => Number(value.objectId) === Number(item.id));
+      const levels = (monster.grades || []).map(grade => Number(grade.level) || 0);
+      return {
+        id: Number(monster.id),
+        name: localizeDofus(monster.name, lang) || `Monstre ${monster.id}`,
+        slug: dofusItemSlug(localizeDofus(monster.slug, lang)),
+        img: monster.img || null,
+        isBoss: !!monster.isBoss,
+        level: levels.length ? Math.max(...levels) : 0,
+        percent: drop ? Math.round((Number(drop.percentDropForGrade1) || 0) * 100) / 100 : null,
+        criterions: drop?.criterions || '',
+      };
+    }).sort((a, b) => (b.percent || 0) - (a.percent || 0));
+  } catch { return []; }
+}
+
+async function loadItemQuests(item, lang) {
+  const rewardIds = [...new Set((item.questsThatReward || []).map(Number).filter(id => Number.isInteger(id) && id > 0))].slice(0, 4);
+  const useIds = [...new Set((item.questsThatUse || []).map(Number).filter(id => Number.isInteger(id) && id > 0))].slice(0, 4);
+  const ids = [...new Set([...rewardIds, ...useIds])];
+  if (!ids.length) return [];
+  try {
+    const response = await fetchDofusCollection('quests', {
+      '$limit': String(ids.length),
+      'id[$in]': ids.map(String),
+      ...selectFields(['id', 'name', 'slug', 'levelMin']),
+    }, 8000);
+    return (response.data || []).map(quest => ({
+      id: Number(quest.id),
+      name: localizeDofus(quest.name, lang) || `Quête ${quest.id}`,
+      slug: dofusItemSlug(localizeDofus(quest.slug, lang)),
+      levelMin: Math.max(1, Number(quest.levelMin) || 1),
+      reward: rewardIds.includes(Number(quest.id)),
+    }));
+  } catch { return []; }
+}
+
+async function loadSimilarItems(item, lang) {
+  const level = Number(item.level) || 0;
+  try {
+    const response = await fetchDofusCollection('items', {
+      '$limit': '8',
+      '$sort[level]': '1',
+      'typeId[$in]': String(item.typeId),
+      'level[$gte]': String(Math.max(1, level - 10)),
+      'level[$lte]': String(level + 10),
+      ...selectFields(['id', 'name', 'slug', 'level', 'img', 'iconId', 'typeId']),
+    }, 8000);
+    return (response.data || [])
+      .filter(row => Number(row.id) !== Number(item.id))
+      .slice(0, 6)
+      .map(row => ({
+        id: Number(row.id),
+        name: localizeDofus(row.name, lang) || `Objet ${row.id}`,
+        slug: dofusItemSlug(localizeDofus(row.slug, lang) || localizeDofus(row.name, lang)),
+        level: Number(row.level) || 0,
+        img: row.img && !String(row.img).includes('undefined') ? row.img : row.iconId ? `https://api.dofusdb.fr/img/items/${row.iconId}.png` : null,
+        type: localizeDofus(row.type?.name, lang),
+      }));
+  } catch { return []; }
 }
 
 export default async function(req) {
@@ -529,22 +628,41 @@ export default async function(req) {
     if (action === 'getItemDetails') {
       const id = Number(body.id);
       if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'ID requis' }, { status: 400 });
-      const cacheKey = `item:v3:${id}:${lang}`;
+      const cacheKey = `item:v4:${id}:${lang}`;
       const cached = getCached(cacheKey);
       if (cached) return dataResponse(cached);
       try {
-        const res = await fetch(`https://api.dofusdb.fr/items/${id}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(4000) });
+        const res = await fetch(`https://api.dofusdb.fr/items/${id}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+        if (res.status === 404) {
+          return Response.json({ error: 'Item introuvable', notFound: true }, { status: 404, headers: { 'Cache-Control': 'public, max-age=300' } });
+        }
         if (!res.ok) throw new Error(`DofusDB (${res.status})`);
         const item = await res.json();
-        const result = { ...normalizeDofusItem(item, lang), recipes: [] };
-        if (item.hasRecipe) {
-          try { result.recipes = (await loadDofusRecipes([id], lang)).get(id) || []; }
-          catch { result.recipes = dofusFallback.find(i => i.id === id)?.recipes || []; result.recipeUnavailable = !result.recipes.length; }
+        // L'API renvoie parfois un objet par défaut pour un ID inconnu : on vérifie l'identité.
+        if (Number(item?.id) !== id) {
+          return Response.json({ error: 'Item introuvable', notFound: true }, { status: 404, headers: { 'Cache-Control': 'public, max-age=300' } });
         }
+        const [craft, set, drops, quests, similar] = await Promise.all([
+          item.hasRecipe ? loadDofusRecipeDetails(id, lang).catch(() => null) : Promise.resolve(null),
+          loadItemSetDetails(item, lang),
+          loadItemDrops(item, lang),
+          loadItemQuests(item, lang),
+          loadSimilarItems(item, lang),
+        ]);
+        const result = {
+          ...normalizeDofusItem(item, lang),
+          recipes: craft?.ingredients || [],
+          craft,
+          set,
+          drops,
+          quests,
+          similar,
+        };
+        if (item.hasRecipe && !result.recipes.length) result.recipeUnavailable = true;
         setCached(cacheKey, result);
         return dataResponse(result);
       } catch {
-        const fallback = dofusFallback.find(item => item.id === id);
+        const fallback = dofusFallback.find(value => value.id === id);
         return fallback ? dataResponse(fallback, 60) : Response.json({ error: 'Détails DofusDB temporairement indisponibles.' }, { status: 503 });
       }
     }

@@ -47,13 +47,15 @@ Disallow: /search
 
 # API et fonctions techniques : tout reste exclu, sauf les sitemaps publics.
 # Google retient la regle la plus precise, independamment de son ordre.
-# Les variantes avec query couvrent notamment ?page=1 jusqu'a ?page=8.
+# Les variantes avec query couvrent les pages des sitemaps Dofus et Nexus Game.
 Disallow: /api/
 Disallow: /functions/
 Allow: /functions/sitemapDynamic$
 Allow: /functions/sitemapDynamic?*
 Allow: /functions/sitemapGames$
 Allow: /functions/sitemapGames?*
+Allow: /functions/sitemapDofusItems$
+Allow: /functions/sitemapDofusItems?*
 
 # Robots des moteurs de recherche IA : accès aux pages publiques autorisé
 User-agent: GPTBot

@@ -1,7 +1,33 @@
+/** Slug URL sûr et identique côté API, fiche et sitemap. */
+export function dofusItemSlug(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 export function normalizeDofusItem(item,lang='fr') {
   const superType=item.type?.superTypeId;
   const category=superType===2?'weapons':[6,70].includes(superType)?'consumables':superType===9?'resources':'equipment';
-  return {id:item.id,name:item.name?.[lang]||item.name?.fr||'Inconnu',level:item.level||0,img:item.img||(item.iconId?`https://api.dofusdb.fr/img/items/${item.iconId}.png`:null),type:item.type?.name?.[lang]||item.type?.name?.fr||'',typeId:item.typeId,itemSetId:item.itemSetId||0,category,description:item.description?.[lang]||item.description?.fr||'',effects:(item.effects||item.possibleEffects||[]).map(e=>({from:e.from??e.diceNum??e.value??0,to:e.to??e.diceSide??0,value:e.value,effectId:e.effectId,category:e.category,characteristic:e.characteristic})),hasRecipe:!!item.hasRecipe,source:'live'};
+  const name=item.name?.[lang]||item.name?.fr||'Inconnu';
+  return {
+    id:item.id,
+    name,
+    slug:dofusItemSlug(item.slug?.[lang]||item.slug?.fr||name)||String(item.id),
+    level:item.level||0,
+    img:item.img||(item.iconId?`https://api.dofusdb.fr/img/items/${item.iconId}.png`:null),
+    type:item.type?.name?.[lang]||item.type?.name?.fr||'',
+    typeId:item.typeId,
+    superTypeId:superType??null,
+    itemSetId:item.itemSetId||0,
+    category,
+    description:item.description?.[lang]||item.description?.fr||'',
+    criterions:item.criterions||'',
+    effects:(item.effects||item.possibleEffects||[]).map(e=>({from:e.from??e.diceNum??e.value??0,to:e.to??e.diceSide??0,value:e.value,effectId:e.effectId,category:e.category,characteristic:e.characteristic})),
+    hasRecipe:!!item.hasRecipe,
+    source:'live',
+  };
 }
 export function normalizeDofusSet(set,lang='fr') {
   const members=(set.items||[]).filter(i=>typeof i==='object').map(i=>normalizeDofusItem(i,lang));
@@ -341,11 +367,40 @@ export function normalizeDofusAlmanax(entry,lang='fr',date='') {
     source:'DofusDB',
   };
 }
+/** Normalise une recette : métier, niveau requis et ingrédients cliquables. */
+export function normalizeDofusRecipe(recipe,lang='fr') {
+  const ingredients=(recipe?.ingredientIds||[]).map((id,index)=>{
+    const ingredient=recipe.ingredients?.find(value=>value.id===id);
+    const name=localized(ingredient?.name,lang)||`Ressource ${id}`;
+    return {
+      id,
+      quantity:recipe.quantities?.[index]||1,
+      ingredientName:name,
+      ingredientImg:ingredient?.img||(ingredient?.iconId?`https://api.dofusdb.fr/img/items/${ingredient.iconId}.png`:null),
+      slug:dofusItemSlug(localized(ingredient?.slug,lang)||name)||String(id),
+    };
+  });
+  return {
+    id:Number(recipe?.id)||0,
+    resultId:Number(recipe?.resultId)||0,
+    level:Number(recipe?.resultLevel)||0,
+    jobId:Number(recipe?.jobId)||0,
+    jobName:localized(recipe?.job?.name,lang),
+    ingredients,
+  };
+}
 export async function loadDofusRecipes(ids,lang='fr') {
   if(!ids.length)return new Map();
   const query=ids.map(id=>`resultId[$in]=${encodeURIComponent(id)}`).join('&');
   const res=await fetch(`https://api.dofusdb.fr/recipes?$limit=50&${query}`,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(4000)});
   if(!res.ok)throw new Error(`Recettes DofusDB (${res.status})`);
   const {data=[]}=await res.json();
-  return new Map(data.map(recipe=>[recipe.resultId,(recipe.ingredientIds||[]).map((id,index)=>{const ingredient=recipe.ingredients?.find(i=>i.id===id);return {id,quantity:recipe.quantities?.[index]||1,ingredientName:ingredient?.name?.[lang]||ingredient?.name?.fr||`Ressource ${id}`,ingredientImg:ingredient?.img||(ingredient?.iconId?`https://api.dofusdb.fr/img/items/${ingredient.iconId}.png`:null)};})]));
+  return new Map(data.map(recipe=>[recipe.resultId,normalizeDofusRecipe(recipe,lang).ingredients]));
+}
+/** Recette complète (métier + niveau) d'un objet. */
+export async function loadDofusRecipeDetails(id,lang='fr') {
+  const res=await fetch(`https://api.dofusdb.fr/recipes?$limit=1&resultId[$in]=${encodeURIComponent(id)}`,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6000)});
+  if(!res.ok)throw new Error(`Recettes DofusDB (${res.status})`);
+  const {data=[]}=await res.json();
+  return data[0]?normalizeDofusRecipe(data[0],lang):null;
 }
