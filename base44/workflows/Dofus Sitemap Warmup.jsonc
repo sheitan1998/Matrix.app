@@ -117,7 +117,7 @@
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "0 3 * * *",
+      "cron_expression": "0 */12 * * *",
       "one_time_date": null,
       "timezone": "UTC",
       "interval_value": null,
@@ -128,5 +128,5 @@
       "ends_after_count": null
     }
   },
-  "description": "Pr\u00e9chauffe chaque nuit le cache 24 h des 5 pages du sitemap Dofus pour que Googlebot re\u00e7oive une r\u00e9ponse imm\u00e9diate."
+  "description": "Pr\u00e9chauffe deux fois par jour le cache 24 h des 5 pages du sitemap Dofus pour que Googlebot re\u00e7oive toujours une r\u00e9ponse imm\u00e9diate."
 }

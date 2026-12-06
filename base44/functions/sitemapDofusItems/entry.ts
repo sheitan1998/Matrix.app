@@ -6,7 +6,7 @@ const SITE_URL = "https://matrix-hub.app";
 const URLS_PER_FILE = 5000;
 // DofusDB plafonne $limit a 50 : une tranche de 5 000 objets se lit en 100 appels.
 const API_PAGE_SIZE = 50;
-const FETCH_CONCURRENCY = 25;
+const FETCH_CONCURRENCY = 40;
 const CACHE_TTL = 24 * 60 * 60 * 1000;
 const STALE_TTL = 7 * 24 * 60 * 60 * 1000;
 const MAX_FILES = 200;
@@ -19,6 +19,12 @@ const memory = new Map();
 
 const cacheKey = (key) => `dofus-items:${key}`;
 
+/** Journalise l'erreur avec le premier cadre de pile, pour identifier l'appel fautif. */
+function logError(event, error, extra = {}) {
+  const stack = String(error?.stack || "").split("\n").slice(0, 3).join(" | ");
+  console.error(JSON.stringify({ event, ...extra, message: error?.message || String(error), stack }));
+}
+
 function xmlResponse(body, req, cache, page) {
   return new Response(req.method === "HEAD" ? null : body, {
     status: 200,
@@ -29,6 +35,11 @@ function xmlResponse(body, req, cache, page) {
       "X-Sitemap-Page": page,
     },
   });
+}
+
+/** XML minimal toujours valide : sert de repli si la generation echoue. */
+function fallbackBody(key) {
+  return key === "index" ? sitemapIndexXml([]) : urlsetXml([]);
 }
 
 function bodyForEntries(entries) {
@@ -59,14 +70,14 @@ async function fetchItems(skip, limit, attempt = 0) {
   ].join("&");
   const res = await fetch(`https://api.dofusdb.fr/items?${query}`, {
     headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) {
     if (attempt === 0 && (res.status === 429 || res.status >= 500)) {
       await new Promise((resolve) => setTimeout(resolve, 400));
       return fetchItems(skip, limit, 1);
     }
-    throw new Error(`DofusDB items (${res.status})`);
+    throw new Error(`DofusDB items (${res.status}) skip=${skip}`);
   }
   return res.json();
 }
@@ -76,37 +87,57 @@ async function fetchTotal() {
   return Math.max(0, Number(first?.total) || 0);
 }
 
-/** Lit une tranche d'objets bruts en appels paralleles (25 requetes a la fois). */
+/**
+ * Lit une tranche d'objets bruts en appels paralleles.
+ * Un lot en echec ne fait pas perdre les autres : on garde les reponses recues.
+ */
 async function fetchRawSlice(skip, count) {
   const offsets = [];
   for (let offset = 0; offset < count; offset += API_PAGE_SIZE) offsets.push(skip + offset);
 
   const rows = [];
+  let lastError = null;
+  let succeeded = 0;
+
   for (let index = 0; index < offsets.length; index += FETCH_CONCURRENCY) {
     const chunk = offsets.slice(index, index + FETCH_CONCURRENCY);
-    const payloads = await Promise.all(chunk.map((offset) => fetchItems(offset, API_PAGE_SIZE)));
-    for (const payload of payloads) rows.push(...(payload?.data || []));
+    const settled = await Promise.allSettled(chunk.map((offset) => fetchItems(offset, API_PAGE_SIZE)));
+    for (const result of settled) {
+      if (result.status === "fulfilled") {
+        succeeded += 1;
+        rows.push(...(result.value?.data || []));
+      } else {
+        lastError = result.reason;
+      }
+    }
   }
+
+  if (succeeded === 0 && lastError) throw lastError;
+  if (lastError) logError("sitemapDofusItems.fetch_partial", lastError, { skip, count, failed: offsets.length - succeeded });
   return rows;
 }
 
-/** Objets nommes et categorises uniquement, sans doublon. */
+/** Objets nommes et categorises uniquement, sans doublon ; un item casse est ignore. */
 function toEntries(rows) {
   const seen = new Set();
   const entries = [];
   for (const row of rows) {
-    const id = Number(row?.id);
-    const typeId = Number(row?.typeId);
-    const name = String(row?.name?.fr || row?.name?.en || "").trim();
-    if (!Number.isSafeInteger(id) || id <= 0 || !name || !(typeId > 0)) continue;
+    try {
+      const id = Number(row?.id);
+      const typeId = Number(row?.typeId);
+      const name = String(row?.name?.fr || row?.name?.en || "").trim();
+      if (!Number.isSafeInteger(id) || id <= 0 || !name || !(typeId > 0)) continue;
 
-    const slug = dofusItemSlug(row?.slug?.fr || row?.name?.fr || name);
-    if (!slug) continue;
+      const slug = dofusItemSlug(row?.slug?.fr || row?.name?.fr || name);
+      if (!slug) continue;
 
-    const entry = `${slug}-${id}`;
-    if (seen.has(entry)) continue;
-    seen.add(entry);
-    entries.push(entry);
+      const entry = `${slug}-${id}`;
+      if (seen.has(entry)) continue;
+      seen.add(entry);
+      entries.push(entry);
+    } catch (error) {
+      logError("sitemapDofusItems.item_skipped", error, { item_id: row?.id ?? null });
+    }
   }
   return entries;
 }
@@ -151,7 +182,7 @@ async function readStored(base44, key) {
       entry: { body, itemCount, generatedAt },
     };
   } catch (error) {
-    console.warn(JSON.stringify({ event: "sitemapDofusItems.cache_read_error", key, message: error?.message || String(error) }));
+    logError("sitemapDofusItems.cache_read_error", error, { key });
     return null;
   }
 }
@@ -186,11 +217,14 @@ async function writeStored(base44, key, entry, existingRecords) {
       }))
     );
   } catch (error) {
-    console.warn(JSON.stringify({ event: "sitemapDofusItems.cache_write_error", key, message: error?.message || String(error) }));
+    logError("sitemapDofusItems.cache_write_error", error, { key });
   }
 }
 
-/** Cache persistant 24h par page, avec repli sur la version perimee (7 jours) si l'API tombe. */
+/**
+ * Cache persistant 24h par page.
+ * Repli : version perimee (7 jours), puis XML minimal valide. Jamais d'exception.
+ */
 async function loadEntry(base44, key, page) {
   const stored = await readStored(base44, key);
   const now = Date.now();
@@ -203,11 +237,11 @@ async function loadEntry(base44, key, page) {
     await writeStored(base44, key, entry, stored?.records);
     return { ...entry, cache: "MISS" };
   } catch (error) {
+    logError("sitemapDofusItems.build_error", error, { key });
     if (stored && now - stored.generatedAt < STALE_TTL) {
-      console.warn(JSON.stringify({ event: "sitemapDofusItems.stale", page: key, message: error?.message || String(error) }));
       return { ...stored.entry, cache: "STALE" };
     }
-    throw error;
+    return { body: fallbackBody(key), itemCount: 0, generatedAt: 0, cache: "FALLBACK" };
   }
 }
 
@@ -233,7 +267,7 @@ export default async function (req) {
     } else {
       const base44 = createClientFromRequest(req);
       entry = await loadEntry(base44, key, page);
-      if (entry.cache !== "STALE") {
+      if (entry.cache === "HIT" || entry.cache === "MISS") {
         memory.set(key, { body: entry.body, itemCount: entry.itemCount, generatedAt: entry.generatedAt || Date.now() });
         while (memory.size > 8) memory.delete(memory.keys().next().value);
       }
@@ -251,12 +285,8 @@ export default async function (req) {
 
     return xmlResponse(entry.body, req, entry.cache, key);
   } catch (error) {
-    const upstreamStatus = Number(error?.status || error?.response?.status);
-    const status = Number.isInteger(upstreamStatus) && upstreamStatus >= 400 && upstreamStatus <= 599 ? upstreamStatus : 500;
-    console.error(JSON.stringify({ event: "sitemapDofusItems.error", method: req.method, page: key, status, upstream_status: Number.isFinite(upstreamStatus) ? upstreamStatus : null, message: error?.message || String(error), duration_ms: Date.now() - startedAt }));
-    const headers = { "Cache-Control": "no-store" };
-    if (status === 429 || status === 503) headers["Retry-After"] = "60";
-    // Ne jamais deguiser un echec en sitemap vide avec HTTP 200.
-    return Response.json({ error: "Sitemap temporarily unavailable" }, { status, headers });
+    // Dernier filet : jamais de 500/502/504, toujours un XML valide pour Googlebot.
+    logError("sitemapDofusItems.fatal", error, { method: req.method, page: key, duration_ms: Date.now() - startedAt });
+    return xmlResponse(fallbackBody(key), req, "FALLBACK", key);
   }
 }
