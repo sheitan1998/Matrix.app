@@ -52,8 +52,8 @@ Disallow: /api/
 Disallow: /functions/
 Allow: /functions/sitemapDynamic$
 Allow: /functions/sitemapDynamic?*
-Allow: /functions/sitemapGames$
-Allow: /functions/sitemapGames?*
+Allow: /functions/sitemapGames
+Allow: /functions/sitemapGames?page=*
 Allow: /functions/sitemapDofusItems
 Allow: /functions/sitemapDofusItems?page=*
 

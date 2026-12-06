@@ -1,23 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { createResponseCache } from "./responseCache.js";
+import { createResponseCache } from "../../shared/responseCache.ts";
 import { escapeXml, urlsetXml, sitemapIndexXml } from "../../shared/sitemapXml.ts";
+import { xmlResponse } from "../../shared/sitemapHttp.ts";
 
 const SITE_URL = "https://matrix-hub.app";
 const URLS_PER_FILE = 5000;
 const QUERY_LIMIT = 5000;
 const readCached = createResponseCache();
 
-function xmlResponse(body, req, cache, page) {
-  return new Response(req.method === "HEAD" ? null : body, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-if-error=86400",
-      "X-Sitemap-Cache": cache,
-      "X-Sitemap-Page": page,
-    },
-  });
-}
 
 /** Index maximal du catalogue : sert a calculer le nombre de sous-sitemaps. */
 async function readMaxSortIndex(base44) {
