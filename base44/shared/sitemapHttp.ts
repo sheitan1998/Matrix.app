@@ -5,6 +5,7 @@ export function xmlResponse(body, req, cache, page) {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
       "Cache-Control": "public, max-age=3600",
+      "X-Content-Type-Options": "nosniff",
       "X-Sitemap-Cache": cache,
       "X-Sitemap-Page": page,
     },
