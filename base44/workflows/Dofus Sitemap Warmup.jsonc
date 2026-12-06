@@ -11,7 +11,7 @@
         "warm_page_1": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sitemapDofusItems",
+            "function_name": "warmDofusSitemaps",
             "args": {
               "page": 1,
               "warm": true
@@ -28,7 +28,7 @@
         "warm_page_2": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sitemapDofusItems",
+            "function_name": "warmDofusSitemaps",
             "args": {
               "page": 2,
               "warm": true
@@ -45,7 +45,7 @@
         "warm_page_3": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sitemapDofusItems",
+            "function_name": "warmDofusSitemaps",
             "args": {
               "page": 3,
               "warm": true
@@ -62,7 +62,7 @@
         "warm_page_4": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sitemapDofusItems",
+            "function_name": "warmDofusSitemaps",
             "args": {
               "page": 4,
               "warm": true
@@ -79,7 +79,7 @@
         "warm_page_5": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sitemapDofusItems",
+            "function_name": "warmDofusSitemaps",
             "args": {
               "page": 5,
               "warm": true
@@ -96,7 +96,7 @@
         "warm_index": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sitemapDofusItems",
+            "function_name": "warmDofusSitemaps",
             "args": {
               "warm": true
             }
