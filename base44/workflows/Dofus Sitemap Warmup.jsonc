@@ -1,0 +1,132 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "dofus_sitemap_warmup",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "warm_page_1": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sitemapDofusItems",
+            "args": {
+              "page": 1,
+              "warm": true
+            }
+          },
+          "then": "warm_page_2",
+          "x-base44": {
+            "title": "Pr\u00e9chauffer la page 1",
+            "description": "5 000 objets"
+          }
+        }
+      },
+      {
+        "warm_page_2": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sitemapDofusItems",
+            "args": {
+              "page": 2,
+              "warm": true
+            }
+          },
+          "then": "warm_page_3",
+          "x-base44": {
+            "title": "Pr\u00e9chauffer la page 2",
+            "description": "5 000 objets"
+          }
+        }
+      },
+      {
+        "warm_page_3": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sitemapDofusItems",
+            "args": {
+              "page": 3,
+              "warm": true
+            }
+          },
+          "then": "warm_page_4",
+          "x-base44": {
+            "title": "Pr\u00e9chauffer la page 3",
+            "description": "5 000 objets"
+          }
+        }
+      },
+      {
+        "warm_page_4": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sitemapDofusItems",
+            "args": {
+              "page": 4,
+              "warm": true
+            }
+          },
+          "then": "warm_page_5",
+          "x-base44": {
+            "title": "Pr\u00e9chauffer la page 4",
+            "description": "5 000 objets"
+          }
+        }
+      },
+      {
+        "warm_page_5": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sitemapDofusItems",
+            "args": {
+              "page": 5,
+              "warm": true
+            }
+          },
+          "then": "warm_index",
+          "x-base44": {
+            "title": "Pr\u00e9chauffer la page 5",
+            "description": "Derni\u00e8re tranche"
+          }
+        }
+      },
+      {
+        "warm_index": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sitemapDofusItems",
+            "args": {
+              "warm": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Pr\u00e9chauffer l'index",
+            "description": "Liste des 5 fichiers"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Dofus Sitemap Warmup",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Pr\u00e9chauffe chaque nuit le cache 24 h des 5 pages du sitemap Dofus pour que Googlebot re\u00e7oive une r\u00e9ponse imm\u00e9diate."
+}

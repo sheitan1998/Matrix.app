@@ -1,0 +1,64 @@
+{
+  "name": "SitemapCache",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Cle unique du morceau (ex: dofus-items:1:0)"
+    },
+    "page_key": {
+      "type": "string",
+      "description": "Cle de la page de sitemap (ex: dofus-items:1, dofus-items:index)"
+    },
+    "chunk_index": {
+      "type": "number",
+      "default": 0,
+      "description": "Ordre du morceau dans la page"
+    },
+    "entries": {
+      "type": "string",
+      "description": "Entrees slug-id du morceau (16 000 caracteres maximum par morceau)"
+    },
+    "item_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre d'URLs de la page (ou nombre de fichiers pour l'index)"
+    },
+    "total": {
+      "type": "number",
+      "default": 0,
+      "description": "Total d'objets renvoye par l'API DofusDB lors de la generation"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de generation du cache (TTL 24h)"
+    }
+  },
+  "required": [
+    "key",
+    "page_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

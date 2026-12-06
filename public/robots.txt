@@ -54,8 +54,8 @@ Allow: /functions/sitemapDynamic$
 Allow: /functions/sitemapDynamic?*
 Allow: /functions/sitemapGames$
 Allow: /functions/sitemapGames?*
-Allow: /functions/sitemapDofusItems$
-Allow: /functions/sitemapDofusItems?*
+Allow: /functions/sitemapDofusItems
+Allow: /functions/sitemapDofusItems?page=*
 
 # Robots des moteurs de recherche IA : accès aux pages publiques autorisé
 User-agent: GPTBot
