@@ -12,7 +12,10 @@ export default async function (req) {
   try {
     // GET/HEAD publics : query string. POST SDK : meme page via le payload.
     const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
-    const requested = new URL(req.url).searchParams.get("page") ?? body?.page;
+    const url = new URL(req.url);
+    // Route propre /sitemap-dofus-items-N.xml, sinon ?page=N, sinon payload POST.
+    const pathPage = url.pathname.match(/\/sitemap-dofus-items-(\d+)\.xml$/)?.[1];
+    const requested = pathPage ?? url.searchParams.get("page") ?? body?.page;
     const page = requested == null || requested === "" ? null : Number(requested);
     if (page !== null && (!/^\d+$/.test(String(requested)) || !Number.isSafeInteger(page) || page < 1)) {
       return Response.json({ error: "page must be a positive integer" }, { status: 400, headers: { "Cache-Control": "no-store" } });

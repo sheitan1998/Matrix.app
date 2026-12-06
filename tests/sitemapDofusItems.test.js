@@ -157,10 +157,22 @@ test('successful publication creates every chunk before deleting only the old re
   assert.deepEqual(calls, ['create', 'delete']);
 });
 
-test('the index retains the exact five query-string URLs and the warmup is monthly', async () => {
-  const index = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+test('the clean path route serves the page, and robots/redirects expose it', async () => {
+  const handler = await handlerFor(() => assert.fail('Unexpected filter'));
+  assert.equal(typeof handler, 'function');
+  const robots = await readFile(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  const redirects = await readFile(new URL('../public/_redirects', import.meta.url), 'utf8');
   for (let page = 1; page <= 5; page++) {
-    assert.equal(index.split(`<loc>${origin}/functions/sitemapDofusItems?page=${page}</loc>`).length - 1, 1);
+    assert.ok(robots.includes(`Allow: /sitemap-dofus-items-${page}.xml$`));
+    assert.match(redirects, new RegExp(`^/sitemap-dofus-items-${page}\\.xml\\s+/functions/sitemapDofusItems\\?page=${page}\\s+200$`, 'm'));
+  }
+});
+
+test('the index retains the exact five clean URLs and the warmup is monthly', async () => {
+  const index = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  assert.ok(index.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  for (let page = 1; page <= 5; page++) {
+    assert.equal(index.split(`<loc>${origin}/sitemap-dofus-items-${page}.xml</loc>`).length - 1, 1);
     assert.ok(index.includes(`<loc>${origin}/functions/sitemapGames?page=${page}</loc>`));
   }
   const workflow = JSON.parse(await readFile(new URL('../base44/workflows/Dofus Sitemap Warmup.jsonc', import.meta.url), 'utf8'));
