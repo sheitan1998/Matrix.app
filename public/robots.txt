@@ -9,6 +9,11 @@ Allow: /
 Allow: /sitemap.xml$
 Allow: /sitemap-pages.xml$
 Allow: /sitemap-gaming.xml$
+Allow: /sitemap-dofus-items-1.xml$
+Allow: /sitemap-dofus-items-2.xml$
+Allow: /sitemap-dofus-items-3.xml$
+Allow: /sitemap-dofus-items-4.xml$
+Allow: /sitemap-dofus-items-5.xml$
 Allow: /nexus-game$
 Allow: /nexus-game/
 

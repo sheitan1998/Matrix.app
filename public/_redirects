@@ -6,6 +6,13 @@
 /assets/*     /assets/:splat     200
 /icons/*      /icons/:splat      200
 
+# Sitemaps Dofus : URLs XML propres (sans query string) servies par la fonction.
+/sitemap-dofus-items-1.xml  /functions/sitemapDofusItems?page=1  200
+/sitemap-dofus-items-2.xml  /functions/sitemapDofusItems?page=2  200
+/sitemap-dofus-items-3.xml  /functions/sitemapDofusItems?page=3  200
+/sitemap-dofus-items-4.xml  /functions/sitemapDofusItems?page=4  200
+/sitemap-dofus-items-5.xml  /functions/sitemapDofusItems?page=5  200
+
 # Quetes Dofus : URL canonique /dofus/quetes/<slug> (les alias et anciens slugs
 # sont resolus cote client par la page de detail).
 /dofus/quetes-par-succes  /dofus/quetes  301

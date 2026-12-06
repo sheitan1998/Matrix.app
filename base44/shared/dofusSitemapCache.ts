@@ -10,7 +10,7 @@ const MAX_XML_BYTES = 50 * 1024 * 1024;
 const pageKey = (key) => `dofus-items:${key}`;
 
 export function bodyForIndex(fileCount = 5) {
-  return sitemapIndexXml(Array.from({ length: fileCount }, (_, i) => `${SITE_URL}/functions/sitemapDofusItems?page=${i + 1}`));
+  return sitemapIndexXml(Array.from({ length: fileCount }, (_, i) => `${SITE_URL}/sitemap-dofus-items-${i + 1}.xml`));
 }
 
 export function bodyForEntries(entries) {
