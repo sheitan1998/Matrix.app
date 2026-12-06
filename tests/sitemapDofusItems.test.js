@@ -157,14 +157,18 @@ test('successful publication creates every chunk before deleting only the old re
   assert.deepEqual(calls, ['create', 'delete']);
 });
 
-test('the clean path route serves the page, and robots/redirects expose it', async () => {
-  const handler = await handlerFor(() => assert.fail('Unexpected filter'));
-  assert.equal(typeof handler, 'function');
+test('static item sitemaps exist in public/, are valid and allowed by robots', async () => {
   const robots = await readFile(new URL('../public/robots.txt', import.meta.url), 'utf8');
-  const redirects = await readFile(new URL('../public/_redirects', import.meta.url), 'utf8');
+  const seen = new Set();
   for (let page = 1; page <= 5; page++) {
     assert.ok(robots.includes(`Allow: /sitemap-dofus-items-${page}.xml$`));
-    assert.match(redirects, new RegExp(`^/sitemap-dofus-items-${page}\\.xml\\s+/functions/sitemapDofusItems\\?page=${page}\\s+200$`, 'm'));
+    const xml = await readFile(new URL(`../public/sitemap-dofus-items-${page}.xml`, import.meta.url), 'utf8');
+    assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'));
+    assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml));
+    const locs = [...xml.matchAll(/<loc>(https:\/\/matrix-hub\.app\/dofus\/items\/[a-z0-9-]+-\d+)<\/loc>/g)].map(m => m[1]);
+    assert.ok(locs.length > 0 && locs.length <= 5000);
+    assert.equal(xml.split('<loc>').length - 1, locs.length);
+    for (const loc of locs) { assert.ok(!seen.has(loc)); seen.add(loc); }
   }
 });
 
