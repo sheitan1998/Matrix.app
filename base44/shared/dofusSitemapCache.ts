@@ -2,7 +2,8 @@ import { escapeXml, urlsetXml, sitemapIndexXml } from "./sitemapXml.ts";
 
 export const SITE_URL = "https://matrix-hub.app";
 export const URLS_PER_FILE = 5000;
-export const CACHE_TTL = 24 * 60 * 60 * 1000;
+// 30 jours : le dernier cache valide reste servi jusqu'au rafraichissement mensuel suivant.
+export const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
 export const MAX_FILES = 200;
 const CHUNK_SIZE = 16000;
 const MAX_XML_BYTES = 50 * 1024 * 1024;
