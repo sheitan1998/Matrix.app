@@ -38,7 +38,6 @@ export default function LinkedAccountsPanel({ user }) {
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
-  const [discord, setDiscord] = useState(null);
   const [twitch, setTwitch] = useState(null);
   const yt = useYouTubeAuth();
   const syncing = useRef(new Set());
@@ -54,10 +53,6 @@ export default function LinkedAccountsPanel({ user }) {
   }, [user.email]);
 
   useEffect(() => {
-    base44.functions
-      .invoke("discordOAuth", { action: "status" })
-      .then((res) => { if (res.data?.connected) setDiscord(res.data.user); })
-      .catch(() => {});
     base44.functions
       .invoke("twitchAuth", { action: "getSession" })
       .then((res) => { if (res.data?.connected) setTwitch(res.data.user); })
@@ -98,21 +93,12 @@ export default function LinkedAccountsPanel({ user }) {
         : await base44.entities.AccountLink.create(payload);
       setLinks((prev) => [...prev.filter((link) => link.platform !== platform), saved]);
 
-      if (platform === "discord") {
-        // La fiche du proprietaire recoit tout de suite les paliers deja atteints.
-        base44.functions.invoke("directoryTierSync", { action: "evaluateMine" }).catch(() => {});
-      }
     } catch {
       // La liaison sera retentee au prochain chargement du profil.
     } finally {
       syncing.current.delete(guard);
     }
   };
-
-  useEffect(() => {
-    if (!discord?.id) return;
-    upsert("discord", { external_id: discord.id, username: discord.name, avatar_url: discord.avatar });
-  }, [discord, links]);
 
   useEffect(() => {
     if (!twitch?.id) return;
@@ -165,27 +151,38 @@ export default function LinkedAccountsPanel({ user }) {
 
   const disconnect = async (platform) => {
     setBusy(platform);
+    let warning = "";
     try {
-      if (platform === "discord") {
-        await base44.functions.invoke("discordOAuth", { action: "disconnectUser" });
-        setDiscord(null);
-      } else if (platform === "twitch") {
-        await base44.functions.invoke("twitchAuth", { action: "disconnect" });
+      if (platform === "twitch") {
+        try {
+          const res = await base44.functions.invoke("twitchAuth", { action: "disconnect" });
+          if (res.data?.warning) warning = "La révocation côté Twitch a échoué, mais ton profil est bien délié.";
+        } catch {
+          warning = "La révocation côté Twitch a échoué, mais ton profil est bien délié.";
+        }
         setTwitch(null);
       } else if (platform === "youtube") {
-        await yt.logout();
+        try {
+          await yt.logout();
+        } catch {
+          warning = "La révocation côté YouTube a échoué, mais ton profil est bien délié.";
+        }
       }
-      const records = await base44.entities.AccountLink.filter(
+      // Discord : le lien du profil vit dans AccountLink. On le supprime sans
+      // toucher au compte Discord du bot ni aux autres plateformes.
+      const page = await base44.entities.AccountLink.filter(
         { user_email: user.email, platform },
         { limit: 10 },
       );
-      for (const record of records?.items || []) {
+      const records = Array.isArray(page) ? page : page?.items || [];
+      for (const record of records) {
         await base44.entities.AccountLink.delete(record.id);
       }
       setLinks((prev) => prev.filter((link) => link.platform !== platform));
-      toast.success("Compte délié.");
-    } catch (error) {
-      toast.error(error?.message || "Impossible de délier ce compte.");
+      if (warning) toast(warning);
+      else toast.success("Compte délié.");
+    } catch {
+      toast.error("Impossible de finaliser la déliaison. Réessaie dans quelques secondes.");
     } finally {
       setBusy("");
     }

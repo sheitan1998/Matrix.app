@@ -101,15 +101,51 @@ export default async function (req: Request): Promise<Response> {
       const profile = await profileRes.json().catch(() => ({}));
       if (!profileRes.ok) return Response.json({ error: 'discord_oauth_refused' }, { status: 502 });
 
-      const guilds = await syncGuilds(tokenData.access_token);
       const avatar = profile.avatar
         ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.${String(profile.avatar).startsWith('a_') ? 'gif' : 'png'}?size=128`
         : '';
       const returnTo = String(state).startsWith('profile.') ? '/mon-profil' : '';
+      const externalId = String(profile.id || '');
+      const displayName = profile.global_name || profile.username || 'Compte Discord';
+      if (!externalId) return Response.json({ error: 'discord_profile_missing' }, { status: 502 });
 
+      // Liaison du profil : le compte est enregistre dans AccountLink, sans
+      // toucher a la configuration du bot Discord (qui garde son propre compte).
+      if (returnTo === '/mon-profil') {
+        try {
+          const linkClient = base44.entities.AccountLink;
+          const page = await linkClient.filter({ user_email: user.email, platform: 'discord' }, { limit: 5 });
+          const records = listOf(page);
+          const target = records.find((record) => record.external_id === externalId) || records[0] || null;
+          for (const duplicate of records.filter((record) => record.id !== target?.id)) {
+            await linkClient.delete(duplicate.id);
+          }
+          const payload = {
+            platform: 'discord',
+            user_email: user.email,
+            user_id: user.id,
+            external_id: externalId,
+            username: displayName,
+            avatar_url: avatar,
+            connected_at: now,
+          };
+          if (target) await linkClient.update(target.id, payload);
+          else await linkClient.create(payload);
+          return Response.json({ user: { id: externalId, name: displayName, avatar }, returnTo });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Unexpected error';
+          const rateLimited = /rate limit/i.test(message);
+          return Response.json(
+            { error: rateLimited ? 'rate_limited' : 'account_link_failed', detail: message },
+            { status: rateLimited ? 429 : 502 },
+          );
+        }
+      }
+
+      const guilds = await syncGuilds(tokenData.access_token);
       await saveConfig({
-        discord_user_id: String(profile.id || ''),
-        discord_user_name: profile.global_name || profile.username || 'Compte Discord',
+        discord_user_id: externalId,
+        discord_user_name: displayName,
         discord_user_avatar: avatar,
         discord_access_token: tokenData.access_token,
         discord_refresh_token: tokenData.refresh_token || '',
@@ -119,11 +155,7 @@ export default async function (req: Request): Promise<Response> {
       });
 
       return Response.json({
-        user: {
-          id: String(profile.id || ''),
-          name: profile.global_name || profile.username || '',
-          avatar,
-        },
+        user: { id: externalId, name: displayName, avatar },
         guilds,
         returnTo,
       });
@@ -159,17 +191,40 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'disconnectUser') {
-      await saveConfig({
-        discord_user_id: '',
-        discord_user_name: '',
-        discord_user_avatar: '',
-        discord_access_token: '',
-        discord_refresh_token: '',
-        discord_token_expires_at: 0,
-        discord_oauth_state: '',
-        discord_guilds: [],
-      });
-      return Response.json({ success: true });
+      const hasDiscord = !!(config?.discord_user_id
+        || config?.discord_user_name
+        || config?.discord_user_avatar
+        || config?.discord_access_token
+        || config?.discord_refresh_token
+        || (Array.isArray(config?.discord_guilds) && config.discord_guilds.length > 0)
+        || config?.discord_oauth_state);
+      if (!config || !hasDiscord) return Response.json({ success: true, connected: false });
+
+      try {
+        await saveConfig({
+          discord_user_id: '',
+          discord_user_name: '',
+          discord_user_avatar: '',
+          discord_access_token: '',
+          discord_refresh_token: '',
+          discord_token_expires_at: 0,
+          discord_oauth_state: '',
+          discord_guilds: [],
+        });
+        return Response.json({ success: true, connected: false });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unexpected error';
+        const rateLimited = /rate limit/i.test(message);
+        return Response.json(
+          {
+            success: false,
+            connected: true,
+            error: rateLimited ? 'rate_limited' : 'discord_clear_failed',
+            detail: message,
+          },
+          { status: rateLimited ? 429 : 409 },
+        );
+      }
     }
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 });

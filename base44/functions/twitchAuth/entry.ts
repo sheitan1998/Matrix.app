@@ -79,12 +79,48 @@ export default async function(req: Request): Promise<Response> {
 
     const clientId = secrets.get('TWITCH_CLIENT_ID');
     const clientSecret = secrets.get('TWITCH_CLIENT_SECRET');
+
+    const Conn = base44.asServiceRole.entities.TwitchConnection;
+    let existing = null;
+    try {
+      const found = await Conn.filter({ user_id: user.id });
+      existing = (Array.isArray(found) ? found : found?.items || [])[0] || null;
+    } catch (error) {
+      if (action === 'disconnect') {
+        return Response.json({ connected: false, success: true, warning: 'lookup_failed' });
+      }
+      throw error;
+    }
+
+    // ---- Disconnect: revocation best-effort, la suppression locale reste prioritaire ----
+    if (action === 'disconnect') {
+      let warning = '';
+      if (existing) {
+        const token = typeof existing.access_token === 'string' ? existing.access_token.trim() : '';
+        if (token && clientId) {
+          try {
+            await fetch(`${TWITCH_OAUTH}/revoke`, {
+              method: 'POST',
+              headers: FORM_HEADERS,
+              body: new URLSearchParams({ client_id: clientId, token }).toString(),
+              signal: AbortSignal.timeout(10000),
+            });
+          } catch {
+            warning = 'revoke_failed';
+          }
+        }
+        try {
+          await Conn.delete(existing.id);
+        } catch {
+          warning = warning || 'delete_failed';
+        }
+      }
+      return Response.json({ connected: false, success: true, warning });
+    }
+
     if (!clientId || !clientSecret) {
       return Response.json({ error: 'Configuration Twitch manquante côté serveur.' }, { status: 500 });
     }
-
-    const Conn = base44.asServiceRole.entities.TwitchConnection;
-    const existing = (await Conn.filter({ user_id: user.id }))[0] || null;
 
     // ---- Build the Twitch authorize URL (code flow) ----
     if (action === 'getAuthUrl') {
@@ -164,19 +200,6 @@ export default async function(req: Request): Promise<Response> {
 
       await Conn.update(existing.id, { ...updates, ...profileFields(twitchUser) });
       return Response.json({ connected: true, access_token: accessToken, user: mapUser(twitchUser) });
-    }
-
-    // ---- Disconnect: revoke at Twitch + delete stored tokens ----
-    if (action === 'disconnect') {
-      if (existing) {
-        await fetch(`${TWITCH_OAUTH}/revoke`, {
-          method: 'POST',
-          headers: FORM_HEADERS,
-          body: new URLSearchParams({ client_id: clientId, token: existing.access_token }).toString(),
-        }).catch(() => null);
-        await Conn.delete(existing.id);
-      }
-      return Response.json({ connected: false });
     }
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 });

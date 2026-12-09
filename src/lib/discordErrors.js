@@ -16,6 +16,10 @@ const MESSAGES = {
   bot_refused: "Le bot Discord refuse la requête : vérifie le secret DISCORD_BOT_TOKEN.",
   discord_non_configure: "Bot Discord non configuré : ajoute DISCORD_CLIENT_ID et DISCORD_BOT_TOKEN.",
   discord_refused: "Discord n'a pas répondu correctement. Réessaie dans un instant.",
+  rate_limited: "Trop de requêtes en peu de temps. Réessaie dans quelques secondes.",
+  discord_clear_failed: "La déconnexion Discord n'a pas pu être finalisée. Réessaie.",
+  discord_profile_missing: "Discord n'a pas renvoyé ton identifiant. Relance la connexion.",
+  account_link_failed: "La liaison du compte Discord n'a pas pu être enregistrée. Réessaie.",
 };
 
 export function discordErrorMessage(code) {

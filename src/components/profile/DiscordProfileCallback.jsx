@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { discordErrorMessage } from "@/lib/discordErrors";
 
 // Retour OAuth Discord pour un utilisateur non-admin qui lie son compte depuis le profil.
 export default function DiscordProfileCallback() {
@@ -27,7 +28,7 @@ export default function DiscordProfileCallback() {
         if (res.data?.error) throw new Error(res.data.error);
         window.location.href = "/mon-profil";
       })
-      .catch((err) => setError(err?.response?.data?.error || err?.message || "Connexion Discord impossible."));
+      .catch((err) => setError(discordErrorMessage(err?.response?.data?.error || err?.message)));
   }, []);
 
   return (
