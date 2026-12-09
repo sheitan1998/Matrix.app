@@ -1,0 +1,47 @@
+{
+  "name": "Directory Tier Grant",
+  "description": "Toutes les heures, a la minute 0 (UTC), attribue les roles Reference/Actif et envoie la notification des 10 votes aux fiches Best Serveur et Best Creator ayant recu un vote recent. Ne retire jamais de role, ne cree ou ne modifie aucun salon Discord et ne touche ni aux annonces ni aux votes.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "directory_tier_grant",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "grant_tiers": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "directoryTierSync",
+            "args": {
+              "action": "grantRecent"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Attribuer les paliers Discord",
+            "description": "Ajoute les roles Reference/Actif et notifie les 10 votes pour les fiches ayant recu un vote recent"
+          }
+        }
+      }
+    ]
+  }
+}

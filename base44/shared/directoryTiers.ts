@@ -1,5 +1,4 @@
 import {
-  applyChannelAccess,
   applyRole,
   resolveGuildResources,
   sendTierNotification,
@@ -8,10 +7,13 @@ import {
 // Paliers Best Serveur / Best Creator.
 // Les votes de la quinzaine sont lus dans l'historique des votes : les compteurs
 // affiches sur les annonces (votes / votes_month) ne sont jamais modifies ici.
+// Aucun salon Discord n'est cree, supprime ou modifie : seuls les roles sont
+// attribues ou retires, et la notification des 10 votes est envoyee.
 
 export const TIER_GUILD_ID = '1537180085600133232';
 export const SITE_URL = 'https://matrix-hub.app';
 export const TIER_THRESHOLDS = { referenced: 5, notify: 10, active: 15 };
+export const RECENT_VOTE_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 export const TIER_ROLE_NAMES = {
   server_referenced: 'Serveur Référencé',
@@ -112,6 +114,7 @@ async function ensureResources(base44: any, botToken: string, config: any, force
     };
   }
 
+  // createMissing reste false : aucun role ni salon n'est cree par la synchro.
   const resolved = await resolveGuildResources({
     token: botToken,
     guildId: config?.guild_id || TIER_GUILD_ID,
@@ -119,7 +122,7 @@ async function ensureResources(base44: any, botToken: string, config: any, force
     storedChannels: config?.channels || {},
     roleNames: TIER_ROLE_NAMES,
     channelNames: TIER_CHANNEL_NAMES,
-    createMissing: true,
+    createMissing: false,
   });
   if (resolved.error) throw new Error(resolved.error);
 
@@ -165,6 +168,13 @@ async function voteMapOrNull(base44: any, entityName: string, field: string, sta
   }
 }
 
+/**
+ * Met a jour l'etat d'une fiche.
+ * mode = grant  : attribue les roles atteints, ne retire jamais de role, notifie les 10 votes.
+ * mode = revoke : retire les roles non atteints sur la nouvelle quinzaine, ne notifie pas.
+ * mode = full   : synchronisation complete manuelle (attribution et retrait).
+ * Dans tous les cas, aucun salon Discord n'est cree, supprime ou modifie.
+ */
 async function applyTargetState({
   base44,
   botToken,
@@ -179,6 +189,7 @@ async function applyTargetState({
   votes,
   existing,
   previous,
+  mode = 'full',
 }: any) {
   const stateEntity = base44.asServiceRole.entities.DirectoryTierState;
   const stateKey = `${targetType}:${targetId}:${cycle.key}`;
@@ -207,40 +218,67 @@ async function applyTargetState({
   const channelRef = resources.channels?.[`${targetType}_referenced`] || '';
   const channelAct = resources.channels?.[`${targetType}_active`] || '';
 
-  const hadAccess = !!(previousState?.referenced || previousState?.active || current?.referenced || current?.active);
   const alreadySynced = !!current
     && current.discord_id === (discordId || '')
     && !!current.referenced === referenced
     && !!current.active === active;
 
-  if ((referenced || active) && !discordId) errors.push('discord_not_linked');
-
-  // Compte Discord remplace ou delie : l'ancien identifiant perd ses acces.
-  const previousDiscordId = current?.discord_id || previousState?.discord_id || '';
-  if (previousDiscordId && previousDiscordId !== (discordId || '')) {
-    const oldId = previousDiscordId;
-    errors.push(await applyRole(botToken, resources.guildId, oldId, roleRef, false));
-    errors.push(await applyRole(botToken, resources.guildId, oldId, roleAct, false));
-    errors.push(await applyChannelAccess(botToken, channelRef, oldId, false));
-    errors.push(await applyChannelAccess(botToken, channelAct, oldId, false));
+  if (mode !== 'revoke' && (referenced || active) && !discordId) {
+    errors.push('discord_not_linked');
   }
 
-  if (discordId && !alreadySynced && (referenced || active || hadAccess || !!current)) {
-    const refMeta = resources.roleMeta?.[`${targetType}_referenced`] || {};
-    const actMeta = resources.roleMeta?.[`${targetType}_active`] || {};
+  if (mode === 'revoke') {
+    // Retrait uniquement : les roles des identifiants Discord connus sont
+    // retires lorsque le seuil de la nouvelle quinzaine n'est pas atteint.
+    const ids = new Set<string>();
+    if (current?.discord_id) ids.add(String(current.discord_id));
+    if (previousState?.discord_id) ids.add(String(previousState.discord_id));
+    if (discordId) ids.add(String(discordId));
+    for (const id of ids) {
+      if (!referenced && roleRef) errors.push(await applyRole(botToken, resources.guildId, id, roleRef, false));
+      if (!active && roleAct) errors.push(await applyRole(botToken, resources.guildId, id, roleAct, false));
+    }
+  } else if (mode === 'grant') {
+    // Attribution uniquement : cette verification ne retire jamais de role.
+    // Le PUT est idempotent : il garantit que le role est bien present, meme
+    // si une attribution precedente avait echoue.
+    if (discordId && (referenced || active)) {
+      const refMeta = resources.roleMeta?.[`${targetType}_referenced`] || {};
+      const actMeta = resources.roleMeta?.[`${targetType}_active`] || {};
 
-    if (referenced && refMeta.assignable === false) errors.push('role_hierarchy_referenced');
-    else errors.push(await applyRole(botToken, resources.guildId, discordId, roleRef, referenced));
+      if (referenced) {
+        if (refMeta.assignable === false) errors.push('role_hierarchy_referenced');
+        else if (roleRef) errors.push(await applyRole(botToken, resources.guildId, discordId, roleRef, true));
+      }
+      if (active) {
+        if (actMeta.assignable === false) errors.push('role_hierarchy_active');
+        else if (roleAct) errors.push(await applyRole(botToken, resources.guildId, discordId, roleAct, true));
+      }
+    }
+  } else {
+    // Synchronisation complete manuelle (admin) : attribution et retrait.
+    const hadAccess = !!(previousState?.referenced || previousState?.active || current?.referenced || current?.active);
+    const previousDiscordId = current?.discord_id || previousState?.discord_id || '';
+    if (previousDiscordId && previousDiscordId !== (discordId || '')) {
+      const oldId = previousDiscordId;
+      if (roleRef) errors.push(await applyRole(botToken, resources.guildId, oldId, roleRef, false));
+      if (roleAct) errors.push(await applyRole(botToken, resources.guildId, oldId, roleAct, false));
+    }
 
-    if (active && actMeta.assignable === false) errors.push('role_hierarchy_active');
-    else errors.push(await applyRole(botToken, resources.guildId, discordId, roleAct, active));
+    if (discordId && !alreadySynced && (referenced || active || hadAccess || !!current)) {
+      const refMeta = resources.roleMeta?.[`${targetType}_referenced`] || {};
+      const actMeta = resources.roleMeta?.[`${targetType}_active`] || {};
 
-    errors.push(await applyChannelAccess(botToken, channelRef, discordId, referenced));
-    errors.push(await applyChannelAccess(botToken, channelAct, discordId, active));
+      if (referenced && refMeta.assignable === false) errors.push('role_hierarchy_referenced');
+      else if (roleRef) errors.push(await applyRole(botToken, resources.guildId, discordId, roleRef, referenced));
+
+      if (active && actMeta.assignable === false) errors.push('role_hierarchy_active');
+      else if (roleAct) errors.push(await applyRole(botToken, resources.guildId, discordId, roleAct, active));
+    }
   }
 
-  let notified = !!current?.notified;
-  if (shouldNotify && !notified) {
+  let notified = mode === 'revoke' ? false : !!current?.notified;
+  if (mode !== 'revoke' && shouldNotify && !notified) {
     const channelId = resources.channels?.notifications || '';
     const title = targetType === 'server' ? (record.title || 'Serveur') : (record.name || 'Créateur');
     const slug = record.slug || record.id;
@@ -283,13 +321,14 @@ async function applyTargetState({
   };
 }
 
-/** Evalue une seule fiche (appele apres un vote qui franchit un seuil). */
+/** Evalue une seule fiche (apres une liaison Discord ou un vote). Attribution uniquement. */
 export async function evaluateSingleTarget({
   base44,
   botToken,
   targetType,
   targetId,
   votes,
+  mode = 'grant',
 }: any) {
   const cycle = tierCycle();
   const config = await loadConfig(base44);
@@ -320,11 +359,12 @@ export async function evaluateSingleTarget({
     ownerEmail,
     discordId: link?.external_id || '',
     votes: count,
+    mode,
   });
 }
 
-/** Evalue toutes les fiches : appele le 1er et le 15 pour attribuer ou revoquer les acces. */
-export async function evaluateAllTargets({ base44, botToken, force = true }: any) {
+/** Evalue toutes les fiches : le 1er et le 15 (mode revoke) ou manuellement (mode full). */
+export async function evaluateAllTargets({ base44, botToken, force = true, mode = 'full' }: any) {
   const cycle = tierCycle();
   const config = await loadConfig(base44);
   if (config?.enabled === false) return { skipped: 'disabled', cycle: cycle.key };
@@ -376,6 +416,7 @@ export async function evaluateAllTargets({ base44, botToken, force = true }: any
       votes,
       existing: currentByKey.get(`server:${record.id}:${cycle.key}`) || null,
       previous: previousByTarget.get(`server:${record.id}`) || null,
+      mode,
     }));
   }
 
@@ -403,16 +444,151 @@ export async function evaluateAllTargets({ base44, botToken, force = true }: any
       votes,
       existing: currentByKey.get(`creator:${record.id}:${cycle.key}`) || null,
       previous: previousByTarget.get(`creator:${record.id}`) || null,
+      mode,
     }));
   }
 
   return {
     cycle: cycle.key,
+    mode,
     guildId: resources.guildId,
     servers: servers.length,
     creators: creators.length,
     resourceErrors: resources.errors || [],
     errors: results.filter((result) => result?.errors?.length).length,
+    results: results.slice(0, 30),
+  };
+}
+
+/** Identifiants des fiches ayant recu au moins un vote depuis la date donnee. */
+async function recentTargetIds(base44: any, entityName: string, field: string, sinceIso: string) {
+  try {
+    const res = await base44.asServiceRole.entities[entityName].aggregate({
+      query: { last_voted_at: { $gte: sinceIso } },
+      groupBy: field,
+    });
+    if (!res?.truncated) {
+      return [...new Set((res?.rows || []).map((row: any) => String(row[field] || '')).filter(Boolean))];
+    }
+  } catch {
+    // Le filtrage pagine prend le relais.
+  }
+  const rows = await allPages(base44, entityName, { last_voted_at: { $gte: sinceIso } }, '-last_voted_at');
+  return [...new Set(rows.map((row: any) => String(row[field] || '')).filter(Boolean))];
+}
+
+/**
+ * Verification horaire : seules les fiches ayant recu un vote recent sont
+ * reevaluees, pour eviter toute consommation inutile de credits d'integration.
+ * Attribution des roles et notification des 10 votes uniquement.
+ */
+export async function grantRecentTargets({ base44, botToken }: any) {
+  const cycle = tierCycle();
+  const config = await loadConfig(base44);
+  if (config?.enabled === false) return { skipped: 'disabled', cycle: cycle.key };
+  const resources = await ensureResources(base44, botToken, config, false);
+
+  const sinceIso = new Date(Math.max(
+    Date.now() - RECENT_VOTE_WINDOW_MS,
+    cycle.start.getTime(),
+  )).toISOString();
+
+  const [serverIds, creatorIds] = await Promise.all([
+    recentTargetIds(base44, 'ServerVote', 'server_ad_id', sinceIso),
+    recentTargetIds(base44, 'CreatorVote', 'creator_id', sinceIso),
+  ]);
+
+  if (!serverIds.length && !creatorIds.length) {
+    return { cycle: cycle.key, since: sinceIso, servers: 0, creators: 0, results: [] };
+  }
+
+  const [serverRecords, creatorRecords] = await Promise.all([
+    serverIds.length
+      ? allPages(base44, 'ServerAd', { id: { $in: serverIds }, type: 'server' })
+      : [],
+    creatorIds.length
+      ? allPages(base44, 'CreatorChannel', { id: { $in: creatorIds } })
+      : [],
+  ]);
+
+  const emails = [...new Set([
+    ...serverRecords.map((record: any) => record.author_email).filter(Boolean),
+    ...creatorRecords.map((record: any) => record.owner_email).filter(Boolean),
+  ])];
+  let linkMap = new Map<string, string>();
+  if (emails.length) {
+    const links = await allPages(base44, 'AccountLink', {
+      platform: 'discord',
+      user_email: { $in: emails },
+    });
+    linkMap = new Map(
+      links
+        .filter((row: any) => row?.user_email && row?.external_id)
+        .map((row: any) => [row.user_email, String(row.external_id)]),
+    );
+  }
+
+  const results: any[] = [];
+
+  for (const record of serverRecords) {
+    try {
+      const votes = await countCycleVotes(base44, 'server', record.id, cycle.startIso);
+      results.push(await applyTargetState({
+        base44,
+        botToken,
+        targetType: 'server',
+        targetId: record.id,
+        cycle,
+        config,
+        resources,
+        record,
+        ownerEmail: record.author_email,
+        discordId: linkMap.get(record.author_email) || '',
+        votes,
+        mode: 'grant',
+      }));
+    } catch (error) {
+      results.push({
+        targetType: 'server',
+        targetId: record.id,
+        error: error instanceof Error ? error.message : 'grant_failed',
+      });
+    }
+  }
+
+  for (const record of creatorRecords) {
+    try {
+      const votes = await countCycleVotes(base44, 'creator', record.id, cycle.startIso);
+      results.push(await applyTargetState({
+        base44,
+        botToken,
+        targetType: 'creator',
+        targetId: record.id,
+        cycle,
+        config,
+        resources,
+        record,
+        ownerEmail: record.owner_email,
+        discordId: linkMap.get(record.owner_email) || '',
+        votes,
+        mode: 'grant',
+      }));
+    } catch (error) {
+      results.push({
+        targetType: 'creator',
+        targetId: record.id,
+        error: error instanceof Error ? error.message : 'grant_failed',
+      });
+    }
+  }
+
+  return {
+    cycle: cycle.key,
+    since: sinceIso,
+    servers: serverRecords.length,
+    creators: creatorRecords.length,
+    resourceErrors: resources.errors || [],
+    errors: results.filter((result) => result?.errors?.length || result?.error).length,
     results: results.slice(0, 30),
   };
 }

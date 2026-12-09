@@ -1,6 +1,6 @@
 {
   "name": "Directory Tier Sync",
-  "description": "Evalue les paliers Best Serveur et Best Creator le 1er et le 15 de chaque mois (00:00 UTC) : roles Reference/Actif, acces aux salons et notification a 10 votes. Les votes affiches sur les annonces ne sont jamais modifies.",
+  "description": "Le 1er et le 15 de chaque mois (00:00 UTC), retire les roles Reference/Actif des fiches Best Serveur et Best Creator qui n'ont pas atteint les seuils de la nouvelle quinzaine. Aucun role n'est attribue, aucun salon Discord n'est cree ou modifie, et les votes affiches sur les annonces ne sont jamais modifies.",
   "trigger": {
     "condition": null,
     "config": {
@@ -27,19 +27,18 @@
     },
     "do": [
       {
-        "sync_tiers": {
+        "revoke_tiers": {
           "call": "invoke_backend_function",
           "with": {
             "function_name": "directoryTierSync",
             "args": {
-              "action": "evaluateAll",
-              "force": true
+              "action": "revokeCycle"
             }
           },
           "then": "end",
           "x-base44": {
-            "title": "Synchroniser les paliers Discord",
-            "description": "Attribue ou revoque les roles et salons des fiches Best Serveur / Best Creator"
+            "title": "Retirer les roles des paliers Discord",
+            "description": "Retire les roles Reference/Actif des fiches sous les seuils de la nouvelle quinzaine, sans toucher aux annonces, aux votes ni aux salons"
           }
         }
       }

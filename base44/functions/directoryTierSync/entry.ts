@@ -1,9 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
-import { evaluateAllTargets, evaluateSingleTarget } from '../../shared/directoryTiers.ts';
+import {
+  evaluateAllTargets,
+  evaluateSingleTarget,
+  grantRecentTargets,
+} from '../../shared/directoryTiers.ts';
 
 // Synchronisation des paliers Best Serveur / Best Creator.
-// Appele par le workflow des 1er et 15 (en tant qu'admin) ou manuellement par un admin.
+// Directory Tier Grant (chaque heure) : attribution des roles et notification des 10 votes.
+// Directory Tier Sync (1er et 15) : retrait des roles uniquement.
+// Aucun salon Discord n'est cree, supprime ou modifie.
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -43,7 +49,25 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ success: true, result });
     }
 
-    const result = await evaluateAllTargets({ base44, botToken, force: body?.force !== false });
+    // Verification horaire : attribution des roles uniquement, sur les fiches
+    // ayant recu un vote recent. Aucun role n'est retire.
+    if (action === 'grantRecent') {
+      const result = await grantRecentTargets({ base44, botToken });
+      return Response.json({ success: true, ...result });
+    }
+
+    // Verification du 1er et du 15 : retrait des roles uniquement.
+    if (action === 'revokeCycle') {
+      const result = await evaluateAllTargets({ base44, botToken, force: true, mode: 'revoke' });
+      return Response.json({ success: true, ...result });
+    }
+
+    const result = await evaluateAllTargets({
+      base44,
+      botToken,
+      force: body?.force !== false,
+      mode: 'full',
+    });
     return Response.json({ success: true, ...result });
   } catch (error) {
     return Response.json(
