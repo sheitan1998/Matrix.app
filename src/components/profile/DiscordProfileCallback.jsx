@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { discordRedirectUri } from "@/lib/discordRedirect";
 import { discordErrorMessage } from "@/lib/discordErrors";
 
 // Retour OAuth Discord pour un utilisateur non-admin qui lie son compte depuis le profil.
@@ -16,19 +17,28 @@ export default function DiscordProfileCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const state = params.get("state");
-    if (!code) {
-      setError("Code Discord manquant.");
+    if (!code || !state) {
+      setError("Session de connexion invalide ou expirée. Réessaie.");
       return;
     }
 
-    const redirectUri = `${window.location.origin}/live-bot`;
+    const redirectUri = sessionStorage.getItem(`discord_oauth_redirect:${state}`)
+      || sessionStorage.getItem("discord_oauth_redirect")
+      || discordRedirectUri();
     base44.functions
       .invoke("discordOAuth", { action: "callback", code, state, redirectUri })
       .then((res) => {
         if (res.data?.error) throw new Error(res.data.error);
         window.location.href = "/mon-profil";
       })
-      .catch((err) => setError(discordErrorMessage(err?.response?.data?.error || err?.message)));
+      .catch((err) => {
+        const raw = err?.response?.data?.error || err?.message;
+        setError(
+          /status code|network/i.test(String(raw))
+            ? "Le service Discord est momentanément indisponible. Réessaie dans quelques secondes."
+            : discordErrorMessage(raw),
+        );
+      });
   }, []);
 
   return (

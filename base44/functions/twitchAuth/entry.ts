@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import { mapUser } from '../../shared/twitch.ts';
+import { claimAccountLink } from '../../shared/accountLinks.ts';
 
 // Twitch OAuth — Authorization Code Flow.
 // Tokens (access + refresh) are stored server-side in TwitchConnection (no client access via RLS).
@@ -71,7 +72,7 @@ function profileFields(u) {
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await base44.auth.me().catch((error) => (error?.status === 401 ? null : Promise.reject(error)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
@@ -82,18 +83,29 @@ export default async function(req: Request): Promise<Response> {
 
     const Conn = base44.asServiceRole.entities.TwitchConnection;
     let existing = null;
-    try {
+    let existingLoaded = false;
+    const loadExisting = async () => {
+      if (existingLoaded) return existing;
+      existingLoaded = true;
       const found = await Conn.filter({ user_id: user.id });
       existing = (Array.isArray(found) ? found : found?.items || [])[0] || null;
-    } catch (error) {
-      if (action === 'disconnect') {
-        return Response.json({ connected: false, success: true, warning: 'lookup_failed' });
-      }
-      throw error;
-    }
+      return existing;
+    };
 
     // ---- Disconnect: revocation best-effort, la suppression locale reste prioritaire ----
     if (action === 'disconnect') {
+      try {
+        await loadExisting();
+      } catch {
+        // Suppression best-effort sans lecture prealable : le profil reste delie
+        // meme si la lecture de la connexion a echoue.
+        try {
+          await Conn.deleteMany({ user_id: user.id });
+        } catch {
+          // Le prochain clic retentera la suppression.
+        }
+        return Response.json({ connected: false, success: true, warning: 'lookup_failed' });
+      }
       let warning = '';
       if (existing) {
         const token = typeof existing.access_token === 'string' ? existing.access_token.trim() : '';
@@ -112,18 +124,21 @@ export default async function(req: Request): Promise<Response> {
         try {
           await Conn.delete(existing.id);
         } catch {
-          warning = warning || 'delete_failed';
+          try {
+            await Conn.deleteMany({ user_id: user.id });
+          } catch {
+            warning = warning || 'delete_failed';
+          }
         }
       }
       return Response.json({ connected: false, success: true, warning });
     }
 
-    if (!clientId || !clientSecret) {
-      return Response.json({ error: 'Configuration Twitch manquante côté serveur.' }, { status: 500 });
-    }
-
     // ---- Build the Twitch authorize URL (code flow) ----
     if (action === 'getAuthUrl') {
+      if (!clientId || !clientSecret) {
+        return Response.json({ error: 'La connexion Twitch est momentanément indisponible. Réessaie plus tard.' }, { status: 503 });
+      }
       const redirectUri = validRedirectUri(body.redirectUri);
       const state = typeof body.state === 'string' ? body.state : '';
       if (!redirectUri) return Response.json({ error: 'URL de retour non autorisée.' }, { status: 400 });
@@ -140,70 +155,157 @@ export default async function(req: Request): Promise<Response> {
 
     // ---- Exchange the authorization code, store tokens ----
     if (action === 'exchangeCode') {
+      if (!clientId || !clientSecret) {
+        return Response.json({ error: 'La connexion Twitch est momentanément indisponible. Réessaie plus tard.' }, { status: 503 });
+      }
       const redirectUri = validRedirectUri(body.redirectUri);
       const code = typeof body.code === 'string' ? body.code.trim() : '';
       if (!redirectUri || !code || code.length > 512) {
         return Response.json({ error: 'Paramètres de connexion invalides.' }, { status: 400 });
       }
-      const tokenData = await requestToken({
-        client_id: clientId,
-        client_secret: clientSecret,
-        code,
-        grant_type: 'authorization_code',
-        redirect_uri: redirectUri,
-      });
+
+      try {
+        await loadExisting();
+      } catch {
+        return Response.json({ error: 'La connexion Twitch est momentanément indisponible. Réessaie plus tard.' }, { status: 503 });
+      }
+
+      let tokenData;
+      try {
+        tokenData = await requestToken({
+          client_id: clientId,
+          client_secret: clientSecret,
+          code,
+          grant_type: 'authorization_code',
+          redirect_uri: redirectUri,
+        });
+      } catch {
+        return Response.json({ error: 'Twitch n’a pas répondu. Réessaie dans quelques secondes.' }, { status: 503 });
+      }
       if (tokenData._error) {
         console.error('[twitchAuth] code exchange failed:', tokenData.status, tokenData.message);
         return Response.json({ error: `Twitch a refusé la connexion : ${tokenData.message}` }, { status: 400 });
       }
-      const twitchUser = await fetchTwitchUser(tokenData.access_token, clientId);
+
+      let twitchUser = null;
+      try {
+        twitchUser = await fetchTwitchUser(tokenData.access_token, clientId);
+      } catch {
+        twitchUser = null;
+      }
       if (!twitchUser) return Response.json({ error: 'Impossible de récupérer le profil Twitch.' }, { status: 502 });
 
-      const record = { user_id: user.id, user_email: user.email, ...profileFields(twitchUser), ...tokenFields(tokenData) };
-      if (existing) await Conn.update(existing.id, record);
-      else await Conn.create(record);
+      // Verifie le proprietaire avant d'enregistrer le moindre token.
+      try {
+        const claim = await claimAccountLink(base44, user, 'twitch', {
+          external_id: twitchUser.id,
+          username: twitchUser.login || twitchUser.display_name,
+          avatar_url: twitchUser.profile_image_url,
+        });
+        if (claim.error) {
+          const message = claim.error === 'external_account_already_linked'
+            ? 'Ce compte Twitch est déjà lié à un autre profil MATRIX.'
+            : 'La liaison Twitch n’a pas pu être enregistrée. Réessaie.';
+          return Response.json({ error: message }, { status: claim.status || 400 });
+        }
+        const record = { user_id: user.id, user_email: user.email, ...profileFields(twitchUser), ...tokenFields(tokenData) };
+        if (existing) await Conn.update(existing.id, record);
+        else await Conn.create(record);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unexpected error';
+        const rateLimited = /rate limit/i.test(message);
+        return Response.json(
+          {
+            error: rateLimited
+              ? 'Trop de requêtes en peu de temps. Réessaie dans quelques secondes.'
+              : 'La liaison Twitch n’a pas pu être enregistrée. Réessaie.',
+          },
+          { status: rateLimited ? 429 : 503 },
+        );
+      }
 
       return Response.json({ connected: true, access_token: tokenData.access_token, user: mapUser(twitchUser) });
     }
 
     // ---- Return a valid session (refreshes the token when needed) ----
     if (action === 'getSession') {
+      if (!clientId || !clientSecret) {
+        return Response.json({ connected: false, warning: 'config_unavailable' });
+      }
+      try {
+        await loadExisting();
+      } catch {
+        return Response.json({ connected: false, warning: 'lookup_failed' });
+      }
       if (!existing) return Response.json({ connected: false });
 
       let accessToken = existing.access_token;
       let updates = {};
       const expiresSoon = !existing.expires_at
         || new Date(existing.expires_at).getTime() - Date.now() < REFRESH_MARGIN_MS;
-      let twitchUser = expiresSoon ? null : await fetchTwitchUser(accessToken, clientId);
+      let twitchUser = null;
+      if (!expiresSoon) {
+        try {
+          twitchUser = await fetchTwitchUser(accessToken, clientId);
+        } catch {
+          twitchUser = null;
+        }
+      }
 
       if (!twitchUser) {
         if (!existing.refresh_token) {
-          await Conn.delete(existing.id);
+          try {
+            await Conn.delete(existing.id);
+          } catch {
+            // La session est inutilisable de toute facon.
+          }
           return Response.json({ connected: false });
         }
-        const refreshed = await requestToken({
-          client_id: clientId,
-          client_secret: clientSecret,
-          grant_type: 'refresh_token',
-          refresh_token: existing.refresh_token,
-        });
+        let refreshed;
+        try {
+          refreshed = await requestToken({
+            client_id: clientId,
+            client_secret: clientSecret,
+            grant_type: 'refresh_token',
+            refresh_token: existing.refresh_token,
+          });
+        } catch {
+          return Response.json({ connected: false, warning: 'refresh_unavailable' });
+        }
         if (refreshed._error) {
           // Refresh token revoked/invalid → drop the connection; transient errors keep it
-          if (refreshed.status === 400 || refreshed.status === 401) await Conn.delete(existing.id);
+          if (refreshed.status === 400 || refreshed.status === 401) {
+            try {
+              await Conn.delete(existing.id);
+            } catch {
+              // Ignore : la session est invalide.
+            }
+          }
           return Response.json({ connected: false });
         }
         accessToken = refreshed.access_token;
         updates = { ...tokenFields(refreshed), refresh_token: refreshed.refresh_token || existing.refresh_token };
-        twitchUser = await fetchTwitchUser(accessToken, clientId);
+        try {
+          twitchUser = await fetchTwitchUser(accessToken, clientId);
+        } catch {
+          twitchUser = null;
+        }
         if (!twitchUser) return Response.json({ connected: false });
       }
 
-      await Conn.update(existing.id, { ...updates, ...profileFields(twitchUser) });
+      try {
+        await Conn.update(existing.id, { ...updates, ...profileFields(twitchUser) });
+      } catch {
+        return Response.json({ connected: true, access_token: accessToken, user: mapUser(twitchUser), warning: 'update_failed' });
+      }
       return Response.json({ connected: true, access_token: accessToken, user: mapUser(twitchUser) });
     }
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json(
+      { error: 'twitch_service_unavailable', detail: error instanceof Error ? error.message : 'Unexpected error' },
+      { status: 503 },
+    );
   }
 }

@@ -12,6 +12,7 @@ import TwitchBotTab from "@/components/live/bot/TwitchBotTab";
 import YouTubeBotTab from "@/components/live/bot/YouTubeBotTab";
 import DiscordBotTab from "@/components/live/bot/DiscordBotTab";
 import { discordErrorMessage } from "@/lib/discordErrors";
+import { discordRedirectUri } from "@/lib/discordRedirect";
 
 const TABS = [
   { key: "twitch", label: "Twitch", icon: Twitch, color: "#a855f7" },
@@ -29,7 +30,7 @@ export default function BotSettings() {
   const [refreshingGuilds, setRefreshingGuilds] = useState(false);
   const [refreshingId, setRefreshingId] = useState("");
   const [publishingKey, setPublishingKey] = useState("");
-  const redirectUri = `${window.location.origin}/live-bot`;
+  const redirectUri = discordRedirectUri();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -42,7 +43,10 @@ export default function BotSettings() {
       (async () => {
         setBusy(true);
         try {
-          const res = await base44.functions.invoke("discordOAuth", { action: "callback", code, state, redirectUri });
+          const storedRedirect = sessionStorage.getItem(`discord_oauth_redirect:${state}`)
+            || sessionStorage.getItem("discord_oauth_redirect")
+            || redirectUri;
+          const res = await base44.functions.invoke("discordOAuth", { action: "callback", code, state, redirectUri: storedRedirect });
           if (res.data?.error) throw new Error(res.data.error);
           if (res.data?.returnTo === "/mon-profil") {
             window.location.href = "/mon-profil";
@@ -210,6 +214,9 @@ export default function BotSettings() {
     try {
       const res = await callDiscordOAuth({ action: "authUrl", redirectUri });
       if (res.url) {
+        const resolved = res.redirectUri || redirectUri;
+        if (res.state) sessionStorage.setItem(`discord_oauth_redirect:${res.state}`, resolved);
+        sessionStorage.setItem("discord_oauth_redirect", resolved);
         window.location.href = res.url;
         return;
       }

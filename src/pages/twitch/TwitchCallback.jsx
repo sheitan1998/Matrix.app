@@ -34,7 +34,14 @@ export default function TwitchCallback() {
         queryClient.removeQueries({ queryKey: ["twitch"] });
         navigate(returnTo === "/mon-profil" ? "/mon-profil" : "/twitch?tab=suivis&view=mychannel", { replace: true });
       })
-      .catch((e) => setError(e?.response?.data?.error || "Échec de la connexion Twitch."));
+      .catch((e) => {
+        const raw = e?.response?.data?.error;
+        setError(
+          !raw || /status code|network/i.test(String(raw)) || raw === "twitch_service_unavailable"
+            ? "Le service Twitch est momentanément indisponible. Réessaie dans quelques secondes."
+            : raw,
+        );
+      });
   }, [navigate, queryClient]);
 
   return (

@@ -7,14 +7,20 @@ import {
 
 export default async function(req: Request): Promise<Response> {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
     const body = await req.json().catch(() => ({}));
     const { action, ...params } = body;
+
+    // Configuration OAuth publique : accessible sans session.
+    if (action === 'getOAuthConfig') {
+      return Response.json({ data: { client_id: secrets.get("GOOGLE_CLIENT_ID") || null }, _source: 'youtube' });
+    }
+
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((error) => (error?.status === 401 ? null : Promise.reject(error)));
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     const apiKey = secrets.get("YOUTUBE_API_KEY");
-    if (!apiKey) return Response.json({ error: 'YOUTUBE_API_KEY not configured. Add it in Dashboard → Settings → Environment Variables.' }, { status: 500 });
+    if (!apiKey) return Response.json({ error: 'Le service YouTube est momentanément indisponible. Réessaie plus tard.' }, { status: 503 });
 
     let result = [];
 
@@ -435,14 +441,6 @@ export default async function(req: Request): Promise<Response> {
         break;
       }
 
-      // ─── OAuth config — returns the Google OAuth Client ID (public, client-side GIS) ───
-      case 'getOAuthConfig': {
-        const clientId = secrets.get("GOOGLE_CLIENT_ID");
-        if (!clientId) return Response.json({ error: 'GOOGLE_CLIENT_ID not configured. Add it in Dashboard → Settings → Environment Variables.' }, { status: 500 });
-        result = { client_id: clientId };
-        break;
-      }
-
       // ─── liveStreamingDetails — get activeLiveChatId for a live video ───
       case 'getLiveChatId': {
         const data = await youtubeFetch('videos', {
@@ -495,6 +493,9 @@ export default async function(req: Request): Promise<Response> {
 
     return Response.json({ data: result, _source: 'youtube' });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json(
+      { error: 'youtube_service_unavailable', detail: error instanceof Error ? error.message : 'Unexpected error' },
+      { status: 503 },
+    );
   }
 }

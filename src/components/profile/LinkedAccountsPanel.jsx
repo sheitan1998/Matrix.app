@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useYouTubeAuth } from "@/hooks/useYouTubeAuth";
 import { startTwitchLogin } from "@/lib/twitchOAuth";
+import { discordRedirectUri } from "@/lib/discordRedirect";
+import { discordErrorMessage } from "@/lib/discordErrors";
+import { accountLinkErrorMessage } from "@/lib/accountLinkErrors";
 import { Link2, Loader2, MessageCircle, Twitch, Unlink, Youtube } from "lucide-react";
 import { toast } from "sonner";
 
@@ -38,6 +41,7 @@ export default function LinkedAccountsPanel({ user }) {
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
+  const [linkError, setLinkError] = useState("");
   const [twitch, setTwitch] = useState(null);
   const yt = useYouTubeAuth();
   const syncing = useRef(new Set());
@@ -61,40 +65,38 @@ export default function LinkedAccountsPanel({ user }) {
 
   const upsert = async (platform, data) => {
     if (!data?.external_id) return;
-    const existing = links.find((link) => link.platform === platform);
     const externalId = String(data.external_id);
-    if (existing?.external_id === externalId && (existing.username || "") === (data.username || "")) return;
+    const existing = links.find((link) => link.platform === platform);
+    if (
+      existing?.external_id === externalId
+      && (existing.username || "") === (data.username || "")
+      && (existing.avatar_url || "") === (data.avatar_url || "")
+    ) return;
     const guard = `${platform}:${externalId}`;
     if (syncing.current.has(guard)) return;
     syncing.current.add(guard);
     try {
-      // Verification serveur : evite un doublon si l'etat local n'est pas encore a jour.
-      const page = await base44.entities.AccountLink.filter(
-        { user_email: user.email, platform },
-        { limit: 5 },
-      );
-      const records = page?.items || [];
-      const target = records.find((record) => record.external_id === externalId) || records[0] || existing || null;
-      for (const duplicate of records.filter((record) => record.id !== target?.id)) {
-        await base44.entities.AccountLink.delete(duplicate.id);
-      }
-
-      const payload = {
+      // Le serveur verifie le proprietaire et refuse un compte deja lie ailleurs.
+      const res = await base44.functions.invoke("accountLink", {
+        action: "claim",
         platform,
-        user_email: user.email,
-        user_id: user.id,
         external_id: externalId,
         username: data.username || "",
         avatar_url: data.avatar_url || "",
-        connected_at: new Date().toISOString(),
-      };
-      const saved = target
-        ? await base44.entities.AccountLink.update(target.id, payload)
-        : await base44.entities.AccountLink.create(payload);
-      setLinks((prev) => [...prev.filter((link) => link.platform !== platform), saved]);
-
-    } catch {
-      // La liaison sera retentee au prochain chargement du profil.
+      });
+      if (res.data?.error) throw new Error(res.data.error);
+      const saved = res.data?.link;
+      if (saved) {
+        setLinks((prev) => [...prev.filter((link) => link.platform !== platform), saved]);
+        setLinkError("");
+      }
+    } catch (error) {
+      const raw = error?.response?.data?.error || error?.message;
+      setLinkError(
+        !raw || /status code|network/i.test(String(raw))
+          ? "La liaison du compte n'a pas pu être enregistrée. Réessaie."
+          : accountLinkErrorMessage(raw),
+      );
     } finally {
       syncing.current.delete(guard);
     }
@@ -122,13 +124,18 @@ export default function LinkedAccountsPanel({ user }) {
     setBusy(platform);
     try {
       if (platform === "discord") {
-        const redirectUri = `${window.location.origin}/live-bot`;
+        // URL de retour officielle : domaine de production ou origine autorisée courante.
+        const redirectUri = discordRedirectUri();
+        sessionStorage.setItem("discord_oauth_redirect", redirectUri);
         const res = await base44.functions.invoke("discordOAuth", {
           action: "authUrl",
           redirectUri,
           returnTo: "/mon-profil",
         });
         if (res.data?.url) {
+          if (res.data?.state) {
+            sessionStorage.setItem(`discord_oauth_redirect:${res.data.state}`, redirectUri);
+          }
           window.location.href = res.data.url;
           return;
         }
@@ -143,7 +150,15 @@ export default function LinkedAccountsPanel({ user }) {
         return;
       }
     } catch (error) {
-      toast.error(error?.message || "Connexion impossible.");
+      const raw = error?.response?.data?.error || error?.message;
+      const message = !raw || /status code|network/i.test(String(raw))
+        ? "Le service est momentanément indisponible. Réessaie dans quelques secondes."
+        : platform === "discord"
+          ? discordErrorMessage(raw)
+          : platform === "twitch" && raw === "twitch_service_unavailable"
+            ? "Le service Twitch est momentanément indisponible. Réessaie dans quelques secondes."
+            : raw;
+      toast.error(message);
     } finally {
       setBusy("");
     }
@@ -168,21 +183,20 @@ export default function LinkedAccountsPanel({ user }) {
           warning = "La révocation côté YouTube a échoué, mais ton profil est bien délié.";
         }
       }
-      // Discord : le lien du profil vit dans AccountLink. On le supprime sans
-      // toucher au compte Discord du bot ni aux autres plateformes.
-      const page = await base44.entities.AccountLink.filter(
-        { user_email: user.email, platform },
-        { limit: 10 },
-      );
-      const records = Array.isArray(page) ? page : page?.items || [];
-      for (const record of records) {
-        await base44.entities.AccountLink.delete(record.id);
-      }
+      // Suppression serveur du lien de profil uniquement : aucun autre compte
+      // ni aucune donnee d'annonce / vote n'est touchee.
+      const res = await base44.functions.invoke("accountLink", { action: "unlink", platform });
+      if (res.data?.error) throw new Error(res.data.error);
       setLinks((prev) => prev.filter((link) => link.platform !== platform));
+      setLinkError("");
       if (warning) toast(warning);
       else toast.success("Compte délié.");
-    } catch {
-      toast.error("Impossible de finaliser la déliaison. Réessaie dans quelques secondes.");
+    } catch (error) {
+      const raw = error?.response?.data?.error || error?.message;
+      const message = !raw || /status code|network/i.test(String(raw))
+        ? "Impossible de finaliser la déliaison. Réessaie dans quelques secondes."
+        : accountLinkErrorMessage(raw);
+      toast.error(message);
     } finally {
       setBusy("");
     }
@@ -261,6 +275,7 @@ export default function LinkedAccountsPanel({ user }) {
         );
       })}
 
+      {linkError && <p className="text-[10px] text-amber-400">{linkError}</p>}
       {yt.error && <p className="text-[10px] text-amber-400">{yt.error}</p>}
     </div>
   );

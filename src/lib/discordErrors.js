@@ -1,5 +1,8 @@
 const MESSAGES = {
-  discord_oauth_non_configure: "Connecte d'abord l'application Discord : le secret DISCORD_CLIENT_SECRET est requis pour l'OAuth utilisateur.",
+  discord_oauth_non_configure: "La connexion Discord n'est pas disponible pour le moment. Réessaie plus tard.",
+  discord_service_unavailable: "Le service Discord est momentanément indisponible. Réessaie dans quelques secondes.",
+  discord_bot_config_failed: "La configuration Discord n'a pas pu être enregistrée. Réessaie dans quelques secondes.",
+  external_account_already_linked: "Ce compte est déjà lié à un autre profil MATRIX.",
   redirect_invalid: "Adresse de retour Discord invalide : utilise la page /live-bot.",
   state_mismatch: "Connexion Discord interrompue : relance la connexion.",
   code_missing: "Autorisation Discord incomplète : relance la connexion.",
@@ -20,6 +23,7 @@ const MESSAGES = {
   discord_clear_failed: "La déconnexion Discord n'a pas pu être finalisée. Réessaie.",
   discord_profile_missing: "Discord n'a pas renvoyé ton identifiant. Relance la connexion.",
   account_link_failed: "La liaison du compte Discord n'a pas pu être enregistrée. Réessaie.",
+  external_id_missing: "L'identifiant du compte est manquant. Relance la connexion.",
 };
 
 export function discordErrorMessage(code) {

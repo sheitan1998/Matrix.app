@@ -110,7 +110,7 @@ export function useYouTubeAuth() {
       .then((res) => {
         const id = res.data?.data?.client_id || null;
         setClientId(id);
-        if (!id) setError("Client ID OAuth introuvable côté serveur.");
+        if (!id) setError("La connexion YouTube n'est pas configurée. Réessaie plus tard.");
       })
       .catch((e) => {
         console.error("[useYouTubeAuth] getOAuthConfig failed:", e?.response?.data || e);
@@ -175,7 +175,11 @@ export function useYouTubeAuth() {
           callback: async (response) => {
             try { sessionStorage.removeItem("yt_link_pending"); } catch { /* stockage indisponible */ }
             if (response.error) {
-              setError(response.error);
+              setError(
+                response.error === "access_denied"
+                  ? "Connexion YouTube annulée."
+                  : "La connexion YouTube a échoué. Réessaie.",
+              );
               return;
             }
             const tk = response.access_token;
@@ -191,15 +195,15 @@ export function useYouTubeAuth() {
                   chs.find((c) => c.id === prev) ? prev : chs[0].id
                 );
               }
-            } catch (e) {
-              setError(e.message);
+            } catch {
+              setError("Impossible de récupérer ta chaîne YouTube. Réessaie.");
             } finally {
               setLoading(false);
             }
           },
         });
       })
-      .catch((e) => setError(e.message));
+      .catch(() => setError("Impossible de charger la connexion YouTube. Réessaie."));
     return () => {
       mounted = false;
     };
@@ -239,11 +243,11 @@ export function useYouTubeAuth() {
 
   const login = useCallback(() => {
     if (!clientId) {
-      setError("Configuration OAuth manquante. Vérifiez le secret GOOGLE_CLIENT_ID.");
+      setError("La connexion YouTube n'est pas configurée. Réessaie plus tard.");
       return;
     }
     if (!tokenClientRef.current) {
-      setError("Google OAuth non initialisé. Vérifiez l'origine JavaScript autorisée dans Google Cloud Console.");
+      setError("La connexion YouTube n'est pas encore prête. Réessaie dans quelques secondes.");
       return;
     }
     setError(null);
