@@ -1,0 +1,97 @@
+{
+  "name": "DirectoryTierState",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Cle unique fiche + quinzaine (server:id:2026-12-A)"
+    },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "server",
+        "creator"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "description": "Identifiant de la fiche Best Serveur ou Best Creator"
+    },
+    "cycle_key": {
+      "type": "string",
+      "description": "Quinzaine evaluee (1er au 14 ou 15 a la fin du mois)"
+    },
+    "votes": {
+      "type": "number",
+      "default": 0,
+      "description": "Votes comptes sur la quinzaine (jamais les votes affiches sur l'annonce)"
+    },
+    "discord_id": {
+      "type": "string",
+      "description": "Identifiant Discord du proprietaire au moment de la synchronisation"
+    },
+    "referenced": {
+      "type": "boolean",
+      "default": false
+    },
+    "active": {
+      "type": "boolean",
+      "default": false
+    },
+    "notified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Notification du palier 10 votes deja envoyee pour cette quinzaine"
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "last_error": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "synced_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "key",
+    "target_type",
+    "target_id",
+    "cycle_key"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

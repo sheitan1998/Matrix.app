@@ -6,6 +6,7 @@ export const TWITCH_CALLBACK_PATH = "/auth/twitch/callback";
 const ALLOWED_ORIGINS = ["https://matrix-hub.app", "https://www.matrix-hub.app", "https://matrix-hub.base44.app"];
 const STATE_KEY = "twitch_oauth_state";
 const REDIRECT_KEY = "twitch_oauth_redirect";
+const RETURN_KEY = "twitch_oauth_return";
 
 /** Callback on the same origin as the current session (keeps the MATRIX login), canonical on desktop. */
 function getTwitchRedirectUri() {
@@ -16,11 +17,12 @@ function getTwitchRedirectUri() {
 }
 
 /** Starts the Authorization Code Flow: same-tab redirect on web, embedded window on desktop. */
-export async function startTwitchLogin() {
+export async function startTwitchLogin(returnTo = "") {
   const state = oauthService.generateRandomState();
   const redirectUri = getTwitchRedirectUri();
   sessionStorage.setItem(STATE_KEY, state);
   sessionStorage.setItem(REDIRECT_KEY, redirectUri);
+  sessionStorage.setItem(RETURN_KEY, returnTo);
 
   const res = await base44.functions.invoke("twitchAuth", { action: "getAuthUrl", redirectUri, state });
   const url = res.data?.url;
@@ -38,7 +40,9 @@ export async function startTwitchLogin() {
 export function consumeTwitchOAuthSession() {
   const state = sessionStorage.getItem(STATE_KEY) || "";
   const redirectUri = sessionStorage.getItem(REDIRECT_KEY) || getTwitchRedirectUri();
+  const returnTo = sessionStorage.getItem(RETURN_KEY) || "";
   sessionStorage.removeItem(STATE_KEY);
   sessionStorage.removeItem(REDIRECT_KEY);
-  return { state, redirectUri };
+  sessionStorage.removeItem(RETURN_KEY);
+  return { state, redirectUri, returnTo };
 }

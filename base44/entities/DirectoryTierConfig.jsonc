@@ -1,0 +1,71 @@
+{
+  "name": "DirectoryTierConfig",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Cle unique de configuration (matrix)"
+    },
+    "guild_id": {
+      "type": "string",
+      "description": "Serveur Discord Matrix ou les roles et salons sont attribues"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Active ou suspend l'attribution automatique des paliers"
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {},
+      "description": "Identifiants Discord des roles par palier"
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {},
+      "description": "Identifiants Discord des salons par palier et du salon de notification"
+    },
+    "role_assignable": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {},
+      "description": "Indique si le bot peut attribuer chaque role selon la hierarchie Discord"
+    },
+    "last_error": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Derniere erreur rencontree lors de la preparation des roles et salons"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

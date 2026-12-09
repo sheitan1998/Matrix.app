@@ -1,0 +1,48 @@
+{
+  "name": "Directory Tier Sync",
+  "description": "Evalue les paliers Best Serveur et Best Creator le 1er et le 15 de chaque mois (00:00 UTC) : roles Reference/Actif, acces aux salons et notification a 10 votes. Les votes affiches sur les annonces ne sont jamais modifies.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 0 1,15 * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "directory_tier_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_tiers": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "directoryTierSync",
+            "args": {
+              "action": "evaluateAll",
+              "force": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Synchroniser les paliers Discord",
+            "description": "Attribue ou revoque les roles et salons des fiches Best Serveur / Best Creator"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -16,7 +16,7 @@ export default function TwitchCallback() {
     started.current = true;
 
     const params = new URLSearchParams(window.location.search);
-    const { state, redirectUri } = consumeTwitchOAuthSession();
+    const { state, redirectUri, returnTo } = consumeTwitchOAuthSession();
 
     if (params.get("error")) {
       setError(params.get("error_description") || "Connexion Twitch annulée.");
@@ -32,7 +32,7 @@ export default function TwitchCallback() {
       .invoke("twitchAuth", { action: "exchangeCode", code, redirectUri })
       .then(() => {
         queryClient.removeQueries({ queryKey: ["twitch"] });
-        navigate("/twitch?tab=suivis&view=mychannel", { replace: true });
+        navigate(returnTo === "/mon-profil" ? "/mon-profil" : "/twitch?tab=suivis&view=mychannel", { replace: true });
       })
       .catch((e) => setError(e?.response?.data?.error || "Échec de la connexion Twitch."));
   }, [navigate, queryClient]);

@@ -1,5 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { secrets } from 'base44:runtime';
 import { resolveChannelMeta } from '../../shared/creatorMeta.ts';
+import { countCycleVotes, evaluateSingleTarget, tierCycle, TIER_THRESHOLDS } from '../../shared/directoryTiers.ts';
 
 // Votes des chaînes Best Creator — mêmes règles que Best Serveur :
 // 2h de cooldown pour chaque utilisateur, 3 chaînes maximum en Vote Auto.
@@ -97,7 +99,30 @@ async function applyVote(base44: any, creatorId: string, identity: any, pseudo: 
     { id: creatorId },
     { $inc: { votes: 1, votes_month: 1 } }
   );
-  return base44.asServiceRole.entities.CreatorChannel.get(creatorId);
+
+  const fresh = await base44.asServiceRole.entities.CreatorChannel.get(creatorId);
+
+  // Paliers Best Creator : evaluation uniquement au franchissement d'un seuil.
+  // Les compteurs affiches sur la fiche ne sont jamais modifies par cette etape.
+  const cycleVotes = await countCycleVotes(base44, 'creator', creatorId, tierCycle().startIso).catch(() => null);
+  if (cycleVotes !== null && [
+    TIER_THRESHOLDS.referenced,
+    TIER_THRESHOLDS.notify,
+    TIER_THRESHOLDS.active,
+  ].includes(cycleVotes)) {
+    const botToken = secrets.get('DISCORD_BOT_TOKEN') || '';
+    if (botToken) {
+      await evaluateSingleTarget({
+        base44,
+        botToken,
+        targetType: 'creator',
+        targetId: creatorId,
+        votes: cycleVotes,
+      }).catch(() => {});
+    }
+  }
+
+  return fresh;
 }
 
 export default async function (req: Request): Promise<Response> {

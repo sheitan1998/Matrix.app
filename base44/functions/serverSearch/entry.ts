@@ -1,5 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { secrets } from 'base44:runtime';
 import { rateLimitByIp } from '../../shared/security.ts';
+import { countCycleVotes, evaluateSingleTarget, tierCycle, TIER_THRESHOLDS } from '../../shared/directoryTiers.ts';
 import { computeHmacSha256, sendVoteWebhook } from '../../shared/voteWebhook.ts';
 import { VOTE_COOLDOWN_MS, getLastVote, processAllAutoVotes } from '../../shared/autoVote.ts';
 import { dispatchEvent } from '../../shared/nexusEngine.ts';
@@ -81,7 +83,7 @@ const mcVarInt = (n: number): number[] => {
 };
 
 async function probeMinecraftNative(host: string, port: number): Promise<Probe | null> {
-  const conn = await withTimeout(Deno.connect({ hostname: host, port }));
+  const conn = await withTimeout((globalThis as any).Deno.connect({ hostname: host, port }));
   try {
     const hostBytes = new TextEncoder().encode(host);
     const handshakeBody = [
@@ -153,7 +155,7 @@ async function probeFivem(host: string, port: number): Promise<Probe | null> {
 }
 
 async function probeTcp(host: string, port: number): Promise<Probe> {
-  const conn = await withTimeout(Deno.connect({ hostname: host, port }));
+  const conn = await withTimeout((globalThis as any).Deno.connect({ hostname: host, port }));
   try { conn.close(); } catch { /* already closed */ }
   return { online: true, players: 0, max: 0 };
 }
@@ -823,6 +825,27 @@ export default async function(req: Request): Promise<Response> {
         }
 
         const freshAd = await base44.asServiceRole.entities.ServerAd.get(serverAdId);
+
+        // Paliers Best Serveur : evaluation uniquement au franchissement d'un seuil.
+        // Le compteur affiche sur l'annonce n'est jamais modifie par cette etape.
+        const cycleVotes = await countCycleVotes(base44, 'server', serverAdId, tierCycle().startIso).catch(() => null);
+        if (cycleVotes !== null && [
+          TIER_THRESHOLDS.referenced,
+          TIER_THRESHOLDS.notify,
+          TIER_THRESHOLDS.active,
+        ].includes(cycleVotes)) {
+          const botToken = secrets.get('DISCORD_BOT_TOKEN') || '';
+          if (botToken) {
+            await evaluateSingleTarget({
+              base44,
+              botToken,
+              targetType: 'server',
+              targetId: serverAdId,
+              votes: cycleVotes,
+            }).catch(() => {});
+          }
+        }
+
         return Response.json({
           success: true,
           votes: freshAd.votes || 0,

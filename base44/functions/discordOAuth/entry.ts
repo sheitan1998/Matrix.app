@@ -46,10 +46,25 @@ export default async function (req: Request): Promise<Response> {
       if (!clientId || !clientSecret) return Response.json({ error: 'discord_oauth_non_configure' }, { status: 400 });
       const redirectUri = sanitizeRedirect(body?.redirectUri);
       if (!redirectUri) return Response.json({ error: 'redirect_invalid' }, { status: 400 });
-      const state = crypto.randomUUID();
+      const returnTo = String(body?.returnTo || '') === '/mon-profil' ? '/mon-profil' : '';
+      const state = `${returnTo ? 'profile' : 'bot'}.${crypto.randomUUID()}`;
       await saveConfig({ discord_oauth_state: state });
       const url = `https://discord.com/oauth2/authorize?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(OAUTH_SCOPES)}&state=${state}`;
       return Response.json({ url, redirectUri });
+    }
+
+    if (action === 'status') {
+      const connected = !!config?.discord_user_id;
+      return Response.json({
+        connected,
+        user: connected
+          ? {
+              id: String(config.discord_user_id || ''),
+              name: config.discord_user_name || '',
+              avatar: config.discord_user_avatar || '',
+            }
+          : null,
+      });
     }
 
     if (action === 'callback') {
@@ -87,13 +102,15 @@ export default async function (req: Request): Promise<Response> {
       if (!profileRes.ok) return Response.json({ error: 'discord_oauth_refused' }, { status: 502 });
 
       const guilds = await syncGuilds(tokenData.access_token);
+      const avatar = profile.avatar
+        ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.${String(profile.avatar).startsWith('a_') ? 'gif' : 'png'}?size=128`
+        : '';
+      const returnTo = String(state).startsWith('profile.') ? '/mon-profil' : '';
 
       await saveConfig({
         discord_user_id: String(profile.id || ''),
         discord_user_name: profile.global_name || profile.username || 'Compte Discord',
-        discord_user_avatar: profile.avatar
-          ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.${String(profile.avatar).startsWith('a_') ? 'gif' : 'png'}?size=128`
-          : '',
+        discord_user_avatar: avatar,
         discord_access_token: tokenData.access_token,
         discord_refresh_token: tokenData.refresh_token || '',
         discord_token_expires_at: Date.now() + (Number(tokenData.expires_in) || 604800) * 1000,
@@ -102,8 +119,13 @@ export default async function (req: Request): Promise<Response> {
       });
 
       return Response.json({
-        user: { id: String(profile.id || ''), name: profile.global_name || profile.username || '' },
+        user: {
+          id: String(profile.id || ''),
+          name: profile.global_name || profile.username || '',
+          avatar,
+        },
         guilds,
+        returnTo,
       });
     }
 

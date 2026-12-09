@@ -1,0 +1,91 @@
+{
+  "name": "AccountLink",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email MATRIX du proprietaire du lien"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "Identifiant MATRIX de l'utilisateur"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "discord",
+        "youtube",
+        "twitch"
+      ],
+      "enumColors": [
+        "blue",
+        "red",
+        "purple"
+      ],
+      "description": "Plateforme liee au profil"
+    },
+    "external_id": {
+      "type": "string",
+      "description": "Identifiant du compte sur la plateforme"
+    },
+    "username": {
+      "type": "string",
+      "description": "Pseudo ou nom affiche sur la plateforme"
+    },
+    "avatar_url": {
+      "type": "string",
+      "description": "Avatar du compte lie"
+    },
+    "connected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de liaison du compte"
+    }
+  },
+  "required": [
+    "user_email",
+    "platform",
+    "external_id"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

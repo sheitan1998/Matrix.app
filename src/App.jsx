@@ -84,7 +84,7 @@ const BoutiqueNexus = lazy(() => import('@/pages/BoutiqueNexus'));
 const NexusInvite = lazy(() => import('@/pages/NexusInvite'));
 const CreatorProfile = lazy(() => import('@/pages/CreatorProfile'));
 const AdminPanel = lazy(() => import('@/pages/AdminPanel'));
-const BotSettings = lazy(() => import('@/pages/live/BotSettings'));
+const LiveBotRoute = lazy(() => import('@/pages/live/LiveBotRoute'));
 const MatrixAI = lazy(() => import('@/pages/MatrixAI'));
 const RechercheJoueur = lazy(() => import('@/pages/prospecteurs/RechercheJoueur'));
 const CreatorSearch = lazy(() => import('@/pages/prospecteurs/CreatorSearch'));
@@ -282,7 +282,7 @@ const AuthenticatedApp = () => {
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/progression" element={<Progression />} />
             <Route path="/notifications" element={<Notifications />} />
-            <Route path="/live-bot" element={<BotSettings />} />
+            <Route path="/live-bot" element={<LiveBotRoute />} />
             <Route path="/mon-profil" element={<MonProfil />} />
             <Route path="/boutique-nexus" element={<BoutiqueNexus />} />
             <Route path="/affiliate" element={<AffiliateDashboard />} />

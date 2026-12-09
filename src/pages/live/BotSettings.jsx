@@ -44,6 +44,10 @@ export default function BotSettings() {
         try {
           const res = await base44.functions.invoke("discordOAuth", { action: "callback", code, state, redirectUri });
           if (res.data?.error) throw new Error(res.data.error);
+          if (res.data?.returnTo === "/mon-profil") {
+            window.location.href = "/mon-profil";
+            return;
+          }
           await Promise.all([reload(), reloadOverview()]);
           const name = res.data?.user?.name ? ` (${res.data.user.name})` : "";
           toast.success(`Compte Discord connecté${name} · ${res.data?.guilds?.length || 0} serveur(s) administrateur`);
