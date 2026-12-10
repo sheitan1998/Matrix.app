@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import UserSettingsModal from "@/components/profile/UserSettingsModal";
 import StripePortalModal from "@/components/profile/StripePortalModal";
+import ParentalControlPanel from "@/components/profile/ParentalControlPanel";
 
 export default function PrivacyPanel({ user, onUpdate }) {
   const [editingEmail, setEditingEmail] = useState(false);
@@ -94,6 +95,9 @@ export default function PrivacyPanel({ user, onUpdate }) {
           </button>
         </div>
       </div>
+
+      {/* Parental control */}
+      <ParentalControlPanel />
 
       {/* Account info */}
       <div className="p-4 rounded-2xl" style={{ background: "rgba(15,10,25,0.6)", border: "1px solid rgba(255,255,255,0.06)" }}>

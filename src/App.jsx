@@ -14,6 +14,7 @@ import MatrixPreloader from '@/components/preloader/MatrixPreloader';
 import ImageAltEnforcer from '@/components/seo/ImageAltEnforcer';
 import LanguageBridge from '@/components/profile/LanguageBridge';
 import AuthGate from '@/components/AuthGate';
+import ParentalGate from '@/components/parental/ParentalGate';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -350,7 +351,9 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <AuthenticatedApp />
+          <ParentalGate>
+            <AuthenticatedApp />
+          </ParentalGate>
         </Router>
         <MatrixPreloader />
         <Toaster />
