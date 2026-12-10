@@ -192,7 +192,7 @@ export async function sendTierNotification(
 export async function sendTierEmbed(
   token: string,
   channelId: string,
-  { title, description, url, category, votes, targetType, thumbnail, kind }: any,
+  { title, description, url, category, votes, targetType, thumbnail, kind, discordLink, websiteLink }: any,
 ) {
   if (!token || !channelId) return 'tier_channel_missing';
   const isServer = targetType === 'server';
@@ -214,6 +214,19 @@ export async function sendTierEmbed(
     },
     timestamp: new Date().toISOString(),
   };
+  const externalLink = (value: any) => {
+    const text = String(value || '').trim();
+    if (!text) return '';
+    if (/^https?:\/\//i.test(text)) return text;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(text)) return '';
+    return `https://${text.replace(/^\/+/, '')}`;
+  };
+  if (isServer) {
+    const discord = externalLink(discordLink);
+    if (discord) embed.fields.push({ name: 'Serveur Discord', value: `[Rejoindre le serveur](${discord})`, inline: true });
+    const website = externalLink(websiteLink);
+    if (website) embed.fields.push({ name: 'Site web', value: `[Visiter le site](${website})`, inline: true });
+  }
   if (description) embed.description = String(description).slice(0, 4096);
   if (thumbnail && /^https?:\/\//i.test(String(thumbnail))) {
     embed.thumbnail = { url: String(thumbnail) };
