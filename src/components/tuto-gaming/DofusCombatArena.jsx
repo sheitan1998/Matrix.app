@@ -352,7 +352,11 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
       : 'Clique sur un Poutch dans la portée ambre pour lancer le sort. Clique sur ta case pour annuler la sélection.';
 
   return (
-    <section className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-[#050408] text-amber-50" data-theme-modal>
+    <section
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-[#050408] text-amber-50"
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      data-theme-modal
+    >
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-900/50 bg-[#0b0908] px-2 py-2 text-amber-100 sm:px-3">
         <button
           type="button"
@@ -438,6 +442,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
           <button
             type="button"
             onClick={restart}
+            aria-label="Recommencer"
             className="tap-sm flex items-center gap-1.5 rounded border border-amber-900/60 bg-[#1a1410] px-2 py-1.5 text-[11px] font-bold text-amber-100/80 transition hover:text-amber-100"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

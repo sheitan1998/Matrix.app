@@ -178,7 +178,11 @@ export default function DofusSimulationPage({ onExit }) {
   }
 
   const setup = (
-    <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#07050c]" data-theme-modal>
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#07050c]"
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      data-theme-modal
+    >
       <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/40 bg-[#0b0908]/95 px-3 py-2.5 text-amber-100 backdrop-blur">
         <div className="flex items-center gap-2">
           <button

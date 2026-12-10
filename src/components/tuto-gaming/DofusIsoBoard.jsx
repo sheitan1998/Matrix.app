@@ -5,7 +5,7 @@ import DofusPoutchToken from '@/components/tuto-gaming/DofusPoutchToken';
 import { GRID_COLS, GRID_ROWS, PLAYER_ZONE, POUTCH_ZONE, cellKey } from '@/components/tuto-gaming/dofusCombat';
 
 const DIAMOND_CLIP = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
-const WALL_FACTOR = 3;
+const WALL_FACTOR = 3.4;
 const BASE_EXTRA = 0.25;
 const STONE_TONES = [
   'linear-gradient(135deg, rgba(124,101,67,0.98), rgba(70,53,32,0.99))',

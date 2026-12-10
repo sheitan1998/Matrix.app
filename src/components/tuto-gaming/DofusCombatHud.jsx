@@ -61,6 +61,7 @@ export default function DofusCombatHud({
       role="region"
       aria-label="Interface de combat"
       className="shrink-0 border-t border-amber-900/60 bg-[#0b0908] px-2 py-2 text-amber-100 shadow-[0_-10px_30px_rgba(0,0,0,0.55)]"
+      style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
     >
       <div className="mx-auto flex max-w-[1500px] flex-col gap-2 lg:flex-row lg:items-center">
         <div className="flex items-center gap-2">
@@ -138,7 +139,7 @@ export default function DofusCombatHud({
                   </span>
                 </>
               ) : (
-                <span className="text-[9px] text-amber-100/50">{started ? 'Choisis un sort ou une arme.' : 'Place les combattants puis PRÊT.'}</span>
+                <span className="text-[9px] text-amber-100/50">{finished ? 'Combat terminé.' : started ? 'Choisis un sort ou une arme.' : 'Place les combattants puis PRÊT.'}</span>
               )}
             </div>
           </div>
@@ -149,6 +150,7 @@ export default function DofusCombatHud({
               aria-pressed={mode === 'move'}
               disabled={!started || finished || remainingPm <= 0}
               onClick={onMoveMode}
+              aria-label="Déplacement"
               title="Déplacement"
               className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 transition ${
                 mode === 'move' ? 'border-cyan-300 bg-cyan-500/20 text-cyan-100' : 'border-amber-900/60 bg-[#1a1410] text-amber-100/70'
@@ -168,6 +170,7 @@ export default function DofusCombatHud({
                   aria-pressed={selected}
                   disabled={disabled}
                   onClick={() => onSelectAction(action)}
+                  aria-label={`${action.name}, ${action.apCost} PA`}
                   title={`${action.name} · ${action.apCost} PA`}
                   className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 transition ${
                     selected ? 'border-amber-300 bg-amber-500/20' : 'border-amber-900/60 bg-[#1a1410]'

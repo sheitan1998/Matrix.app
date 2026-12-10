@@ -59,7 +59,7 @@ export default function DofusArenaBackdrop({ width, height, cellW, wallH }) {
   });
 
   const torches = [
-    { id: 'tl', x: topX * 0.5, bottom: topY + (midY - topY) * 0.5 },
+    { id: 'tl', x: topX * 0.38, bottom: topY + (midY - topY) * 0.62 },
     { id: 'tr', x: topX + (width - topX) * 0.5, bottom: topY + (midY - topY) * 0.5 },
   ].map((torch) => ({ ...torch, y: torch.bottom - wallH * 0.5 }));
 
