@@ -101,7 +101,7 @@ export default function ServerCard({ server, onVote, onDelete, onEdit, currentUs
       {/* Cover image */}
       {hasCover ? (
         <div className="relative h-16 w-full overflow-hidden">
-          <img src={server.cover_image} alt="" className="w-full h-full object-cover" />
+          <img src={server.cover_image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
           {/* Server type badge */}
           <span
             className="absolute top-1.5 left-1.5 text-[7px] font-black px-1.5 py-0.5 rounded"
@@ -166,7 +166,7 @@ export default function ServerCard({ server, onVote, onDelete, onEdit, currentUs
           style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}
         >
           {hasProfile ? (
-            <img src={server.profile_image || server.server_icon} alt="" className="w-full h-full object-cover" />
+            <img src={server.profile_image || server.server_icon} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
           ) : (
             initial
           )}

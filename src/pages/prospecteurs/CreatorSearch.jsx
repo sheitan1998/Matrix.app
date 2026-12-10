@@ -77,7 +77,7 @@ export default function CreatorSearch() {
                     style={{ background: "rgba(138,79,255,0.05)", border: "1px solid rgba(138,79,255,0.1)" }}
                   >
                     <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-sm font-black text-white" style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}>
-                      {c.avatar_url ? <img src={c.avatar_url} alt="" className="w-full h-full object-cover" /> : (c.pseudo?.[0]?.toUpperCase() || "?")}
+                      {c.avatar_url ? <img src={c.avatar_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /> : (c.pseudo?.[0]?.toUpperCase() || "?")}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{(c.pseudo || "").split("#")[0]}</p>

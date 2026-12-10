@@ -36,17 +36,17 @@ export function LatestServerCard({ servers = [], category, loading }) {
         <h3 className="text-xs font-black tracking-wider uppercase text-white">Dernier serveur inscrit</h3>
       </div>
       {loading ? (
-        <div className="h-24 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+        <div className="h-24 rounded-xl" style={{ background: "rgba(255,255,255,0.04)" }} />
       ) : !latest || !target ? (
         <p className="text-[11px] text-white/40 py-4 text-center">Aucun serveur inscrit pour le moment</p>
       ) : (
         <Link to={`/servers/${target}`} className="block rounded-xl overflow-hidden transition hover:brightness-110" style={{ border: `1px solid ${ACCENT}30`, background: "#1a0a2e" }}>
           <div className="relative h-[80px]" style={{ background: `linear-gradient(135deg, #1a0a2e, ${ACCENT}33)` }}>
-            {bannerOf(latest) && <img src={bannerOf(latest)} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />}
+            {bannerOf(latest) && <img src={bannerOf(latest)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
           </div>
           <div className="flex items-center gap-3 p-3">
             <div className="w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center text-sm font-black text-white shrink-0" style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}>
-              {logoOf(latest) ? <img src={logoOf(latest)} alt={`Logo du serveur ${latest.title}`} className="w-full h-full object-cover" /> : latest.title?.[0]?.toUpperCase() || "S"}
+              {logoOf(latest) ? <img src={logoOf(latest)} alt={`Logo du serveur ${latest.title}`} loading="lazy" decoding="async" className="w-full h-full object-cover" /> : latest.title?.[0]?.toUpperCase() || "S"}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black text-white truncate">{latest.title}</p>
@@ -95,7 +95,7 @@ export function CategoryTopPanel({ title, servers, loading, emptyText }) {
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-[52px] rounded-lg animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+            <div key={i} className="h-[52px] rounded-lg" style={{ background: "rgba(255,255,255,0.04)" }} />
           ))}
         </div>
       ) : servers.length === 0 ? (
@@ -113,7 +113,7 @@ export function CategoryTopPanel({ title, servers, loading, emptyText }) {
               style={{ background: `linear-gradient(135deg, #1a0a2e, ${ACCENT}33)`, border: `1px solid ${ACCENT}30` }}
             >
               {bannerOf(server) && (
-                <img src={bannerOf(server)} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                <img src={bannerOf(server)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
               )}
               <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.85) 0%, rgba(10,5,15,0.6) 50%, rgba(10,5,15,0.4) 100%)" }} />
               <div
@@ -123,7 +123,7 @@ export function CategoryTopPanel({ title, servers, loading, emptyText }) {
                 {i + 1}
               </div>
               <div className="relative z-10 w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-sm font-bold text-white shrink-0" style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}>
-                {logoOf(server) ? <img src={logoOf(server)} alt="" className="w-full h-full object-cover" /> : server.title?.[0]?.toUpperCase() || "S"}
+                {logoOf(server) ? <img src={logoOf(server)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /> : server.title?.[0]?.toUpperCase() || "S"}
               </div>
               <span className="relative z-10 flex-1 min-w-0 text-sm font-bold text-white truncate" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.9)" }}>{server.title}</span>
               <span

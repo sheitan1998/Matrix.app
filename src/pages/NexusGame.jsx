@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Gamepad2, Loader2, RefreshCw, SearchX } from "lucide-react";
+import { ArrowLeft, Gamepad2, RefreshCw, SearchX } from "lucide-react";
 import CasinoToken from "@/components/casino/CasinoToken";
 import useCasinoCoins from "@/hooks/useCasinoCoins";
 import { formatBet } from "@/components/casino/slotThemes";
@@ -13,6 +13,7 @@ import NexusGameCard from "@/components/nexus/catalogue/NexusGameCard";
 import NexusFilters from "@/components/nexus/catalogue/NexusFilters";
 import NexusArcadePlayer from "@/components/nexus/catalogue/NexusArcadePlayer";
 import SeoContentBlock from "@/components/seo/SeoContentBlock";
+import NumberedPagination from "@/components/NumberedPagination";
 
 const BANNER_URL = "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/a9f79135d_nexus-game-banner.png";
 
@@ -131,10 +132,17 @@ export default function NexusGame() {
               </span>
             </div>
 
-            {catalog.loading && catalog.total === 0 ?
-            <div className="flex flex-col items-center justify-center py-16 gap-3">
-                <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#a855f7" }} />
-                <p className="text-xs text-white/50">Synchronisation du catalogue...</p>
+            {catalog.loading && catalog.games.length === 0 ?
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+                {Array.from({ length: 8 }).map((_, index) =>
+              <div key={index} className="rounded-xl overflow-hidden" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(168,85,247,0.15)" }}>
+                    <div className="aspect-[4/3]" style={{ background: "rgba(255,255,255,0.04)" }} />
+                    <div className="p-3 space-y-2">
+                      <div className="h-3 w-3/4 rounded" style={{ background: "rgba(255,255,255,0.06)" }} />
+                      <div className="h-2 w-1/2 rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                    </div>
+                  </div>
+              )}
               </div> :
             catalog.error ?
             <div
@@ -174,17 +182,13 @@ export default function NexusGame() {
                 <NexusGameCard key={game.id} game={game} />
                 )}
                 </div>
-                {catalog.hasMore &&
-              <div className="flex justify-center mt-5">
-                    <button
-                  onClick={catalog.loadMore}
-                  className="h-10 px-6 rounded-xl text-xs font-black uppercase tracking-wider text-white transition hover:opacity-90 tap-sm"
-                  style={{ background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.4)", color: "#e9d5ff" }}>
-                  
-                      {catalog.loadingMore ? "Chargement..." : "Afficher plus de jeux"}
-                    </button>
-                  </div>
-              }
+                <NumberedPagination
+                page={catalog.page}
+                pageSize={catalog.pageSize}
+                total={catalog.total}
+                onPageChange={catalog.goToPage}
+                scrollToId="catalogue-grid"
+                className="mt-5" />
               </>
             }
           </section>

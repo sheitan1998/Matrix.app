@@ -27,8 +27,34 @@ export const fetchUniverseServers = async (serverType, extraQuery = {}) =>
     )
   );
 
+const CACHE_TTL_MS = 60_000;
+let allServersCache = { at: 0, items: null };
+
+/** Dernier annuaire chargé, réutilisé pendant la navigation (mémoire uniquement). */
+export const peekAllServers = () =>
+  allServersCache.items && Date.now() - allServersCache.at < CACHE_TTL_MS
+    ? allServersCache.items
+    : null;
+
+/** Garde le cache aligné avec les modifications locales (vote, édition, suppression). */
+export const writeAllServersCache = (items) => {
+  allServersCache = { at: Date.now(), items: Array.isArray(items) ? items : [] };
+};
+
+export const invalidateAllServersCache = () => {
+  allServersCache = { at: 0, items: null };
+};
+
 // Unified query: fetches all server ads (Nexus + Discord combined) in one call
-export const fetchAllServers = async (extraQuery = {}) =>
-  toRows(
+export const fetchAllServers = async (extraQuery = {}) => {
+  const hasExtra = Object.keys(extraQuery).length > 0;
+  if (!hasExtra) {
+    const cached = peekAllServers();
+    if (cached) return cached;
+  }
+  const items = toRows(
     await base44.entities.ServerAd.filter({ type: "server", ...extraQuery }, "-created_date", 500)
   );
+  if (!hasExtra) writeAllServersCache(items);
+  return items;
+};

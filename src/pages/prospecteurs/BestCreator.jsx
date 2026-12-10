@@ -18,7 +18,12 @@ import SeoContentBlock from "@/components/seo/SeoContentBlock";
 import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
 import { SITE_URL } from "@/lib/seoRoutes";
 import AuthModal from "@/components/landing/AuthModal";
+import NumberedPagination from "@/components/NumberedPagination";
 import { setPendingAuthAction, clearPendingAuthAction, consumePendingAuthAction } from "@/lib/pendingAuthAction";
+
+const PAGE_SIZE = 20;
+const CACHE_TTL_MS = 60_000;
+let creatorsCache = { at: 0, items: null };
 
 const score = (c) => (c.votes_month || 0) + (c.boosts || 0) * 2;
 
@@ -30,9 +35,14 @@ export default function BestCreator() {
   });
 
   const navigate = useNavigate();
+  const cachedCreators = useMemo(
+    () => (creatorsCache.items && Date.now() - creatorsCache.at < CACHE_TTL_MS ? creatorsCache.items : null),
+    []
+  );
   const [user, setUser] = useState(null);
-  const [creators, setCreators] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [creators, setCreators] = useState(cachedCreators || []);
+  const [loading, setLoading] = useState(!cachedCreators);
+  const [page, setPage] = useState(1);
   const [platform, setPlatform] = useState(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("votes_month");
@@ -42,21 +52,36 @@ export default function BestCreator() {
   const [channelToDelete, setChannelToDelete] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const creatorsLoaded = useRef(false);
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
     let active = true;
-    setLoading(true);
+    if (!cachedCreators) setLoading(true);
     base44.entities.CreatorChannel
       .list("-votes_month", 200)
       .then((res) => {
-        if (active) setCreators(res?.items || res || []);
+        if (active) {
+          const items = res?.items || res || [];
+          creatorsLoaded.current = true;
+          setCreators(items);
+          creatorsCache = { at: Date.now(), items };
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
       });
     return () => { active = false; };
   }, []);
+
+  // Toute recherche, plateforme ou tri repart de la première page.
+  useEffect(() => { setPage(1); }, [search, platform, sortBy]);
+
+  // Le cache mémoire suit les votes et les modifications locales.
+  // Il n'est jamais écrasé par un chargement en erreur.
+  useEffect(() => {
+    if (!loading && creatorsLoaded.current) creatorsCache = { at: Date.now(), items: creators };
+  }, [creators, loading]);
 
   // Complète automatiquement les logos / bannières des chaînes publiées avant la récupération des visuels.
   const visualSyncDone = useRef(new Set());
@@ -130,6 +155,13 @@ export default function BestCreator() {
     }
     return copy;
   }, [creators, platform, search, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageCreators = useMemo(
+    () => visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [visible, currentPage]
+  );
 
   const handleVote = (creatorId, data) => {
     setCreators((prev) => prev.map((c) => (c.id === creatorId
@@ -341,7 +373,7 @@ export default function BestCreator() {
           )}
 
           {/* Liste des chaînes */}
-          <div className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(168,85,247,0.2)" }}>
+          <div id="best-creator-list" className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(168,85,247,0.2)" }}>
             <div className="flex items-center gap-2 mb-3">
               <h2 className="text-xs font-black tracking-wider uppercase text-white">
                 {platform ? `Chaînes ${CREATOR_PLATFORMS[platform].label}` : "Toutes les chaînes"}
@@ -362,8 +394,15 @@ export default function BestCreator() {
 
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-40 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="rounded-xl overflow-hidden" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(168,85,247,0.15)" }}>
+                    <div className="h-24" style={{ background: "rgba(255,255,255,0.04)" }} />
+                    <div className="p-3 space-y-2">
+                      <div className="h-3 w-2/3 rounded" style={{ background: "rgba(255,255,255,0.06)" }} />
+                      <div className="h-2 w-full rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                      <div className="h-2 w-4/5 rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : visible.length === 0 ? (
@@ -380,19 +419,29 @@ export default function BestCreator() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {visible.map((creator, i) => (
-                  <CreatorChannelCard
-                    key={creator.id}
-                    creator={creator}
-                    rank={i + 1}
-                    user={user}
-                    onVote={handleVote}
-                    onEdit={openEdit}
-                    onDelete={setChannelToDelete}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {pageCreators.map((creator, i) => (
+                    <CreatorChannelCard
+                      key={creator.id}
+                      creator={creator}
+                      rank={(currentPage - 1) * PAGE_SIZE + i + 1}
+                      user={user}
+                      onVote={handleVote}
+                      onEdit={openEdit}
+                      onDelete={setChannelToDelete}
+                    />
+                  ))}
+                </div>
+                <NumberedPagination
+                  page={currentPage}
+                  pageSize={PAGE_SIZE}
+                  total={visible.length}
+                  onPageChange={setPage}
+                  scrollToId="best-creator-list"
+                  className="mt-5"
+                />
+              </>
             )}
           </div>
 

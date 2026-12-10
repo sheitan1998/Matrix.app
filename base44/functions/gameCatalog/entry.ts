@@ -198,18 +198,29 @@ export default async function (req) {
 
     const sort = body.sort === "alpha" ? "title" : "sort_index";
     const limit = Math.min(Math.max(Number(body.limit) || PAGE_SIZE, 12), 96);
+    const page = Math.max(Math.floor(Number(body.page) || 1), 1);
     const options = { sort, limit };
     if (body.cursor) options.cursor = String(body.cursor);
 
-    const result = await base44.asServiceRole.entities.NexusCatalogGame.filter(query, options);
-    const items = result?.items || [];
+    // Pagination numérotée : le filtre positionnel accepte un décalage, ce qui
+    // permet d'ouvrir directement n'importe quelle page sans rejouer les précédentes.
+    const result = body.cursor
+      ? await base44.asServiceRole.entities.NexusCatalogGame.filter(query, options)
+      : page > 1
+        ? await base44.asServiceRole.entities.NexusCatalogGame.filter(query, sort, limit, (page - 1) * limit)
+        : await base44.asServiceRole.entities.NexusCatalogGame.filter(query, options);
+    const items = Array.isArray(result) ? result : (result?.items || []);
     const total = await base44.asServiceRole.entities.NexusCatalogGame.count(query);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
 
     return Response.json({
       games: items.map(toClient),
       total,
+      page,
+      page_size: limit,
+      total_pages: totalPages,
       stored_total: stored,
-      has_more: Boolean(result?.has_more),
+      has_more: page < totalPages,
       next_cursor: result?.next_cursor || null,
       updated_at: new Date().toISOString(),
     });

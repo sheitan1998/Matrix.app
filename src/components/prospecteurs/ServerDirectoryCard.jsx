@@ -138,7 +138,7 @@ export default function ServerDirectoryCard({ server, rank, onVote, onDelete, on
 
   return (
     <div
-      className="rounded-xl overflow-hidden transition group flex flex-col"
+      className="perf-card rounded-xl overflow-hidden transition group flex flex-col"
       style={{
         background: "rgba(18,9,28,0.6)",
         border: "1px solid rgba(138,79,255,0.15)"
@@ -150,6 +150,8 @@ export default function ServerDirectoryCard({ server, rank, onVote, onDelete, on
           <img
             src={bannerUrl}
             alt={`Bannière du serveur ${server.title} sur Matrix Hub`}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(18,9,28,0.2) 0%, rgba(18,9,28,0.7) 100%)" }} />
@@ -244,7 +246,7 @@ export default function ServerDirectoryCard({ server, rank, onVote, onDelete, on
           style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}>
           
           {hasLogo ?
-          <img src={logoUrl} alt={`Logo du serveur ${server.title}`} className="w-full h-full object-cover" /> :
+          <img src={logoUrl} alt={`Logo du serveur ${server.title}`} loading="lazy" decoding="async" className="w-full h-full object-cover" /> :
 
           initial
           }

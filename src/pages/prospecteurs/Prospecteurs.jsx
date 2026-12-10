@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { fetchAllServers, detectServerType, slugify } from "@/lib/serverDirectory";
+import { fetchAllServers, detectServerType, slugify, peekAllServers, writeAllServersCache } from "@/lib/serverDirectory";
 import {
   parseDirectoryParams,
   buildDirectoryQuery,
@@ -17,6 +17,7 @@ import CategoryGrid from "@/components/prospecteurs/CategoryGrid";
 import ServerSearchBar from "@/components/prospecteurs/ServerSearchBar";
 import LatestServerBanner from "@/components/prospecteurs/LatestServerBanner";
 import ServerDirectoryCard from "@/components/prospecteurs/ServerDirectoryCard";
+import NumberedPagination from "@/components/NumberedPagination";
 import CreateAdModal from "@/components/prospecteurs/CreateAdModal";
 import Top10Modal from "@/components/prospecteurs/Top10Modal";
 import MyServersModal from "@/components/prospecteurs/MyServersModal";
@@ -31,6 +32,7 @@ import { SITE_URL } from "@/lib/seoRoutes";
 import AuthModal from "@/components/landing/AuthModal";
 import { setPendingAuthAction, clearPendingAuthAction, consumePendingAuthAction } from "@/lib/pendingAuthAction";
 
+const PAGE_SIZE = 20;
 
 export default function Prospecteurs() {
   usePageSEO({
@@ -45,9 +47,11 @@ export default function Prospecteurs() {
   const [view, setView] = useState(initialParams.view);
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [ads, setAds] = useState([]);
+  const initialCachedServers = useMemo(() => peekAllServers(), []);
+  const [ads, setAds] = useState(initialCachedServers || []);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCachedServers);
+  const [page, setPage] = useState(1);
   const [loadError, setLoadError] = useState(false);
 
   const [search, setSearch] = useState(initialParams.q);
@@ -67,7 +71,7 @@ export default function Prospecteurs() {
   // Chargement unique (annonces + catégories) : une erreur est affichée, jamais
   // transformée en liste vide.
   const loadDirectory = useCallback(async () => {
-    setLoading(true);
+    if (!peekAllServers()) setLoading(true);
     setLoadError(false);
     try {
       const [servers, cats] = await Promise.all([
@@ -87,6 +91,15 @@ export default function Prospecteurs() {
     base44.auth.me().then(setUser).catch(() => setUser(null)).finally(() => setAuthChecked(true));
     loadDirectory();
   }, [loadDirectory]);
+
+  // Toute recherche ou tout filtre repart de la première page.
+  useEffect(() => { setPage(1); }, [search, tagFilter, sortBy, view]);
+
+  // Le cache mémoire suit les votes et les modifications locales.
+  // Un chargement en erreur n'est jamais mis en cache.
+  useEffect(() => {
+    if (!loading && !loadError) writeAllServersCache(ads);
+  }, [ads, loading, loadError]);
 
   // Recherche, catégorie, étiquette et tri conservés dans l'URL (partage et retour).
   useEffect(() => {
@@ -108,6 +121,13 @@ export default function Prospecteurs() {
   const sortedServers = useMemo(
     () => sortServers(filterServers(typedServers, { search, tag: tagFilter }), sortBy),
     [typedServers, search, tagFilter, sortBy]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(sortedServers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageServers = useMemo(
+    () => sortedServers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [sortedServers, currentPage]
   );
 
   // Category server counts
@@ -418,7 +438,7 @@ export default function Prospecteurs() {
 
           {/* Server list view */}
           {view === "list" &&
-          <div className="mb-5">
+          <div className="mb-5" id="best-serveurs-list">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <button
                 onClick={backToCategories}
@@ -459,8 +479,15 @@ export default function Prospecteurs() {
 
               {loading ?
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {Array.from({ length: 3 }).map((_, i) =>
-              <div key={i} className="h-48 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+                  {Array.from({ length: 6 }).map((_, i) =>
+              <div key={i} className="rounded-xl overflow-hidden" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(138,79,255,0.15)" }}>
+                      <div className="h-20" style={{ background: "rgba(255,255,255,0.04)" }} />
+                      <div className="p-3 space-y-2">
+                        <div className="h-3 w-2/3 rounded" style={{ background: "rgba(255,255,255,0.06)" }} />
+                        <div className="h-2 w-full rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                        <div className="h-2 w-4/5 rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                      </div>
+                    </div>
               )}
                 </div> :
             loadError ?
@@ -488,12 +515,13 @@ export default function Prospecteurs() {
                 }
                 </div> :
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {sortedServers.map((server, i) =>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {pageServers.map((server, i) =>
               <ServerDirectoryCard
                 key={server.id}
                 server={server}
-                rank={i + 1}
+                rank={(currentPage - 1) * PAGE_SIZE + i + 1}
                 onVote={handleVote}
                 onDelete={handleDeleteAd}
                 onEdit={handleEditAd}
@@ -503,6 +531,14 @@ export default function Prospecteurs() {
 
               )}
                 </div>
+              <NumberedPagination
+                page={currentPage}
+                pageSize={PAGE_SIZE}
+                total={sortedServers.length}
+                onPageChange={setPage}
+                scrollToId="best-serveurs-list"
+                className="mt-5" />
+            </>
             }
             </div>
           }

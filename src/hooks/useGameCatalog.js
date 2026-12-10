@@ -15,9 +15,13 @@ export const GAME_CATEGORIES = [
   "Multijoueur",
 ];
 
-const PAGE_SIZE = 48;
+const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 400;
 const REQUEST_TIMEOUT_MS = 45000;
+const PAGE_CACHE_LIMIT = 80;
+
+// Cache mémoire des pages déjà vues : revenir en arrière est instantané.
+const pageCache = new Map();
 
 function withTimeout(promise, ms) {
   let timer;
@@ -27,28 +31,30 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+const pageKey = (filters, page) => JSON.stringify({ ...filters, page });
+
 /**
  * Catalogue Nexus Game paginé côté serveur : chaque page est une requête
  * filtrée (catégorie, recherche, format…) et le total vient du serveur.
+ * Les pages visitées restent en mémoire pour une navigation instantanée.
  */
 export default function useGameCatalog() {
   const [games, setGames] = useState([]);
   const [total, setTotal] = useState(0);
-  const [cursor, setCursor] = useState(null);
-  const [hasMore, setHasMore] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
 
-  const [search, setSearch] = useState("");
+  const [search, setSearchState] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [category, setCategory] = useState("Tous");
-  const [sortBy, setSortBy] = useState("popular");
-  const [format, setFormat] = useState("all");
-  const [compatibility, setCompatibility] = useState("all");
-  const [duration, setDuration] = useState("all");
-  const [difficulty, setDifficulty] = useState("all");
+  const [category, setCategoryState] = useState("Tous");
+  const [sortBy, setSortByState] = useState("popular");
+  const [format, setFormatState] = useState("all");
+  const [compatibility, setCompatibilityState] = useState("all");
+  const [duration, setDurationState] = useState("all");
+  const [difficulty, setDifficultyState] = useState("all");
 
   const requestRef = useRef(0);
 
@@ -58,27 +64,43 @@ export default function useGameCatalog() {
   }, [search]);
 
   const load = useCallback(
-    async ({ append = false, nextCursor = null } = {}) => {
-      const requestId = ++requestRef.current;
-      if (append) setLoadingMore(true);
-      else {
-        setLoading(true);
+    async (nextPage = 1, force = false) => {
+      const targetPage = Math.max(1, Math.floor(Number(nextPage) || 1));
+      const filters = {
+        search: debouncedSearch,
+        category,
+        sort: sortBy,
+        format,
+        compatibility,
+        duration,
+        difficulty,
+      };
+      const key = pageKey(filters, targetPage);
+      const cached = force ? null : pageCache.get(key);
+
+      if (cached) {
+        setGames(cached.games);
+        setTotal(cached.total);
+        setTotalPages(cached.total_pages);
+        setPage(targetPage);
+        setUpdatedAt(cached.updated_at || null);
         setError("");
+        setLoading(false);
+        return;
       }
+
+      const requestId = ++requestRef.current;
+      setLoading(true);
+      setError("");
+      setGames([]);
 
       try {
         const res = await withTimeout(
           base44.functions.invoke("gameCatalog", {
             action: "catalog",
             limit: PAGE_SIZE,
-            search: debouncedSearch,
-            category,
-            sort: sortBy,
-            format,
-            compatibility,
-            duration,
-            difficulty,
-            ...(nextCursor ? { cursor: nextCursor } : {}),
+            page: targetPage,
+            ...filters,
           }),
           REQUEST_TIMEOUT_MS
         );
@@ -87,34 +109,78 @@ export default function useGameCatalog() {
         if (requestId !== requestRef.current) return;
 
         const incoming = Array.isArray(data.games) ? data.games : [];
-        setGames((prev) => (append ? [...prev, ...incoming] : incoming));
-        setTotal(Number(data.total) || 0);
-        setHasMore(Boolean(data.has_more));
-        setCursor(data.next_cursor || null);
+        const nextTotal = Number(data.total) || 0;
+        const nextTotalPages = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
+
+        setGames(incoming);
+        setTotal(nextTotal);
+        setTotalPages(nextTotalPages);
+        setPage(targetPage);
         setUpdatedAt(data.updated_at || null);
+
+        pageCache.set(key, {
+          games: incoming,
+          total: nextTotal,
+          total_pages: nextTotalPages,
+          updated_at: data.updated_at || null,
+        });
+        if (pageCache.size > PAGE_CACHE_LIMIT) {
+          pageCache.delete(pageCache.keys().next().value);
+        }
       } catch (err) {
         if (requestId !== requestRef.current) return;
         console.error("[useGameCatalog] catalogue indisponible:", err?.message || err);
-        if (!append) {
-          setGames([]);
-          setTotal(0);
-          setHasMore(false);
-          setCursor(null);
-        }
+        setGames([]);
+        setTotal(0);
+        setTotalPages(1);
         setError("Impossible de joindre le catalogue. Réessaie dans un instant.");
       } finally {
-        if (requestId === requestRef.current) {
-          setLoading(false);
-          setLoadingMore(false);
-        }
+        if (requestId === requestRef.current) setLoading(false);
       }
     },
     [debouncedSearch, category, sortBy, format, compatibility, duration, difficulty]
   );
 
   useEffect(() => {
-    load({ append: false });
-  }, [load]);
+    load(page);
+  }, [load, page]);
+
+  const setSearch = useCallback((value) => {
+    setSearchState(value);
+    setPage(1);
+  }, []);
+  const setCategory = useCallback((value) => {
+    setCategoryState(value);
+    setPage(1);
+  }, []);
+  const setSortBy = useCallback((value) => {
+    setSortByState(value);
+    setPage(1);
+  }, []);
+  const setFormat = useCallback((value) => {
+    setFormatState(value);
+    setPage(1);
+  }, []);
+  const setCompatibility = useCallback((value) => {
+    setCompatibilityState(value);
+    setPage(1);
+  }, []);
+  const setDuration = useCallback((value) => {
+    setDurationState(value);
+    setPage(1);
+  }, []);
+  const setDifficulty = useCallback((value) => {
+    setDifficultyState(value);
+    setPage(1);
+  }, []);
+
+  const goToPage = useCallback(
+    (next) => {
+      const target = Math.min(Math.max(1, Math.floor(Number(next) || 1)), Math.max(1, totalPages));
+      setPage(target);
+    },
+    [totalPages]
+  );
 
   const activeFilterCount = useMemo(
     () =>
@@ -125,19 +191,15 @@ export default function useGameCatalog() {
   );
 
   const resetFilters = () => {
-    setCategory("Tous");
-    setSortBy("popular");
-    setFormat("all");
-    setCompatibility("all");
-    setDuration("all");
-    setDifficulty("all");
-    setSearch("");
+    setCategoryState("Tous");
+    setSortByState("popular");
+    setFormatState("all");
+    setCompatibilityState("all");
+    setDurationState("all");
+    setDifficultyState("all");
+    setSearchState("");
+    setPage(1);
   };
-
-  const loadMore = useCallback(() => {
-    if (loading || loadingMore || !hasMore || !cursor) return;
-    load({ append: true, nextCursor: cursor });
-  }, [loading, loadingMore, hasMore, cursor, load]);
 
   return {
     games,
@@ -146,9 +208,10 @@ export default function useGameCatalog() {
     total,
     updatedAt,
     stale: false,
-    hasMore,
+    page,
+    pageSize: PAGE_SIZE,
+    totalPages,
     loading,
-    loadingMore,
     error,
     search,
     setSearch,
@@ -166,7 +229,7 @@ export default function useGameCatalog() {
     setDifficulty,
     activeFilterCount,
     resetFilters,
-    loadMore,
-    reload: () => load({ append: false }),
+    goToPage,
+    reload: () => load(page, true),
   };
 }

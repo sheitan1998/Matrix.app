@@ -167,8 +167,8 @@ const AuthenticatedApp = () => {
   }, []);
 
   if (isLoadingPublicSettings || isLoadingAuth) {
-    // L'écran de chargement Matrix Hub couvre l'arrivée : plus de spinner intermédiaire.
-    return <div className="fixed inset-0 bg-background" />;
+    // Squelette statique léger : la structure apparaît immédiatement, sans blocage.
+    return <PageLoader />;
   }
 
   return (

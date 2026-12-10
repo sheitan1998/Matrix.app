@@ -611,3 +611,112 @@ html[data-matrix-scheme="light"] .landing-sidebar-neon__indicator {
   border-color: var(--app-neon-solid);
   box-shadow: var(--app-neon-active-shadow);
 }
+
+/* ------------------------------------------------------------------
+   Écran d'arrivée allégé (mobile d'abord)
+   ------------------------------------------------------------------ */
+.mx-preloader-lite {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, #0e0422 0%, #04010a 72%);
+  animation: mx-lite-out 300ms ease-out 150ms forwards;
+}
+
+.mx-preloader-lite__stage {
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+}
+
+.mx-preloader-lite .mx-logo {
+  width: min(86vw, 560px);
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.mx-preloader-lite .mx-word-base {
+  fill: #241046;
+}
+
+.mx-preloader-lite .mx-l1 {
+  stop-color: #0b0320;
+}
+
+.mx-preloader-lite .mx-l2 {
+  stop-color: #12062c;
+}
+
+.mx-preloader-lite .mx-l3 {
+  stop-color: #1b0a40;
+}
+
+.mx-preloader-lite .mx-edge,
+.mx-preloader-lite .mx-crown-line {
+  stroke: #b57bff;
+}
+
+.mx-preloader-lite .mx-edge-glow,
+.mx-preloader-lite .mx-crown-glow,
+.mx-preloader-lite .mx-crown-shine,
+.mx-preloader-lite .mx-beam {
+  display: none;
+}
+
+@keyframes mx-lite-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-preloader-lite {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Rendu allégé des cartes d'annuaires et catalogues
+   - content-visibility évite de peindre les cartes hors écran
+   - sur mobile, on coupe ombres multiples, flous empilés et transforms
+   ------------------------------------------------------------------ */
+.perf-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+#best-serveurs-list,
+#best-creator-list,
+#category-servers-list,
+#catalogue-grid {
+  scroll-margin-top: 80px;
+}
+
+@media (max-width: 640px) {
+  .perf-card {
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .perf-card:hover {
+    transform: none !important;
+  }
+  .perf-card [style*="backdrop-filter"],
+  .perf-card [style*="backdropFilter"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .perf-card img {
+    transition: none !important;
+    transform: none !important;
+  }
+  .vip-own-bg {
+    background-attachment: scroll !important;
+  }
+}

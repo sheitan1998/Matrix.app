@@ -82,7 +82,7 @@ export default function PlayerAdCard({ player, currentUser, onDelete, onBoost, o
           style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}
         >
           {hasProfile ? (
-            <img src={player.profile_image} alt="" className="w-full h-full object-cover" />
+            <img src={player.profile_image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
           ) : (
             displayName[0]?.toUpperCase() || "J"
           )}

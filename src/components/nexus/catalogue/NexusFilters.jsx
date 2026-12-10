@@ -76,8 +76,10 @@ export default function NexusFilters({ catalog }) {
     compatibility, setCompatibility,
     duration, setDuration,
     difficulty, setDifficulty,
-    filtered, activeFilterCount, resetFilters,
+    filtered, total, activeFilterCount, resetFilters,
   } = catalog;
+
+  const resultCount = Number.isFinite(total) ? total : filtered.length;
 
   return (
     <div
@@ -169,9 +171,9 @@ export default function NexusFilters({ catalog }) {
         style={{ background: "rgba(168,85,247,0.08)", border: "1px solid rgba(168,85,247,0.22)" }}
       >
         <p className="text-[9px] font-black uppercase tracking-wider text-white/50 mb-1">Aperçu de la sélection</p>
-        <p className="text-lg font-black text-white leading-none">{filtered.length}</p>
+        <p className="text-lg font-black text-white leading-none">{resultCount}</p>
         <p className="text-[10px] text-white/40 mt-0.5">
-          jeu{filtered.length !== 1 ? "x" : ""} correspondant{filtered.length !== 1 ? "s" : ""}
+          jeu{resultCount !== 1 ? "x" : ""} correspondant{resultCount !== 1 ? "s" : ""}
           {category !== "Tous" ? ` · ${category}` : ""}
         </p>
       </div>

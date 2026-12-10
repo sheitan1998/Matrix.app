@@ -31,7 +31,7 @@ export function CreatorTopPanel({ title, creators, loading, emptyText }) {
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-[52px] rounded-lg animate-pulse bg-muted" />
+            <div key={i} className="h-[52px] rounded-lg bg-muted/40" />
           ))}
         </div>
       ) : creators.length === 0 ? (
@@ -53,13 +53,13 @@ export function CreatorTopPanel({ title, creators, loading, emptyText }) {
                 className="relative flex items-center gap-2.5 px-3 h-[52px] rounded-lg overflow-hidden transition hover:brightness-110"
                 style={{ background: `linear-gradient(135deg, #1a0a2e, ${platform.color}33)`, border: `1px solid ${platform.color}40` }}
               >
-                {visuals.banner_url && <img src={visuals.banner_url} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />}
+                {visuals.banner_url && <img src={visuals.banner_url} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />}
                 <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.85) 0%, rgba(10,5,15,0.55) 50%, rgba(10,5,15,0.35) 100%)" }} />
                 <div className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 text-white" style={{ background: i < 3 ? RANK_COLORS[i] : "rgba(138,79,255,0.35)" }}>
                   {i + 1}
                 </div>
                 <div className="relative z-10 w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-sm font-bold text-white shrink-0" style={{ background: `linear-gradient(135deg, ${platform.color}, #1a0a2e)`, border: `1.5px solid ${platform.color}` }}>
-                  {visuals.avatar_url ? <img src={visuals.avatar_url} alt="" className="w-full h-full object-cover" /> : creator.name?.[0]?.toUpperCase() || "C"}
+                  {visuals.avatar_url ? <img src={visuals.avatar_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /> : creator.name?.[0]?.toUpperCase() || "C"}
                 </div>
                 <span className="relative z-10 flex-1 min-w-0 text-sm font-bold text-white truncate" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.9)" }}>{creator.name}</span>
                 <span className="relative z-10 shrink-0 text-xs font-black flex items-center gap-1 px-2.5 py-0.5 rounded-full" style={{ color: ACCENT, background: "rgba(18,9,28,0.85)", border: `1px solid ${ACCENT}80` }}>
@@ -96,17 +96,17 @@ export function LatestCreatorCard({ creators = [], platform, loading }) {
         <h3 className="text-xs font-black tracking-wider uppercase text-foreground">Dernière chaîne inscrite</h3>
       </div>
       {loading ? (
-        <div className="h-[80px] rounded-xl animate-pulse bg-muted" />
+        <div className="h-[80px] rounded-xl bg-muted/40" />
       ) : (
         <Link
           to={`/createur/${latest.slug || latest.id}`}
           className="relative flex items-center gap-3 px-3 h-[80px] rounded-xl overflow-hidden transition hover:brightness-110"
           style={{ background: `linear-gradient(135deg, #1a0a2e, ${color}44)`, border: `1px solid ${color}50` }}
         >
-          {visuals.banner_url && <img src={visuals.banner_url} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />}
+          {visuals.banner_url && <img src={visuals.banner_url} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />}
           <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.85) 0%, rgba(10,5,15,0.55) 60%, rgba(10,5,15,0.35) 100%)" }} />
           <div className="relative z-10 w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center text-base font-black text-white shrink-0" style={{ background: `linear-gradient(135deg, ${color}, #1a0a2e)`, border: `1.5px solid ${color}` }}>
-            {visuals.avatar_url ? <img src={visuals.avatar_url} alt={`Logo de la chaîne ${latest.name}`} className="w-full h-full object-cover" /> : latest.name?.[0]?.toUpperCase() || "C"}
+            {visuals.avatar_url ? <img src={visuals.avatar_url} alt={`Logo de la chaîne ${latest.name}`} loading="lazy" decoding="async" className="w-full h-full object-cover" /> : latest.name?.[0]?.toUpperCase() || "C"}
           </div>
           <p className="relative z-10 flex-1 min-w-0 text-sm font-black text-white truncate" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.9)" }}>{latest.name}</p>
           <span className="relative z-10 shrink-0 inline-flex items-center gap-0.5 text-[10px] font-bold text-white">

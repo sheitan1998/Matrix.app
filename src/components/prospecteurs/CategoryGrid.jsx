@@ -13,7 +13,9 @@ export default function CategoryGrid({ categories, selectedSlug, onSelect, serve
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="h-28 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+          <div key={i} className="h-28 rounded-xl overflow-hidden" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(138,79,255,0.15)" }}>
+            <div className="h-full" style={{ background: "rgba(255,255,255,0.04)" }} />
+          </div>
         ))}
       </div>
     );
@@ -63,6 +65,8 @@ export default function CategoryGrid({ categories, selectedSlug, onSelect, serve
               <img
                 src={cat.image_url}
                 alt={cat.name}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 w-full h-full object-cover transition group-hover:scale-105"
               />
             ) : (

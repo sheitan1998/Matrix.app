@@ -32,7 +32,7 @@ export default function LatestServerBanner({ servers = [], className = "" }) {
       style={{ background: "rgba(18,9,28,0.7)", border: "1px solid rgba(168,85,247,0.35)" }}
     >
       {bannerUrl && (
-        <img src={bannerUrl} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-25" />
+        <img src={bannerUrl} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-25" />
       )}
       <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(18,9,28,0.85) 0%, rgba(18,9,28,0.4) 100%)" }} />
       <span
@@ -46,7 +46,7 @@ export default function LatestServerBanner({ servers = [], className = "" }) {
         style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)" }}
       >
         {logoUrl ? (
-          <img src={logoUrl} alt={`Logo du serveur ${latest.title}`} className="w-full h-full object-cover" />
+          <img src={logoUrl} alt={`Logo du serveur ${latest.title}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
         ) : (
           latest.title?.[0]?.toUpperCase() || "S"
         )}

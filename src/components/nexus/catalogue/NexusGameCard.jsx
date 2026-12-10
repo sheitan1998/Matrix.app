@@ -8,7 +8,7 @@ export default function NexusGameCard({ game }) {
   return (
     <Link
       to={href}
-      className="group relative rounded-xl overflow-hidden text-left transition hover:-translate-y-0.5 tap-sm block"
+      className="perf-card group relative rounded-xl overflow-hidden text-left transition hover:-translate-y-0.5 tap-sm block"
       style={{ background: "rgba(18,9,28,0.9)", border: "1px solid rgba(168,85,247,0.22)" }}>
       
       <div className="relative aspect-[4/3] overflow-hidden">
@@ -16,6 +16,7 @@ export default function NexusGameCard({ game }) {
           src={game.thumb}
           alt={game.title}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition duration-300 group-hover:scale-105" />
         
         <div

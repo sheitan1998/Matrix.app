@@ -9,7 +9,7 @@ import ServerDirectoryCard from "@/components/prospecteurs/ServerDirectoryCard";
 import ServerSearchBar from "@/components/prospecteurs/ServerSearchBar";
 import { LatestServerCard, CategoryGuideCard, CategoryTopPanel } from "@/components/prospecteurs/CategoryInfoPanels";
 import CreateAdModal from "@/components/prospecteurs/CreateAdModal";
-import { fetchAllServers, sortByScore, slugify, detectServerType } from "@/lib/serverDirectory";
+import { fetchAllServers, sortByScore, slugify, detectServerType, invalidateAllServersCache } from "@/lib/serverDirectory";
 import { serverMatchesCategory } from "@/lib/serverCategories";
 import usePageSEO from "@/hooks/usePageSEO";
 import useNotFoundMeta from "@/hooks/useNotFoundMeta";
@@ -24,7 +24,9 @@ import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
 import SeoContentBlock from "@/components/seo/SeoContentBlock";
 import { serverPath, guideLinksFor } from "@/lib/serverSeo";
 import { SITE_URL } from "@/lib/seoRoutes";
+import NumberedPagination from "@/components/NumberedPagination";
 
+const PAGE_SIZE = 20;
 const CACHE_TTL_MS = 60_000;
 const isRateLimit = (err) => err?.status === 429 || /rate limit/i.test(err?.message || "");
 
@@ -72,6 +74,7 @@ export default function CategoryServers() {
   const [search, setSearch] = useState(initialParams.q);
   const [sortBy, setSortBy] = useState(initialParams.sort);
   const [tagFilter, setTagFilter] = useState(initialParams.tag);
+  const [page, setPage] = useState(1);
   const [editingAd, setEditingAd] = useState(null);
 
   const categoryName = (category?.name || "").trim();
@@ -131,11 +134,21 @@ export default function CategoryServers() {
     }
   }, [search, tagFilter, sortBy]);
 
+  // Toute recherche ou tout filtre repart de la première page.
+  useEffect(() => { setPage(1); }, [slug, search, tagFilter, sortBy]);
+
   const top5 = useMemo(() => sortByScore(servers).slice(0, 5), [servers]);
 
   const visibleServers = useMemo(
     () => sortServers(filterServers(servers, { search, tag: tagFilter }), sortBy),
     [servers, search, sortBy, tagFilter]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(visibleServers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageServers = useMemo(
+    () => visibleServers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [visibleServers, currentPage]
   );
 
   const handleVote = (adId, data) => {
@@ -146,6 +159,8 @@ export default function CategoryServers() {
       clicks: data.clicks ?? s.clicks,
       clicks_month: data.clicks_month ?? s.clicks_month,
     } : s)));
+    serversCache = { at: 0, items: null };
+    invalidateAllServersCache();
   };
 
   const handleUpdateAd = async (data) => {
@@ -171,11 +186,19 @@ export default function CategoryServers() {
           .map((s) => (s.id === editingAd.id ? { ...s, ...updated } : s))
           .filter((s) => serverMatchesCategory(s, { slug, name: categoryName }))
       );
+      serversCache = { at: 0, items: null };
+      invalidateAllServersCache();
       setEditingAd(null);
       toast.success("Serveur modifié !");
     } catch (err) {
       toast.error(err?.response?.data?.error || "Erreur lors de la modification");
     }
+  };
+
+  const handleDeleteServer = (id) => {
+    setServers((prev) => prev.filter((s) => s.id !== id));
+    serversCache = { at: 0, items: null };
+    invalidateAllServersCache();
   };
 
   if (!loading && loadError) {
@@ -232,7 +255,7 @@ export default function CategoryServers() {
           {/* Category banner */}
           <div className="relative h-32 sm:h-40 rounded-2xl overflow-hidden mb-5">
             {category?.image_url ? (
-              <img src={category.image_url} alt={category.name} className="w-full h-full object-cover" />
+              <img src={category.image_url} alt={category.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${accentColor}15, rgba(18,9,28,0.8))` }} />
             )}
@@ -265,7 +288,7 @@ export default function CategoryServers() {
           </div>
 
           {/* Full list */}
-          <div className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: `1px solid ${accentColor}30` }}>
+          <div id="category-servers-list" className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: `1px solid ${accentColor}30` }}>
             <div className="flex items-center gap-2 mb-3">
               <h2 className="text-xs font-black tracking-wider uppercase text-white">Tous les serveurs — {categoryName}</h2>
               <span className="text-[9px] text-white/40 ml-auto">{visibleServers.length} serveur{visibleServers.length !== 1 ? "s" : ""}</span>
@@ -283,8 +306,15 @@ export default function CategoryServers() {
             </div>
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-48 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="rounded-xl overflow-hidden" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(138,79,255,0.15)" }}>
+                    <div className="h-20" style={{ background: "rgba(255,255,255,0.04)" }} />
+                    <div className="p-3 space-y-2">
+                      <div className="h-3 w-2/3 rounded" style={{ background: "rgba(255,255,255,0.06)" }} />
+                      <div className="h-2 w-full rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                      <div className="h-2 w-4/5 rounded" style={{ background: "rgba(255,255,255,0.04)" }} />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : visibleServers.length === 0 ? (
@@ -312,25 +342,35 @@ export default function CategoryServers() {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {visibleServers.map((server, i) => (
-                  <ServerDirectoryCard
-                    key={server.id}
-                    server={server}
-                    rank={i + 1}
-                    onVote={handleVote}
-                    onDelete={(id) => setServers((prev) => prev.filter((s) => s.id !== id))}
-                    onEdit={setEditingAd}
-                    onCategoryClick={(targetSlug) => {
-                      if (targetSlug && targetSlug !== slug && categorySlugs.includes(targetSlug)) {
-                        navigate(`/best-serveurs/category/${targetSlug}`);
-                      }
-                    }}
-                    onTagClick={(tag) => navigate(`/best-serveurs?view=list&tag=${encodeURIComponent(tag)}`)}
-                    currentUser={user}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {pageServers.map((server, i) => (
+                    <ServerDirectoryCard
+                      key={server.id}
+                      server={server}
+                      rank={(currentPage - 1) * PAGE_SIZE + i + 1}
+                      onVote={handleVote}
+                      onDelete={handleDeleteServer}
+                      onEdit={setEditingAd}
+                      onCategoryClick={(targetSlug) => {
+                        if (targetSlug && targetSlug !== slug && categorySlugs.includes(targetSlug)) {
+                          navigate(`/best-serveurs/category/${targetSlug}`);
+                        }
+                      }}
+                      onTagClick={(tag) => navigate(`/best-serveurs?view=list&tag=${encodeURIComponent(tag)}`)}
+                      currentUser={user}
+                    />
+                  ))}
+                </div>
+                <NumberedPagination
+                  page={currentPage}
+                  pageSize={PAGE_SIZE}
+                  total={visibleServers.length}
+                  onPageChange={setPage}
+                  scrollToId="category-servers-list"
+                  className="mt-5"
+                />
+              </>
             )}
           </div>
         </div>

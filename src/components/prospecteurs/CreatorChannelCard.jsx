@@ -55,7 +55,7 @@ export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit
   return (
     <>
       <div
-        className="relative rounded-xl overflow-hidden flex flex-col transition hover:-translate-y-0.5"
+        className="perf-card relative rounded-xl overflow-hidden flex flex-col transition hover:-translate-y-0.5"
         style={{
           background: "rgba(18,9,28,0.92)",
           border: `1px solid ${accent}45`,
@@ -68,6 +68,8 @@ export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit
           <img
             src={visuals.banner_url}
             alt={`Bannière de ${creator.name}`}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover"
             style={{ objectPosition: "center" }} /> :
 
@@ -143,7 +145,7 @@ export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit
             }}>
             
             {visuals.avatar_url ?
-            <img src={visuals.avatar_url} alt={creator.name} className="w-full h-full object-cover" /> :
+            <img src={visuals.avatar_url} alt={creator.name} loading="lazy" decoding="async" className="w-full h-full object-cover" /> :
 
             creator.name?.[0]?.toUpperCase() || "C"
             }
