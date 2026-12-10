@@ -31,6 +31,7 @@ import SidebarQuickActions from "@/components/layout/SidebarQuickActions";
 import AdvancedSidebarItem from "@/components/layout/AdvancedSidebarItem";
 import { useRegisterSidebar } from "@/hooks/useSidebarPresence";
 import { useAuth } from "@/lib/AuthContext";
+import useHomePreferences from "@/hooks/useHomePreferences";
 
 // Neon colors come from the user's theme preference (--app-neon-* variables).
 const NEON_TEXT_SHADOW = "var(--app-neon-text-shadow)";
@@ -76,8 +77,8 @@ const SECTIONS = [
   title: "Navigation",
   items: [
   { to: "/", label: "Accueil", icon: Home },
-  { to: "/matrix-ai", label: "Matrix AI", icon: Sparkles },
-  { to: "/video-studio", label: "Montage Vidéo", icon: Clapperboard }]
+  { to: "/matrix-ai", label: "Matrix AI", icon: Sparkles, creatorOnly: true },
+  { to: "/video-studio", label: "Montage Vidéo", icon: Clapperboard, creatorOnly: true }]
 
 },
 {
@@ -249,6 +250,7 @@ export default function Sidebar({ noTopbar = false }) {
   const [faqOpen, setFaqOpen] = useState(false);
   useRegisterSidebar();
   const { user, isAuthenticated } = useAuth();
+  const { creatorMode } = useHomePreferences();
   const isAdmin = user?.role === "admin";
   const { prefs } = useTheme();
   const isLight = prefs.mode === "light" || (prefs.mode === "custom" && (() => {
@@ -335,7 +337,7 @@ export default function Sidebar({ noTopbar = false }) {
         <SectionSeparator title={section.title} collapsed={collapsed} isLight={isLight} />
         }
           <div className="flex flex-col gap-0.5">
-            {section.items.filter((item) => !item.authOnly || isAuthenticated).map((item) =>
+            {section.items.filter((item) => (!item.authOnly || isAuthenticated) && (!item.creatorOnly || creatorMode)).map((item) =>
           <div key={(item.to || item.label) + (item.faq ? "_faq" : "")} className="group">
                 <NavItem {...item} active={item.to ? isActive(item.to) : false} collapsed={collapsed} faq={item.faq} onFaq={() => setFaqOpen(true)} isLight={isLight} />
               </div>

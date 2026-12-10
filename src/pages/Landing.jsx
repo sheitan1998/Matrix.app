@@ -9,6 +9,7 @@ import FaqPanel from "@/components/landing/FaqPanel";
 import ThemeModal from "@/components/landing/ThemeModal";
 import LandingSEO from "@/components/landing/LandingSEO";
 import PlatformCard from "@/components/landing/PlatformCard";
+import useHomePreferences from "@/hooks/useHomePreferences";
 import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
 import { User, Sparkles, Twitch, ArrowRight } from "lucide-react";
 
@@ -65,6 +66,7 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
 }
 
 export default function Landing() {  const nav = useNavigate();
+  const { isModuleVisible } = useHomePreferences();
   const [latestServer, setLatestServer] = useState(landingLatestCache.server);
   const [latestCreator, setLatestCreator] = useState(landingLatestCache.creator);
   const [user, setUser] = useState(null);
@@ -96,6 +98,10 @@ export default function Landing() {  const nav = useNavigate();
       window.removeEventListener("focus", load);
     };
   }, []);
+
+  const showBestCreator = isModuleVisible("best_creator");
+  const showBestServer = isModuleVisible("best_server");
+  const showBestAside = showBestCreator || showBestServer;
 
   return (
     <div className="min-h-screen relative overflow-y-auto overflow-x-hidden flex bg-transparent">
@@ -132,7 +138,7 @@ export default function Landing() {  const nav = useNavigate();
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-6 items-start">
+        <div className={`grid grid-cols-1 ${showBestAside ? "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : ""} gap-6 items-start`}>
           <div className="min-w-0">
             {/* Compact hero */}
             <section
@@ -157,41 +163,47 @@ export default function Landing() {  const nav = useNavigate();
 
             {/* Platform cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-3">
-              <PlatformCard item={YOUTUBE_CARD} index={0} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />
-              <PlatformCard item={TWITCH_CARD} index={1} compact stretch onClick={() => nav(TWITCH_CARD.path)} />
-              <PlatformCard item={NEXUS_GAME_CARD} index={2} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />
-              <PlatformCard item={TUTO_GAMING_CARD} index={3} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />
+              {isModuleVisible("nexus_youtube") && <PlatformCard item={YOUTUBE_CARD} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />}
+              {isModuleVisible("twitch") && <PlatformCard item={TWITCH_CARD} compact stretch onClick={() => nav(TWITCH_CARD.path)} />}
+              {isModuleVisible("nexus_game") && <PlatformCard item={NEXUS_GAME_CARD} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />}
+              <PlatformCard item={TUTO_GAMING_CARD} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />
               <div className="sm:col-span-2">
-                <PlatformCard item={NEXUS_CARD} index={4} compact onClick={() => nav(NEXUS_CARD.path)} />
+                <PlatformCard item={NEXUS_CARD} compact onClick={() => nav(NEXUS_CARD.path)} />
               </div>
             </div>
           </div>
 
           {/* Best modules */}
-          <aside aria-label="Best Creator et Best Serveur" className="min-w-0 flex flex-col gap-4">
-            <BestModule
-              path="/best-creator"
-              label="Best Creator"
-              image="/media/best-creator-banner.png"
-              color="#a855f7"
-              loading={latestCreator === undefined}
-              latestName={latestCreator?.name}
-              latestTo={latestCreator ? `/createur/${latestCreator.slug || latestCreator.id}` : null}
-              latestLogo={latestCreator ? resolveCreatorVisuals(latestCreator).avatar_url : null}
-              latestBanner={latestCreator ? resolveCreatorVisuals(latestCreator).banner_url : null}
-              emptyText="Aucun créateur inscrit pour le moment." />
-            <BestModule
-              path="/best-serveurs"
-              label="Best Serveur"
-              image="/media/best-server-banner.jpg"
-              color="#8a4fff"
-              loading={latestServer === undefined}
-              latestName={latestServer?.title}
-              latestTo={latestServer ? `/servers/${latestServer.slug || latestServer.id}` : null}
-              latestLogo={latestServer?.logo_url || latestServer?.profile_image || latestServer?.server_icon}
-              latestBanner={latestServer?.banner_url || latestServer?.cover_image}
-              emptyText="Aucun serveur inscrit pour le moment." />
-          </aside>
+          {showBestAside && (
+            <aside aria-label="Best Creator et Best Serveur" className="min-w-0 flex flex-col gap-4">
+              {showBestCreator && (
+                <BestModule
+                  path="/best-creator"
+                  label="Best Creator"
+                  image="/media/best-creator-banner.png"
+                  color="#a855f7"
+                  loading={latestCreator === undefined}
+                  latestName={latestCreator?.name}
+                  latestTo={latestCreator ? `/createur/${latestCreator.slug || latestCreator.id}` : null}
+                  latestLogo={latestCreator ? resolveCreatorVisuals(latestCreator).avatar_url : null}
+                  latestBanner={latestCreator ? resolveCreatorVisuals(latestCreator).banner_url : null}
+                  emptyText="Aucun créateur inscrit pour le moment." />
+              )}
+              {showBestServer && (
+                <BestModule
+                  path="/best-serveurs"
+                  label="Best Serveur"
+                  image="/media/best-server-banner.jpg"
+                  color="#8a4fff"
+                  loading={latestServer === undefined}
+                  latestName={latestServer?.title}
+                  latestTo={latestServer ? `/servers/${latestServer.slug || latestServer.id}` : null}
+                  latestLogo={latestServer?.logo_url || latestServer?.profile_image || latestServer?.server_icon}
+                  latestBanner={latestServer?.banner_url || latestServer?.cover_image}
+                  emptyText="Aucun serveur inscrit pour le moment." />
+              )}
+            </aside>
+          )}
         </div>
         {/* SEO content */}
         <LandingSEO />

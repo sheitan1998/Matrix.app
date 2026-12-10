@@ -1,11 +1,8 @@
 import React from "react";
-import { Lock } from "lucide-react";
 
-/** Carte d'option verrouillée : aucun élément interactif tant que la fonctionnalité n'est pas prête. */
 export default function AdvancedOption({ icon: Icon, title, description, children }) {
   return (
     <section
-      aria-disabled="true"
       className="rounded-2xl border p-4"
       style={{ background: "hsl(var(--foreground) / 0.03)", borderColor: "hsl(var(--border))" }}
     >
@@ -18,18 +15,9 @@ export default function AdvancedOption({ icon: Icon, title, description, childre
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-bold text-foreground">{title}</h3>
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide"
-              style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", color: "#ffffff" }}
-            >
-              <Lock className="h-2.5 w-2.5" />
-              Bientôt disponible
-            </span>
-          </div>
+          <h3 className="text-sm font-bold text-foreground">{title}</h3>
           <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{description}</p>
-          <div className="mt-3 opacity-70">{children}</div>
+          <div className="mt-3">{children}</div>
         </div>
       </div>
     </section>
