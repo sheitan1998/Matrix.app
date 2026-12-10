@@ -2,7 +2,7 @@ import { computeDamage, extractDamageLines, extractWeaponDamageLines, RESISTANCE
 
 export const GRID_COLS = 12;
 export const GRID_ROWS = 12;
-export const DEFAULT_PLAYER_POS = { row: 5, col: 5 };
+export const DEFAULT_PLAYER_POS = { row: 6, col: 3 };
 export const DEFAULT_POUTCH_POSITIONS = [
   { row: 3, col: 8 },
   { row: 2, col: 9 },
@@ -21,6 +21,8 @@ export const POUTCH_ZONE = new Set(
     Array.from({ length: 6 }, (_, index) => `${row}:${index + 6}`)
   )
 );
+
+export const POOL_CELLS = new Set(['5:5', '5:6', '6:5', '6:6']);
 
 export const DEFAULT_ALLY_POSITIONS = [
   { row: 6, col: 4 },
@@ -91,12 +93,13 @@ export function buildAllies(count = 0, playerPos = DEFAULT_PLAYER_POS, poutchs =
   const allies = [];
   for (let index = 0; index < total; index += 1) {
     const previousPos = previous[index]?.pos;
-    let pos = previousPos && !occupied.has(cellKey(previousPos.row, previousPos.col)) ? previousPos : null;
+    const previousKey = previousPos ? cellKey(previousPos.row, previousPos.col) : null;
+    let pos = previousPos && !occupied.has(previousKey) && !POOL_CELLS.has(previousKey) ? previousPos : null;
     if (!pos) {
-      pos = DEFAULT_ALLY_POSITIONS.find((candidate) => !occupied.has(cellKey(candidate.row, candidate.col))) || null;
+      pos = DEFAULT_ALLY_POSITIONS.find((candidate) => !occupied.has(cellKey(candidate.row, candidate.col)) && !POOL_CELLS.has(cellKey(candidate.row, candidate.col))) || null;
     }
     if (!pos) {
-      const freeKey = [...PLAYER_ZONE].find((key) => !occupied.has(key));
+      const freeKey = [...PLAYER_ZONE].find((key) => !occupied.has(key) && !POOL_CELLS.has(key));
       if (!freeKey) break;
       const [row, col] = freeKey.split(':').map(Number);
       pos = { row, col };
@@ -120,7 +123,7 @@ export function reachableCells(start, pm, blocked = new Set()) {
       const row = current.row + dr;
       const col = current.col + dc;
       const key = cellKey(row, col);
-      if (!isInside(row, col) || visited.has(key) || blocked.has(key)) continue;
+      if (!isInside(row, col) || visited.has(key) || blocked.has(key) || POOL_CELLS.has(key)) continue;
       visited.add(key);
       const nextDistance = current.distance + 1;
       result.set(key, nextDistance);

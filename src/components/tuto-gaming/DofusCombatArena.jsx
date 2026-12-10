@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Info, Minus, Plus, RotateCcw, Settings2, Trophy, X } from 'lucide-react';
+import { ArrowLeft, Crosshair, Info, Minus, Plus, RotateCcw, Settings2, Trophy, X } from 'lucide-react';
 import DofusIsoBoard from '@/components/tuto-gaming/DofusIsoBoard';
 import DofusCombatHud from '@/components/tuto-gaming/DofusCombatHud';
 import DofusPoutchSettings from '@/components/tuto-gaming/DofusPoutchSettings';
+import DofusGridCalibration from '@/components/tuto-gaming/DofusGridCalibration';
+import { DEFAULT_GRID_CALIBRATION, readGridCalibration, saveGridCalibration } from '@/components/tuto-gaming/dofusGridCalibration';
 import {
   DEFAULT_PLAYER_POS,
   PLAYER_ZONE,
   POUTCH_ZONE,
+  POOL_CELLS,
   actionRanges,
   appliedDamage,
   buildAllies,
@@ -52,9 +55,16 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   const [totalDamage, setTotalDamage] = useState(0);
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const [showCalibration, setShowCalibration] = useState(false);
+  const [calibration, setCalibration] = useState(readGridCalibration);
   const [floating, setFloating] = useState({});
   const [sceneSize, setSceneSize] = useState({ width: 0, height: 0 });
   const sceneRef = useRef(null);
+
+  const updateCalibration = useCallback((next) => {
+    setCalibration(next);
+    saveGridCalibration(next);
+  }, []);
 
   useEffect(() => {
     if (!started) {
@@ -249,6 +259,10 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   function handleCellClick(row, col) {
     if (finished) return;
     const key = cellKey(row, col);
+    if (POOL_CELLS.has(key)) {
+      setMessage('Le bassin central n’est ni franchissable ni occupable.');
+      return;
+    }
     if (!started) {
       const occupiedByPoutch = poutchs.some((poutch) => poutch.pos.row === row && poutch.pos.col === col);
       const occupiedByAlly = allies.some((ally) => ally.pos.row === row && ally.pos.col === col);
@@ -441,6 +455,19 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
 
           <button
             type="button"
+            onClick={() => setShowCalibration((value) => !value)}
+            aria-pressed={showCalibration}
+            aria-label="Calage de la grille"
+            className={`tap-sm flex items-center gap-1.5 rounded border px-2 py-1.5 text-[11px] font-bold transition ${
+              showCalibration ? 'border-amber-300 bg-amber-500/15 text-amber-100' : 'border-amber-900/60 bg-[#1a1410] text-amber-100/80 hover:text-amber-100'
+            }`}
+          >
+            <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden xl:inline">Calage</span>
+          </button>
+
+          <button
+            type="button"
             onClick={restart}
             aria-label="Recommencer"
             className="tap-sm flex items-center gap-1.5 rounded border border-amber-900/60 bg-[#1a1410] px-2 py-1.5 text-[11px] font-bold text-amber-100/80 transition hover:text-amber-100"
@@ -483,6 +510,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
             finished={finished}
             breed={breed}
             variant={avatar?.variant}
+            calibration={calibration}
             availableWidth={sceneSize.width}
             availableHeight={sceneSize.height}
           />
@@ -506,6 +534,17 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
               onCountChange={changeCount}
               onConfigChange={updateConfig}
               onClose={() => setShowSettings(false)}
+            />
+          </div>
+        )}
+
+        {showCalibration && (
+          <div className="absolute left-2 top-2 z-40 w-[min(92vw,20rem)]">
+            <DofusGridCalibration
+              value={calibration}
+              onChange={updateCalibration}
+              onReset={() => updateCalibration(DEFAULT_GRID_CALIBRATION)}
+              onClose={() => setShowCalibration(false)}
             />
           </div>
         )}
