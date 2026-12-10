@@ -45,17 +45,34 @@
     "notified": {
       "type": "boolean",
       "default": false,
-      "description": "Notification du palier 10 votes deja envoyee pour cette quinzaine"
+      "description": "Ancien drapeau de notification 10 votes (conserve pour compatibilite)"
+    },
+    "published_referenced": {
+      "type": "boolean",
+      "default": false,
+      "description": "Embed de presentation publie une seule fois au palier 5 votes de la quinzaine"
+    },
+    "last_tier10": {
+      "type": "number",
+      "default": 0,
+      "description": "Dernier palier de 10 votes traite (floor(votes / 10))"
+    },
+    "last_tier15": {
+      "type": "number",
+      "default": 0,
+      "description": "Dernier multiple de 15 votes publie dans le salon actif (floor(votes / 15))"
     },
     "roles": {
       "type": "object",
       "additionalProperties": true,
-      "default": {}
+      "default": {},
+      "description": "Identifiants des roles Reference/Actif attribues"
     },
     "channels": {
       "type": "object",
       "additionalProperties": true,
-      "default": {}
+      "default": {},
+      "description": "Identifiants des salons utilises (categorie/plateforme, actif, notifications)"
     },
     "last_error": {
       "type": "string",

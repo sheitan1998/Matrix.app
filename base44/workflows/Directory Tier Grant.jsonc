@@ -1,6 +1,6 @@
 {
   "name": "Directory Tier Grant",
-  "description": "Toutes les heures, a la minute 0 (UTC), attribue les roles Reference/Actif et envoie la notification des 10 votes aux fiches Best Serveur et Best Creator ayant recu un vote recent. Ne retire jamais de role, ne cree ou ne modifie aucun salon Discord et ne touche ni aux annonces ni aux votes.",
+  "description": "Toutes les heures, a la minute 0 (UTC), attribue les roles Reference/Actif, publie l'embed de la fiche au palier 5 votes dans le salon de sa categorie/plateforme, envoie une mise en avant a chaque palier de 10 votes et publie l'embed dans le salon actif a chaque multiple de 15 votes, pour les fiches ayant recu un vote recent. Ne retire jamais de role, ne cree ou ne modifie aucun salon Discord et ne touche ni aux annonces ni aux votes.",
   "trigger": {
     "condition": null,
     "config": {
@@ -38,7 +38,7 @@
           "then": "end",
           "x-base44": {
             "title": "Attribuer les paliers Discord",
-            "description": "Ajoute les roles Reference/Actif et notifie les 10 votes pour les fiches ayant recu un vote recent"
+            "description": "Ajoute les roles Reference/Actif, publie l'embed 5 votes, les paliers de 10 et les embeds actifs de 15 pour les fiches ayant recu un vote recent"
           }
         }
       }

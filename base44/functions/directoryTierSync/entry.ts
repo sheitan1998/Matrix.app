@@ -7,8 +7,8 @@ import {
 } from '../../shared/directoryTiers.ts';
 
 // Synchronisation des paliers Best Serveur / Best Creator.
-// Directory Tier Grant (chaque heure) : attribution des roles et notification des 10 votes.
-// Directory Tier Sync (1er et 15) : retrait des roles uniquement.
+// Directory Tier Grant (chaque heure) : roles, embed 5 votes, paliers de 10 et embeds actifs de 15.
+// Directory Tier Sync (1er et 15) : reinitialisation des drapeaux et retrait des roles.
 // Aucun salon Discord n'est cree, supprime ou modifie.
 export default async function (req: Request): Promise<Response> {
   try {

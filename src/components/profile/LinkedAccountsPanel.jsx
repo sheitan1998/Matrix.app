@@ -56,6 +56,15 @@ export default function LinkedAccountsPanel({ user }) {
     return () => { active = false; };
   }, [user.email]);
 
+  // Une fois Discord lie, les fiches du proprietaire deja au-dessus des seuils
+  // recoivent leurs roles et publications sans attendre le prochain vote.
+  const tiersEvaluated = useRef(false);
+  useEffect(() => {
+    if (tiersEvaluated.current || !links.some((link) => link.platform === "discord")) return;
+    tiersEvaluated.current = true;
+    base44.functions.invoke("directoryTierSync", { action: "evaluateMine" }).catch(() => {});
+  }, [links]);
+
   useEffect(() => {
     base44.functions
       .invoke("twitchAuth", { action: "getSession" })

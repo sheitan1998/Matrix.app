@@ -1,14 +1,14 @@
 import {
   applyRole,
   resolveGuildResources,
-  sendTierNotification,
+  sendTierEmbed,
 } from './discordTiers.ts';
 
 // Paliers Best Serveur / Best Creator.
 // Les votes de la quinzaine sont lus dans l'historique des votes : les compteurs
 // affiches sur les annonces (votes / votes_month) ne sont jamais modifies ici.
 // Aucun salon Discord n'est cree, supprime ou modifie : seuls les roles sont
-// attribues ou retires, et la notification des 10 votes est envoyee.
+// attribues ou retires, et les embeds sont publies par identifiant de salon.
 
 export const TIER_GUILD_ID = '1537180085600133232';
 export const SITE_URL = 'https://matrix-hub.app';
@@ -22,13 +22,88 @@ export const TIER_ROLE_NAMES = {
   creator_active: 'Créateur Actif',
 };
 
-export const TIER_CHANNEL_NAMES = {
-  server_referenced: 'serveur-reference',
-  server_active: 'serveur-actif',
-  creator_referenced: 'createur-reference',
-  creator_active: 'createur-actif',
-  notifications: 'palier-notifications',
+// Salons Discord cibles, uniquement par identifiant numerique.
+// Les noms d'affichage (majuscules, tirets) ne servent jamais au ciblage.
+export const SERVER_CATEGORY_CHANNELS: Record<string, string> = {
+  discord: '1580226731011342418',
+  communautaire: '1580226731011342418',
+  gta: '1580227907811287232',
+  fortnite: '1580228498910609448',
+  minecraft: '1580228639038120106',
+  'rocket league': '1580229097903358124',
+  'farming simulator': '1580229184276537434',
+  'farming simulateur': '1580229184276537434',
+  'farming simulator 22': '1580229184276537434',
+  'farming simulator 25': '1580229184276537434',
+  'farming simulateur 25': '1580229184276537434',
+  roblox: '1580229405114892432',
+  palworld: '1580229651975118878',
+  '7 days to die': '1580532889848651787',
+  '7days to die': '1580532889848651787',
+  'league of legends': '1580533044610338846',
+  'league of legend': '1580533044610338846',
+  'brawl stars': '1580533153074913290',
+  nexus: '1580533847739858975',
 };
+export const SERVER_FALLBACK_CHANNEL = '1580226731011342418';
+export const SERVER_ACTIVE_CHANNEL = '1580237507155730574';
+
+export const CREATOR_PLATFORM_CHANNELS: Record<string, string> = {
+  youtube: '1580229943839686857',
+  twitch: '1580231482603995166',
+  tiktok: '1580231734211903570',
+  'tik tok': '1580231734211903570',
+  snapchat: '1580231896120426639',
+  snachat: '1580231896120426639',
+  instagram: '1580232086487433406',
+};
+export const CREATOR_ACTIVE_CHANNEL = '1580237940133732472';
+
+const PLATFORM_LABELS: Record<string, string> = {
+  youtube: 'YouTube',
+  twitch: 'Twitch',
+  tiktok: 'TikTok',
+  instagram: 'Instagram',
+  snapchat: 'Snapchat',
+};
+
+const normalizeChannelKey = (value: any) => String(value || '')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[-_]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+/** Salon serveur : categorie principale de la fiche, repli sur le salon Discord. */
+export function serverChannelFor(record: any) {
+  const candidates = [
+    record?.category_slug,
+    ...(Array.isArray(record?.category_slugs) ? record.category_slugs : []),
+    record?.category,
+    ...(Array.isArray(record?.categories) ? record.categories : []),
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    const key = normalizeChannelKey(candidate);
+    if (!key) continue;
+    if (SERVER_CATEGORY_CHANNELS[key]) return SERVER_CATEGORY_CHANNELS[key];
+    if (key.startsWith('gta')) return SERVER_CATEGORY_CHANNELS.gta;
+    if (key.startsWith('farming')) return SERVER_CATEGORY_CHANNELS['farming simulator'];
+    if (key === '7days to die' || key === '7dtd') return SERVER_CATEGORY_CHANNELS['7 days to die'];
+    if (key === 'league of legend' || key === 'lol') return SERVER_CATEGORY_CHANNELS['league of legends'];
+  }
+  return SERVER_FALLBACK_CHANNEL;
+}
+
+/** Salon createur : plateforme de la fiche. */
+export function creatorChannelFor(record: any) {
+  const key = normalizeChannelKey(record?.platform);
+  return CREATOR_PLATFORM_CHANNELS[key] || '';
+}
+
+export function targetChannelFor(record: any, targetType: string) {
+  return targetType === 'server' ? serverChannelFor(record) : creatorChannelFor(record);
+}
 
 const CONFIG_KEY = 'matrix';
 
@@ -98,9 +173,7 @@ async function saveConfig(base44: any, config: any, patch: any) {
 
 async function ensureResources(base44: any, botToken: string, config: any, force = false) {
   const roleKeys = Object.keys(TIER_ROLE_NAMES);
-  const channelKeys = Object.keys(TIER_CHANNEL_NAMES);
   const complete = roleKeys.every((key) => config?.roles?.[key])
-    && channelKeys.every((key) => config?.channels?.[key])
     && config?.role_assignable
     && roleKeys.every((key) => config.role_assignable[key]);
 
@@ -109,19 +182,19 @@ async function ensureResources(base44: any, botToken: string, config: any, force
       guildId: config.guild_id || TIER_GUILD_ID,
       roles: config.roles,
       roleMeta: config.role_assignable,
-      channels: config.channels,
+      channels: config.channels || {},
       errors: [],
     };
   }
 
-  // createMissing reste false : aucun role ni salon n'est cree par la synchro.
+  // Seuls les roles sont resolus ; les salons sont cibles par identifiant
+  // numerique dans SERVER_CATEGORY_CHANNELS / CREATOR_PLATFORM_CHANNELS.
   const resolved = await resolveGuildResources({
     token: botToken,
     guildId: config?.guild_id || TIER_GUILD_ID,
     storedRoles: config?.roles || {},
-    storedChannels: config?.channels || {},
     roleNames: TIER_ROLE_NAMES,
-    channelNames: TIER_CHANNEL_NAMES,
+    channelNames: {},
     createMissing: false,
   });
   if (resolved.error) throw new Error(resolved.error);
@@ -129,11 +202,14 @@ async function ensureResources(base44: any, botToken: string, config: any, force
   await saveConfig(base44, config, {
     guild_id: resolved.guildId,
     roles: resolved.roles,
-    channels: resolved.channels,
+    channels: config?.channels || {},
     role_assignable: resolved.roleMeta,
     last_error: (resolved.errors || []).join(', ').slice(0, 500),
   });
-  return resolved;
+  return {
+    ...resolved,
+    channels: config?.channels || {},
+  };
 }
 
 async function findDiscordLink(base44: any, email: string) {
@@ -170,9 +246,9 @@ async function voteMapOrNull(base44: any, entityName: string, field: string, sta
 
 /**
  * Met a jour l'etat d'une fiche.
- * mode = grant  : attribue les roles atteints, ne retire jamais de role, notifie les 10 votes.
- * mode = revoke : retire les roles non atteints sur la nouvelle quinzaine, ne notifie pas.
- * mode = full   : synchronisation complete manuelle (attribution et retrait).
+ * mode = grant  : attribue les roles atteints, ne retire jamais de role, publie les embeds.
+ * mode = revoke : retire les roles non atteints et remet a zero les drapeaux de la quinzaine.
+ * mode = full   : synchronisation complete manuelle (attribution, retrait et publications).
  * Dans tous les cas, aucun salon Discord n'est cree, supprime ou modifie.
  */
 async function applyTargetState({
@@ -210,13 +286,21 @@ async function applyTargetState({
 
   const referenced = votes >= TIER_THRESHOLDS.referenced;
   const active = votes >= TIER_THRESHOLDS.active;
-  const shouldNotify = votes >= TIER_THRESHOLDS.notify;
+  const tier10 = Math.floor(votes / TIER_THRESHOLDS.notify);
+  const tier15 = Math.floor(votes / TIER_THRESHOLDS.active);
   const errors: string[] = [];
 
   const roleRef = resources.roles?.[`${targetType}_referenced`] || '';
   const roleAct = resources.roles?.[`${targetType}_active`] || '';
-  const channelRef = resources.channels?.[`${targetType}_referenced`] || '';
-  const channelAct = resources.channels?.[`${targetType}_active`] || '';
+  const categoryChannel = targetChannelFor(record, targetType);
+  const activeChannel = targetType === 'server' ? SERVER_ACTIVE_CHANNEL : CREATOR_ACTIVE_CHANNEL;
+
+  // Derniers paliers deja traites pour cette quinzaine. L'ancien drapeau
+  // "notified" vaut au moins le palier 10 pour les etats crees avant la
+  // separation des paliers 10 et 15.
+  let lastTier10 = Number(current?.last_tier10) || (current?.notified ? 1 : 0);
+  let lastTier15 = Number(current?.last_tier15) || 0;
+  let publishedReferenced = !!current?.published_referenced;
 
   const alreadySynced = !!current
     && current.discord_id === (discordId || '')
@@ -230,6 +314,10 @@ async function applyTargetState({
   if (mode === 'revoke') {
     // Retrait uniquement : les roles des identifiants Discord connus sont
     // retires lorsque le seuil de la nouvelle quinzaine n'est pas atteint.
+    // Les drapeaux de la nouvelle periode sont remis a zero.
+    lastTier10 = 0;
+    lastTier15 = 0;
+    publishedReferenced = false;
     const ids = new Set<string>();
     if (current?.discord_id) ids.add(String(current.discord_id));
     if (previousState?.discord_id) ids.add(String(previousState.discord_id));
@@ -277,17 +365,54 @@ async function applyTargetState({
     }
   }
 
-  let notified = mode === 'revoke' ? false : !!current?.notified;
-  if (mode !== 'revoke' && shouldNotify && !notified) {
-    const channelId = resources.channels?.notifications || '';
+  if (mode !== 'revoke') {
     const title = targetType === 'server' ? (record.title || 'Serveur') : (record.name || 'Créateur');
+    const category = targetType === 'server'
+      ? (record.category || (Array.isArray(record.categories) ? record.categories[0] : '') || 'Serveur')
+      : (PLATFORM_LABELS[record.platform] || record.platform || 'Créateur');
+    const shortDescription = String(record.description || '').replace(/\s+/g, ' ').trim().slice(0, 280)
+      || (targetType === 'server' ? 'Découvrez ce serveur sur MATRIX.' : 'Découvrez ce créateur sur MATRIX.');
     const slug = record.slug || record.id;
     const url = targetType === 'server'
       ? `${SITE_URL}/servers/${slug}`
       : `${SITE_URL}/createur/${slug}`;
-    const error = await sendTierNotification(botToken, channelId, { title, targetType, votes, url });
-    if (error) errors.push(error);
-    else notified = true;
+    const thumbnail = record.profile_image || record.avatar_url || record.cover_image || record.banner_url || '';
+    const embedBase = { title, category, description: shortDescription, url, thumbnail, targetType };
+
+    // 5 votes : embed de presentation une seule fois par quinzaine.
+    if (referenced && !publishedReferenced) {
+      const error = await sendTierEmbed(botToken, categoryChannel, { ...embedBase, kind: 'referenced', votes });
+      if (error) errors.push(error);
+      else publishedReferenced = true;
+    }
+
+    // 10, 20, 30... votes : une mise en avant par nouveau palier de 10.
+    if (tier10 > lastTier10) {
+      for (let tier = lastTier10 + 1; tier <= tier10; tier += 1) {
+        const error = await sendTierEmbed(botToken, categoryChannel, {
+          ...embedBase,
+          kind: 'milestone',
+          title: `🔥 ${title} · palier ${tier * 10} votes`,
+          votes: tier * 10,
+        });
+        if (error) { errors.push(error); break; }
+        lastTier10 = tier;
+      }
+    }
+
+    // 15, 30, 45... votes : embed de la fiche dans le salon actif.
+    if (tier15 > lastTier15) {
+      for (let tier = lastTier15 + 1; tier <= tier15; tier += 1) {
+        const error = await sendTierEmbed(botToken, activeChannel, {
+          ...embedBase,
+          kind: 'active',
+          title: `⚡ ${title} · palier ${tier * 15} votes`,
+          votes: tier * 15,
+        });
+        if (error) { errors.push(error); break; }
+        lastTier15 = tier;
+      }
+    }
   }
 
   const data = {
@@ -299,9 +424,12 @@ async function applyTargetState({
     discord_id: discordId || '',
     referenced,
     active,
-    notified,
+    notified: lastTier10 > 0,
+    published_referenced: publishedReferenced,
+    last_tier10: lastTier10,
+    last_tier15: lastTier15,
     roles: { referenced: roleRef, active: roleAct },
-    channels: { referenced: channelRef, active: channelAct },
+    channels: { referenced: categoryChannel, active: activeChannel, notifications: categoryChannel },
     last_error: errors.filter(Boolean).join(', ').slice(0, 500),
     synced_at: new Date().toISOString(),
   };
@@ -316,12 +444,15 @@ async function applyTargetState({
     votes,
     referenced,
     active,
-    notified,
+    notified: lastTier10 > 0,
+    publishedReferenced,
+    lastTier10,
+    lastTier15,
     errors: errors.filter(Boolean),
   };
 }
 
-/** Evalue une seule fiche (apres une liaison Discord ou un vote). Attribution uniquement. */
+/** Evalue une seule fiche (apres une liaison Discord ou un vote). Attribution et publications uniquement. */
 export async function evaluateSingleTarget({
   base44,
   botToken,
@@ -480,7 +611,7 @@ async function recentTargetIds(base44: any, entityName: string, field: string, s
 /**
  * Verification horaire : seules les fiches ayant recu un vote recent sont
  * reevaluees, pour eviter toute consommation inutile de credits d'integration.
- * Attribution des roles et notification des 10 votes uniquement.
+ * Attribution des roles, embed 5 votes, paliers de 10 et embeds actifs de 15.
  */
 export async function grantRecentTargets({ base44, botToken }: any) {
   const cycle = tierCycle();

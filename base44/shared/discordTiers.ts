@@ -35,8 +35,12 @@ export async function resolveGuildResources({
   channelNames,
   createMissing = true,
 }: any) {
+  const channelEntries = Object.entries(channelNames || {});
   const rolesRes = await discordCall(token, `/guilds/${guildId}/roles`);
-  const channelsRes = await discordCall(token, `/guilds/${guildId}/channels`);
+  // Les salons de palier sont cibles par identifiant : inutile de les lire ici.
+  const channelsRes = channelEntries.length
+    ? await discordCall(token, `/guilds/${guildId}/channels`)
+    : { ok: true, status: 200, data: [] };
   if (!rolesRes.ok || !channelsRes.ok) {
     return { error: 'discord_unavailable', status: rolesRes.status || channelsRes.status };
   }
@@ -96,7 +100,7 @@ export async function resolveGuildResources({
     channels.find((channel: any) => channel.type === 4 && String(channel.name || '').toUpperCase().includes(target))?.id || ''
   );
 
-  for (const [key, name] of Object.entries(channelNames || {})) {
+  for (const [key, name] of channelEntries) {
     let channel = storedChannels[key] ? channels.find((item: any) => item.id === storedChannels[key]) : null;
     if (!channel) {
       channel = channels.find((item: any) => item.type === 0 && String(item.name || '').toLowerCase() === String(name).toLowerCase());
@@ -177,4 +181,47 @@ export async function sendTierNotification(
   });
   if (res.ok) return null;
   return `notify_${res.status}`;
+}
+
+/**
+ * Publie un embed de fiche dans un salon cible (par identifiant numerique).
+ * kind = referenced : presentation au palier 5 votes.
+ * kind = milestone  : mise en avant d'un palier de 10 votes.
+ * kind = active     : publication dans le salon actif a chaque multiple de 15.
+ */
+export async function sendTierEmbed(
+  token: string,
+  channelId: string,
+  { title, description, url, category, votes, targetType, thumbnail, kind }: any,
+) {
+  if (!token || !channelId) return 'tier_channel_missing';
+  const isServer = targetType === 'server';
+  const color = kind === 'active' ? 0x22c55e : kind === 'milestone' ? 0xf59e0b : isServer ? 0x5865f2 : 0xa855f7;
+  const embed: any = {
+    title: String(title || (isServer ? 'Serveur' : 'Créateur')).slice(0, 256),
+    url,
+    color,
+    fields: [
+      { name: isServer ? 'Catégorie' : 'Plateforme', value: String(category || '—').slice(0, 1024), inline: true },
+      { name: 'Votes de la période', value: String(votes ?? 0), inline: true },
+    ],
+    footer: {
+      text: kind === 'active'
+        ? 'MATRIX · Palier Actif'
+        : kind === 'milestone'
+          ? 'MATRIX · Palier de 10 votes'
+          : 'MATRIX · Fiche référencée',
+    },
+    timestamp: new Date().toISOString(),
+  };
+  if (description) embed.description = String(description).slice(0, 4096);
+  if (thumbnail && /^https?:\/\//i.test(String(thumbnail))) {
+    embed.thumbnail = { url: String(thumbnail) };
+  }
+  const res = await discordCall(token, `/channels/${channelId}/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
+  });
+  if (res.ok) return null;
+  return `publish_${res.status}`;
 }
