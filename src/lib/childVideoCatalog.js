@@ -15,7 +15,7 @@ export const CHILD_VIDEO_RUBRIQUES = [
     id: "chansons",
     label: "Chansons",
     emoji: "🎤",
-    description: "Des chansons douces pour bouger, sourire et chanter.",
+    description: "Des chansons joyeuses pour bouger, sourire et chanter.",
     accent: "#0F766E",
   },
   {

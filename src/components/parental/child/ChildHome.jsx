@@ -21,7 +21,7 @@ export default function ChildHome({ ageId = "0-3", profile, onQuit }) {
         </p>
         <h1 className="mt-2 text-2xl font-black leading-tight text-[#FFF6E6] sm:text-3xl">Coucou ! Découvrons ensemble :</h1>
         <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#F8F1E5]/65 sm:text-sm">
-          Choisis une activité douce pour aujourd'hui. Tout se fait à ton rythme.
+          Choisis une activité à explorer pour aujourd'hui. Tout se fait à ton rythme.
         </p>
       </section>
 

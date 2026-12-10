@@ -18,7 +18,7 @@ function formatRemaining(value) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-export default function DouceurDodo() {
+export default function SonsCalmes() {
   const { playing, volume, remaining, setVolume, start, stop } = useCalmSound();
   const [selectedId, setSelectedId] = useState("berceuse");
   const [timer, setTimer] = useState(5);
@@ -47,10 +47,10 @@ export default function DouceurDodo() {
             <Moon className="h-12 w-12 fill-[#F3E2B8] text-[#F3E2B8]" aria-hidden="true" />
             <Sparkles className="absolute -right-1 -top-1 h-5 w-5 text-[#C4B5FD]" aria-hidden="true" />
           </span>
-          <p className="mt-3 text-[9px] font-black uppercase tracking-[0.24em] text-[#C4B5FD]">Douceur & dodo</p>
+          <p className="mt-3 text-[9px] font-black uppercase tracking-[0.24em] text-[#C4B5FD]">Sons calmes</p>
           <h2 className="mt-1 text-xl font-black text-[#F8F1E5]">Un coin calme pour la sieste et le coucher</h2>
           <p className="mt-1 max-w-md text-[11px] font-semibold leading-relaxed text-[#F8F1E5]/55">
-            Baisse la lumière, installe-toi confortablement et choisis un son tout doux.
+            Baisse la lumière, installe-toi confortablement et choisis un son calme.
           </p>
 
           <div className="mt-5 flex flex-col items-center gap-2">
@@ -58,7 +58,7 @@ export default function DouceurDodo() {
               type="button"
               onClick={() => toggle(selected.id)}
               className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#C4B5FD] text-[#241A3D] shadow-[0_0_35px_rgba(196,181,253,0.35)] transition hover:brightness-105"
-              aria-label={playing === selected.id ? "Mettre en pause" : "Écouter le son doux"}
+              aria-label={playing === selected.id ? "Mettre en pause" : "Écouter le son calme"}
             >
               {playing === selected.id ? <Pause className="h-7 w-7" aria-hidden="true" /> : <Play className="h-7 w-7 translate-x-0.5" aria-hidden="true" />}
             </button>
@@ -78,7 +78,7 @@ export default function DouceurDodo() {
               max="100"
               value={volume}
               onChange={(event) => setVolume(Number(event.target.value))}
-              aria-label="Volume des sons doux"
+              aria-label="Volume des sons"
               className="h-2 w-full cursor-pointer rounded-full bg-[#3A2D5C] accent-[#C4B5FD]"
             />
             <span className="w-8 text-right text-[10px] font-black text-[#F8F1E5]/60">{volume}</span>

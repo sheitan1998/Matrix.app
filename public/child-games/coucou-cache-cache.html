@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coucou ! Cache-cache</title>
+<meta name="claude:search" content="Jeu de cache-cache animé pour tout-petits de 0 à 3 ans. On touche un buisson, un cadeau ou une fleur pour trouver l’animal caché, qui surgit avec des cercles colorés et des confettis. Prairie vivante avec collines, nuages, papillons, ballons et une petite berceuse.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--s1:#5ec8ff;--s2:#ffe3f1;--h1:#9be37a;--h2:#5fcf6a;--h3:#3fb35c;--ink:#ffffff;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#3a3fa8;--s2:#c27bd6;--h1:#5cab52;--h2:#3e9150;--h3:#2a7542;color-scheme:dark}}
+:root[data-theme="dark"]{--s1:#3a3fa8;--s2:#c27bd6;--h1:#5cab52;--h2:#3e9150;--h3:#2a7542;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--s1),var(--s2));font-family:"Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;position:relative}
+.sun{position:absolute;top:5%;left:8%;width:min(22vw,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff6a8,#ffd23f 60%,#ffb020);box-shadow:0 0 60px #ffd23f}
+.sun::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:repeating-conic-gradient(#ffe36e55 0 10deg,transparent 10deg 30deg);animation:spin 25s linear infinite;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cl{position:absolute;height:44px;width:130px;background:#fff;border-radius:44px;opacity:.95;animation:drift linear infinite}
+.cl::before,.cl::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cl::before{width:60px;height:60px;top:-30px;left:20px}.cl::after{width:44px;height:44px;top:-20px;left:66px}
+@keyframes drift{from{transform:translateX(-200px) scale(var(--k))}to{transform:translateX(110vw) scale(var(--k))}}
+svg.hills{position:absolute;bottom:0;left:0;width:100%;height:52%}
+.fly{position:absolute;font-size:34px;animation:flutter 9s ease-in-out infinite;pointer-events:none}
+@keyframes flutter{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(30vw,-8vh) rotate(8deg)}50%{transform:translate(55vw,4vh) rotate(-8deg)}75%{transform:translate(20vw,10vh) rotate(8deg)}}
+.bal{position:absolute;bottom:-80px;font-size:46px;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translate(4vw,-120vh)}}
+.fl{position:absolute;bottom:2%;font-size:32px;transform-origin:bottom;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(10deg)}}
+.bar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;display:flex;gap:4px;z-index:3;font-size:28px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+.bar span{animation:land .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes land{from{transform:scale(0) translateY(40px)}}
+.row{position:absolute;left:0;right:0;bottom:9%;display:grid;grid-template-columns:repeat(2,1fr);gap:3vh 4vw;padding:0 6vw;z-index:2}
+@media (min-width:640px){.row{grid-template-columns:repeat(4,1fr);bottom:14%}}
+.spot{position:relative;aspect-ratio:1;max-height:24vh;margin:auto;width:100%;border:0;background:none;padding:0;cursor:pointer}
+.spot::after{content:"";position:absolute;left:18%;right:18%;bottom:2%;height:10%;background:#0003;border-radius:50%;filter:blur(3px)}
+.spot:focus-visible{outline:5px dashed #fff;border-radius:30px}
+.animal,.cover{position:absolute;inset:0;display:grid;place-items:center;font-size:min(19vw,13vh);line-height:1;z-index:1}
+.cover{animation:popin .6s cubic-bezier(.3,1.7,.5,1) backwards,breathe 2.4s ease-in-out .6s infinite;animation-delay:var(--d),calc(var(--d) + .6s)}
+@keyframes popin{from{transform:scale(0) translateY(60px)}}
+@keyframes breathe{50%{transform:scale(1.06,.94) translateY(3%)}}
+.animal{opacity:0;transform:translateY(30%) scale(.4);transition:.5s cubic-bezier(.3,1.8,.5,1) .15s}
+.found .cover{animation:away .9s cubic-bezier(.5,-.4,.7,1) forwards}
+@keyframes away{to{transform:translate(var(--fx),-90vh) rotate(540deg) scale(.4)}}
+.found .animal{opacity:1;transform:none;animation:joy .5s .6s 4 ease-in-out}
+@keyframes joy{50%{transform:translateY(-22%) scale(1.12,.92)}}
+.shake .cover{animation:wob .45s}
+@keyframes wob{20%{transform:rotate(-12deg) scale(1.05)}60%{transform:rotate(10deg)}}
+.ring{position:fixed;border:8px solid;border-radius:50%;pointer-events:none;z-index:5;animation:ring .9s ease-out forwards}
+@keyframes ring{from{width:0;height:0;opacity:1}to{width:70vmin;height:70vmin;opacity:0;border-width:2px}}
+.cf{position:fixed;width:12px;height:18px;border-radius:3px;pointer-events:none;z-index:6;animation:cf 1.4s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.start{position:absolute;inset:0;display:grid;place-items:center;z-index:8;background:#ffffff33;backdrop-filter:blur(4px)}
+.play{font:800 clamp(34px,10vw,64px) "Baloo 2",system-ui,sans-serif;color:#fff;background:linear-gradient(#ff7ab8,#ff4f96);border:0;border-radius:999px;padding:2.5vh 11vw;box-shadow:0 10px 0 #c2347a,0 20px 40px #c2347a66;cursor:pointer;animation:breathe 1.6s infinite}
+.music{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;font-size:30px;background:#ffd23f;border:0;border-radius:50%;width:58px;height:58px;cursor:pointer;z-index:4;box-shadow:0 5px 0 #c99a00}
+@media (prefers-reduced-motion:reduce){.sun::before,.cl,.fly,.bal,.fl{animation:none}}
+</style>
+</head>
+<body>
+<div class="sun"></div>
+<div class="cl" style="top:9%;--k:1;animation-duration:40s;animation-delay:-10s"></div>
+<div class="cl" style="top:20%;--k:.7;animation-duration:55s;animation-delay:-35s"></div>
+<div class="cl" style="top:30%;--k:.5;animation-duration:70s;animation-delay:-5s"></div>
+<svg class="hills" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 220 Q200 80 420 200 T1000 160 V500 H0Z" fill="var(--h1)"/>
+<path d="M0 300 Q300 180 600 290 T1000 250 V500 H0Z" fill="var(--h2)"/>
+<path d="M0 380 Q250 300 520 370 T1000 350 V500 H0Z" fill="var(--h3)"/>
+</svg>
+<div class="fly" style="top:35%;left:2%">🦋</div>
+<div class="fly" style="top:45%;left:40%;animation-duration:12s;animation-delay:-4s">🐝</div>
+<div class="bal" style="left:70%;animation-duration:16s">🎈</div>
+<div class="bal" style="left:15%;animation-duration:22s;animation-delay:-9s">🎈</div>
+<div id="flowers"></div>
+<div class="bar" id="bar"></div>
+<div class="row" id="row"></div>
+<button class="music" id="music" aria-label="Couper ou remettre la musique">🎵</button>
+<div class="start" id="start"><button class="play" id="play">▶ Jouer</button></div>
+<script>
+const animals=["🐶","🐱","🐰","🐻","🐼","🐥","🦊","🐸","🐷","🐵","🐨","🦁","🐯","🐮","🐧","🦄"];
+const covers=["🌳","🎁","🌷","🧺","🍄","🌻","📦","🌲","🏠","⛺"];
+const colors=["#ff5fa2","#ffd23f","#3ec7ff","#8b5cff","#ff8a3d","#4fe08a"];
+let ctx,musicOn=true,step=0,hintT,busy=false,hidden;
+const $=id=>document.getElementById(id),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const fl=$("flowers");for(let i=0;i<12;i++){const f=document.createElement("span");f.className="fl";f.textContent=rnd(["🌼","🌸","🌷","🌱"]);f.style.left=i*8.5+"%";f.style.animationDelay=-Math.random()*3+"s";fl.appendChild(f)}
+function note(f,d,v=.05,type="triangle",slide){if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.05)}
+const tune=[523,659,784,659,587,523,440,392,440,523,587,659,523,440,392,0],bass=[131,0,0,0,110,0,0,0,147,0,0,0,98,0,0,0];
+function music(){setInterval(()=>{if(musicOn){if(tune[step])note(tune[step],.7,.035);if(bass[step])note(bass[step],1.6,.04,"sine")}step=(step+1)%16},420)}
+function burst(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+colors.slice(0,3).forEach((c,i)=>setTimeout(()=>{const g=document.createElement("div");g.className="ring";g.style.borderColor=c;g.style.left=cx+"px";g.style.top=cy+"px";g.style.translate="-50% -50%";document.body.appendChild(g);setTimeout(()=>g.remove(),950)},i*150));
+for(let i=0;i<30;i++){const s=document.createElement("div");s.className="cf";s.style.background=rnd(colors);s.style.left=cx+"px";s.style.top=cy+"px";const a=Math.random()*6.28,d=120+Math.random()*260;s.style.setProperty("--x",Math.cos(a)*d+"px");s.style.setProperty("--y",Math.sin(a)*d-80+"px");s.style.setProperty("--r",Math.random()*720+"deg");document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}}
+function round(){busy=false;const pick=[...covers].sort(()=>Math.random()-.5).slice(0,4),a=rnd(animals);hidden=Math.floor(Math.random()*4);const row=$("row");row.innerHTML="";
+pick.forEach((c,i)=>{const b=document.createElement("button");b.className="spot";b.setAttribute("aria-label","Cachette");b.style.setProperty("--d",i*.12+"s");b.style.setProperty("--fx",(i<2?-40:40)+"vw");b.innerHTML=`<span class="animal">${i===hidden?a:""}</span><span class="cover">${c}</span>`;b.onclick=()=>tap(b,i,a);row.appendChild(b);setTimeout(()=>note(392+i*130,.2,.05,"sine"),i*120)});hint()}
+function hint(){clearTimeout(hintT);hintT=setTimeout(()=>{const s=$("row").children[hidden];if(!s||busy)return;s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");hint()},5000)}
+function tap(b,i,a){if(busy)return;if(i===hidden){busy=true;clearTimeout(hintT);b.classList.add("found");note(600,.5,.06,"sine",1400);[784,988,1175,1568].forEach((f,k)=>setTimeout(()=>note(f,.35,.07,"sine"),300+k*110));setTimeout(()=>burst(b),350);setTimeout(()=>{const s=document.createElement("span");s.textContent=a;$("bar").appendChild(s);if($("bar").children.length>12)$("bar").firstChild.remove()},1200);setTimeout(round,3400)}
+else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");note(330,.3,.07,"sine",170);hint()}}
+$("play").onclick=()=>{try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}$("start").remove();music();round()};
+$("music").onclick=()=>{musicOn=!musicOn;$("music").textContent=musicOn?"🎵":"🔇"};
+</script>
+</body>
+</html>

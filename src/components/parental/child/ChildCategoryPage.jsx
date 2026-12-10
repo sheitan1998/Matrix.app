@@ -7,7 +7,7 @@ import ImagierMots from "@/components/parental/child/activities/ImagierMots";
 import FormesCouleurs from "@/components/parental/child/activities/FormesCouleurs";
 import JeuxEveil from "@/components/parental/child/activities/JeuxEveil";
 import AnimauxNature from "@/components/parental/child/activities/AnimauxNature";
-import DouceurDodo from "@/components/parental/child/activities/DouceurDodo";
+import SonsCalmes from "@/components/parental/child/activities/SonsCalmes";
 import ChildVideoCatalog from "@/components/parental/child/video/ChildVideoCatalog";
 
 const ACTIVITIES = {
@@ -19,7 +19,7 @@ const ACTIVITIES = {
   "formes-couleurs": FormesCouleurs,
   "jeux-eveil": JeuxEveil,
   "animaux-nature": AnimauxNature,
-  "douceur-dodo": DouceurDodo,
+  "sons-calmes": SonsCalmes,
 };
 
 export default function ChildCategoryPage({ categoryId, profile, onQuit }) {
@@ -57,7 +57,7 @@ export default function ChildCategoryPage({ categoryId, profile, onQuit }) {
       accent={category.accent}
       backTo="/enfant/0-3"
       backLabel="Retour à l'accueil 0-3 ans"
-      variant={category.id === "douceur-dodo" || category.id === "berceuses" ? "night" : "category"}
+      variant={category.id === "sons-calmes" || category.id === "berceuses" ? "night" : "category"}
     >
       {Activity ? (
         <Activity categoryId={category.id} />
