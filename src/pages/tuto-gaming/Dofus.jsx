@@ -7,6 +7,7 @@ import DofusItemCard from '@/components/tuto-gaming/DofusItemCard';
 import DofusItemModal from '@/components/tuto-gaming/DofusItemModal';
 import useDofusCatalogue from '@/components/tuto-gaming/useDofusCatalogue';
 import DofusStuffBuilder from '@/components/tuto-gaming/DofusStuffBuilder';
+import DofusSimulationPage from '@/components/tuto-gaming/DofusSimulationPage';
 import DofusSetCard from '@/components/tuto-gaming/DofusSetCard';
 import DofusSetModal from '@/components/tuto-gaming/DofusSetModal';
 import DofusClasses from '@/components/tuto-gaming/DofusClasses';
@@ -61,7 +62,7 @@ export default function Dofus() {
     <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, builder de stuff, simulation Poutch, classes et sorts. </p>
     <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}<Link to="/dofus/quetes" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-secondary-foreground">Quêtes</Link></nav>
     {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder initialName={sharedName} /></div>}
-    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusStuffBuilder simulation initialName={sharedName} /></div>}
+    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusSimulationPage /></div>}
     {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-labelledby="dofus-tab-classes"><DofusClasses /></div>}
     {tab === 'almanax' && <div role="tabpanel" id="dofus-panel-almanax" aria-labelledby="dofus-tab-almanax"><DofusAlmanax /></div>}
     {tab === 'map' && <div role="tabpanel" id="dofus-panel-map" aria-labelledby="dofus-tab-map"><DofusMap /></div>}
