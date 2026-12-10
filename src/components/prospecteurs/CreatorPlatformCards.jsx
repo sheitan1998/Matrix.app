@@ -21,7 +21,7 @@ export default function CreatorPlatformCards({ selected, onSelect, counts = {}, 
     return (
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-24 rounded-xl animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+          <div key={i} className="h-24 rounded-xl" style={{ background: "rgba(138,79,255,0.05)" }} />
         ))}
       </div>
     );

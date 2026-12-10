@@ -1,10 +1,21 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Gamepad2, Plus } from "lucide-react";
 import PlayerAdCard from "./PlayerAdCard";
+import NumberedPagination from "@/components/NumberedPagination";
+
+const PAGE_SIZE = 20;
 
 export default function PlayerSearch({ players, loading, currentUser, onDelete, onBoost, onEdit, trixBalance, onPostClick }) {
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(players.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagePlayers = players.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [players.length]);
+
   return (
     <div
+      id="player-search-list"
       className="rounded-2xl p-4 sm:p-5 vip-glass"
       style={{
         background: "rgba(18, 9, 28, 0.6)",
@@ -26,7 +37,7 @@ export default function PlayerSearch({ players, loading, currentUser, onDelete, 
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="h-16 rounded-lg animate-pulse"
+              className="h-16 rounded-lg"
               style={{ background: "rgba(138, 79, 255, 0.05)" }}
             />
           ))}
@@ -37,7 +48,7 @@ export default function PlayerSearch({ players, loading, currentUser, onDelete, 
         </div>
       ) : (
         <div className="space-y-2 max-h-[400px] overflow-y-auto scrollbar-thin pr-1">
-          {players.map((p) => (
+          {pagePlayers.map((p) => (
             <PlayerAdCard
               key={p.id}
               player={p}
@@ -50,6 +61,15 @@ export default function PlayerSearch({ players, loading, currentUser, onDelete, 
           ))}
         </div>
       )}
+
+      <NumberedPagination
+        page={currentPage}
+        pageSize={PAGE_SIZE}
+        total={players.length}
+        onPageChange={setPage}
+        scrollToId="player-search-list"
+        className="mt-3"
+      />
 
       <button
         onClick={onPostClick}

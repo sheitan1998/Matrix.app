@@ -22,7 +22,7 @@ export default function ServerRankingBlock({ title, icon: Icon = Trophy, servers
       {loading ? (
         <div className="space-y-1.5">
           {Array.from({ length: skeletonCount }).map((_, i) => (
-            <div key={i} className="h-[60px] rounded-lg animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+            <div key={i} className="h-[60px] rounded-lg" style={{ background: "rgba(138,79,255,0.05)" }} />
           ))}
         </div>
       ) : servers.length === 0 ? (

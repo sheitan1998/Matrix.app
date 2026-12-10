@@ -1,15 +1,19 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Search, Users, Eye, ThumbsUp, Package, Map as MapIcon, Loader2 } from "lucide-react";
+import { ArrowLeft, Search, Users, Eye, ThumbsUp, Package, Map as MapIcon } from "lucide-react";
 import ProspecteursHeader from "@/components/prospecteurs/ProspecteursHeader";
 import ProspecteursSidebar from "@/components/prospecteurs/ProspecteursSidebar";
+import NumberedPagination from "@/components/NumberedPagination";
+
+const PAGE_SIZE = 20;
 
 export default function CreatorSearch() {
   const [user, setUser] = useState(null);
   const [creators, setCreators] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const fetchData = useCallback(async () => {
     try {
@@ -27,6 +31,10 @@ export default function CreatorSearch() {
     ? creators.filter((c) => (c.pseudo || "").toLowerCase().includes(query.trim().toLowerCase()))
     : creators;
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageCreators = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   return (
     <div className="min-h-screen relative vip-page" style={{ background: "linear-gradient(180deg, rgba(18,9,28,0.85) 0%, rgba(26,14,46,0.82) 40%, rgba(18,9,28,0.88) 100%)" }}>
       <div className="fixed inset-0 pointer-events-none vip-own-bg" style={{ backgroundImage: "url(/media/tuto-gaming/3215bd138_Gemini_Generated_Image_fjt2ptfjt2ptfjt2.png)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", zIndex: 0 }} />
@@ -43,7 +51,7 @@ export default function CreatorSearch() {
             <span className="text-xs font-bold">Retour au Hub</span>
           </Link>
 
-          <div className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(138,79,255,0.25)" }}>
+          <div id="creator-search-list" className="rounded-2xl p-4 sm:p-5" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(138,79,255,0.25)" }}>
             <div className="flex items-center gap-2 mb-4">
               <Users className="w-4 h-4" style={{ color: "#8a4fff" }} />
               <h2 className="text-xs font-black tracking-wider uppercase text-white">Créateurs & Utilisateurs</h2>
@@ -54,7 +62,7 @@ export default function CreatorSearch() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" />
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setPage(1); }}
                 placeholder="Rechercher un créateur ou un utilisateur..."
                 className="w-full h-10 pl-9 pr-3 rounded-xl text-sm text-white placeholder:text-white/30 outline-none"
                 style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(138,79,255,0.2)" }}
@@ -62,14 +70,19 @@ export default function CreatorSearch() {
             </div>
 
             {loading ? (
-              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-white/30" /></div>
+              <div className="space-y-2 py-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-16 rounded-xl" style={{ background: "rgba(255,255,255,0.03)" }} />
+                ))}
+              </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-10">
                 <p className="text-xs text-white/40">Aucun créateur trouvé</p>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto scrollbar-thin pr-1">
-                {filtered.map((c) => (
+                {pageCreators.map((c) => (
                   <Link
                     key={c.id}
                     to={`/profil-createur/${encodeURIComponent(c.id)}`}
@@ -97,6 +110,15 @@ export default function CreatorSearch() {
                   </Link>
                 ))}
               </div>
+              <NumberedPagination
+                page={currentPage}
+                pageSize={PAGE_SIZE}
+                total={filtered.length}
+                onPageChange={setPage}
+                scrollToId="creator-search-list"
+                className="mt-4"
+              />
+              </>
             )}
           </div>
         </div>

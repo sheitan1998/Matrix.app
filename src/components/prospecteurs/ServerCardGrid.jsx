@@ -30,7 +30,7 @@ export default function ServerCardGrid({ servers, loading, onVote, onDelete, onE
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-32 rounded-xl animate-pulse"
+              className="h-32 rounded-xl"
               style={{ background: "rgba(138, 79, 255, 0.05)" }}
             />
           ))}

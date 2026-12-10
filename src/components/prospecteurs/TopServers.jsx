@@ -38,7 +38,7 @@ export default function TopServers({ servers, loading, onVote, onDelete, onEdit,
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-48 rounded-xl animate-pulse" style={{ background: "rgba(138, 79, 255, 0.05)" }} />
+            <div key={i} className="h-48 rounded-xl" style={{ background: "rgba(138, 79, 255, 0.05)" }} />
           ))}
         </div>
       ) : top10.length === 0 ? (

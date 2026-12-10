@@ -23,7 +23,7 @@ export default function CreatorRankingBlock({ title, creators, accentColor = "#a
       {loading ? (
         <div className="space-y-1.5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-[60px] rounded-lg animate-pulse" style={{ background: "rgba(138,79,255,0.05)" }} />
+            <div key={i} className="h-[60px] rounded-lg" style={{ background: "rgba(138,79,255,0.05)" }} />
           ))}
         </div>
       ) : creators.length === 0 ? (
