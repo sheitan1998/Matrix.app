@@ -909,3 +909,12 @@ html[data-matrix-scheme="light"] .landing-sidebar-neon__indicator {
     animation: none;
   }
 }
+
+/* Lecteur YouTube intégré : l'iframe créée par l'API remplit son cadre. */
+iframe[id^="yt-player-"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

@@ -8,8 +8,12 @@ import FormesCouleurs from "@/components/parental/child/activities/FormesCouleur
 import JeuxEveil from "@/components/parental/child/activities/JeuxEveil";
 import AnimauxNature from "@/components/parental/child/activities/AnimauxNature";
 import DouceurDodo from "@/components/parental/child/activities/DouceurDodo";
+import ChildVideoCatalog from "@/components/parental/child/video/ChildVideoCatalog";
 
 const ACTIVITIES = {
+  comptines: ChildVideoCatalog,
+  chansons: ChildVideoCatalog,
+  berceuses: ChildVideoCatalog,
   "comptines-sons": ComptinesSons,
   "imagier-mots": ImagierMots,
   "formes-couleurs": FormesCouleurs,
@@ -53,10 +57,10 @@ export default function ChildCategoryPage({ categoryId, profile, onQuit }) {
       accent={category.accent}
       backTo="/enfant/0-3"
       backLabel="Retour à l'accueil 0-3 ans"
-      variant={category.id === "douceur-dodo" ? "night" : "category"}
+      variant={category.id === "douceur-dodo" || category.id === "berceuses" ? "night" : "category"}
     >
       {Activity ? (
-        <Activity />
+        <Activity categoryId={category.id} />
       ) : (
         <div className="rounded-3xl border border-[#F2B880]/30 bg-[#FFF6E6] p-6 text-center text-[#3B2A4A]">
           <p className="text-sm font-bold">Cette activité arrive très bientôt.</p>
