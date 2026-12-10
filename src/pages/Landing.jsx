@@ -166,10 +166,12 @@ export default function Landing() {  const nav = useNavigate();
               {isModuleVisible("nexus_youtube") && <PlatformCard item={YOUTUBE_CARD} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />}
               {isModuleVisible("twitch") && <PlatformCard item={TWITCH_CARD} compact stretch onClick={() => nav(TWITCH_CARD.path)} />}
               {isModuleVisible("nexus_game") && <PlatformCard item={NEXUS_GAME_CARD} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />}
-              <PlatformCard item={TUTO_GAMING_CARD} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />
-              <div className="sm:col-span-2">
-                <PlatformCard item={NEXUS_CARD} compact onClick={() => nav(NEXUS_CARD.path)} />
-              </div>
+              {isModuleVisible("tuto_gaming") && <PlatformCard item={TUTO_GAMING_CARD} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />}
+              {isModuleVisible("nexus") && (
+                <div className="sm:col-span-2">
+                  <PlatformCard item={NEXUS_CARD} compact onClick={() => nav(NEXUS_CARD.path)} />
+                </div>
+              )}
             </div>
           </div>
 

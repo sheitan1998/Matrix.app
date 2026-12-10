@@ -2,8 +2,10 @@ export const HOME_MODULES = [
   { key: "best_server", label: "Best Serveur" },
   { key: "best_creator", label: "Best Creator" },
   { key: "nexus_game", label: "Nexus Game" },
-  { key: "nexus_youtube", label: "Nexus YouTube" },
+  { key: "nexus_youtube", label: "YouTube" },
   { key: "twitch", label: "Twitch" },
+  { key: "tuto_gaming", label: "Tuto Gaming" },
+  { key: "nexus", label: "Nexus" },
 ];
 
 const CREATOR_MODE_KEY = "matrix_creator_mode";
@@ -33,7 +35,7 @@ function notify() {
 }
 
 export function getCreatorMode() {
-  return read(CREATOR_MODE_KEY) !== "false";
+  return read(CREATOR_MODE_KEY) === "true";
 }
 
 export function setCreatorMode(enabled) {
