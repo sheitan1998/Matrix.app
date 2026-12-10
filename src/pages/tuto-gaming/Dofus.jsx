@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GameSeoBlock from "@/components/seo/GameSeoBlock";
 import { ArrowLeft, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -12,12 +12,40 @@ import DofusSetModal from '@/components/tuto-gaming/DofusSetModal';
 import DofusClasses from '@/components/tuto-gaming/DofusClasses';
 import DofusAlmanax from '@/components/tuto-gaming/DofusAlmanax';
 import DofusMap from '@/components/tuto-gaming/DofusMap';
+import { decodeBuild } from '@/components/tuto-gaming/dofusBuildShare';
 
-const DOFUS_TABS = [['catalogue', 'Encyclopédie'], ['builder', 'Créateur de Stuff / Preset'], ['classes', 'Classes et sorts'], ['almanax', 'Almanax'], ['map', 'Carte']];
+const DOFUS_TABS = [['catalogue', 'Encyclopédie'], ['builder', 'Créateur de Stuff / Preset'], ['classes', 'Classes et sorts'], ['almanax', 'Almanax'], ['map', 'Carte'], ['simulation', 'Simulation']];
 export default function Dofus() {
   const [query, setQuery] = useState({ category: 'all', typeIds: [], search: '', minLevel: 0, maxLevel: 0, page: 1, limit: 50 });
   const [selectedItem, setSelectedItem] = useState(null);
-  const [tab, setTab] = useState('catalogue');
+  const [sharedBuild] = useState(() => {
+    const build = decodeBuild(new URLSearchParams(window.location.search).get('build'));
+    if (build) {
+      try {
+        localStorage.setItem('matrix:dofus:active-stuff:v2', JSON.stringify(build.equipment));
+        localStorage.setItem('matrix:dofus:characteristics:v1', JSON.stringify(build.characteristics));
+        localStorage.setItem('matrix:dofus:avatar:v1', JSON.stringify(build.avatar));
+        localStorage.setItem('matrix:dofus:shared-name:v1', build.name || '');
+      } catch {
+        /* la sauvegarde locale est indisponible */
+      }
+    }
+    return build;
+  });
+  const [sharedName] = useState(() => {
+    if (!sharedBuild) return '';
+    try {
+      return localStorage.getItem('matrix:dofus:shared-name:v1') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [tab, setTab] = useState(sharedBuild ? 'simulation' : 'catalogue');
+  useEffect(() => {
+    if (sharedBuild && window.location.search) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [sharedBuild]);
   const { data, isFetching } = useDofusCatalogue(query);
   const handleTabKeyDown = (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -30,9 +58,10 @@ export default function Dofus() {
   };
   return <main className="min-h-screen bg-background text-foreground px-4 py-6"><div className="max-w-7xl mx-auto">
     <Link to="/tuto-gaming" className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-5"><ArrowLeft className="w-4 h-4" />Retour au Hub</Link>
-    <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, builder de stuff, classes et sorts : </p>
+    <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, builder de stuff, simulation Poutch, classes et sorts. </p>
     <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}<Link to="/dofus/quetes" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-secondary-foreground">Quêtes</Link></nav>
-    {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder /></div>}
+    {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder initialName={sharedName} /></div>}
+    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusStuffBuilder simulation initialName={sharedName} /></div>}
     {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-labelledby="dofus-tab-classes"><DofusClasses /></div>}
     {tab === 'almanax' && <div role="tabpanel" id="dofus-panel-almanax" aria-labelledby="dofus-tab-almanax"><DofusAlmanax /></div>}
     {tab === 'map' && <div role="tabpanel" id="dofus-panel-map" aria-labelledby="dofus-tab-map"><DofusMap /></div>}
