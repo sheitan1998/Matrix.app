@@ -1,31 +1,24 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Skull, Target } from 'lucide-react';
+import React, { useMemo } from 'react';
+import DofusArenaBackdrop from '@/components/tuto-gaming/DofusArenaBackdrop';
+import DofusEntityToken from '@/components/tuto-gaming/DofusEntityToken';
+import DofusPoutchToken from '@/components/tuto-gaming/DofusPoutchToken';
 import { GRID_COLS, GRID_ROWS, PLAYER_ZONE, POUTCH_ZONE, cellKey } from '@/components/tuto-gaming/dofusCombat';
 
-function DamageFloat({ amount, critical, onDone }) {
-  const doneRef = useRef(onDone);
-
-  useEffect(() => {
-    doneRef.current = onDone;
-  }, [onDone]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => doneRef.current?.(), 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <span
-      className={`dofus-damage-float pointer-events-none absolute z-30 whitespace-nowrap text-lg font-black ${critical ? 'text-amber-300' : 'text-red-300'}`}
-      style={{ left: '50%', top: -8 }}
-    >
-      {critical ? 'Crit ' : ''}-{amount}
-    </span>
-  );
-}
+const DIAMOND_CLIP = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
+const WALL_FACTOR = 3;
+const BASE_EXTRA = 0.25;
+const STONE_TONES = [
+  'linear-gradient(135deg, rgba(124,101,67,0.98), rgba(70,53,32,0.99))',
+  'linear-gradient(135deg, rgba(110,89,58,0.98), rgba(62,46,28,0.99))',
+  'linear-gradient(135deg, rgba(134,110,74,0.98), rgba(76,58,35,0.99))',
+  'linear-gradient(135deg, rgba(118,95,62,0.98), rgba(66,49,30,0.99))',
+];
 
 export default function DofusIsoBoard({
   playerPos,
+  allies = [],
+  selectedEntity = 'player',
+  onEntityClick,
   poutchs = [],
   activePoutchIndex = 0,
   phase = 'placement',
@@ -39,26 +32,23 @@ export default function DofusIsoBoard({
   playerName = 'Aventurier',
   level = 200,
   finished = false,
+  breed,
+  variant,
+  availableWidth,
+  availableHeight,
 }) {
-  const [cellW, setCellW] = useState(() => {
-    if (typeof window === 'undefined') return 48;
-    const available = Math.max(240, Math.min(window.innerWidth - 80, 720));
-    return Math.max(20, Math.min(48, Math.floor(available / GRID_COLS)));
-  });
-
-  useEffect(() => {
-    const update = () => {
-      const available = Math.max(240, Math.min(window.innerWidth - 80, 720));
-      setCellW(Math.max(20, Math.min(48, Math.floor(available / GRID_COLS))));
-    };
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-
+  const fallbackWidth = typeof window !== 'undefined' ? Math.min(window.innerWidth - 32, 1100) : 800;
+  const fallbackHeight = typeof window !== 'undefined' ? Math.min(window.innerHeight - 300, 700) : 600;
+  const width = Math.max(260, Number(availableWidth) || fallbackWidth);
+  const height = Math.max(220, Number(availableHeight) || fallbackHeight);
+  const byWidth = (width - 32) / GRID_COLS;
+  const byHeight = (height - 36) / ((GRID_COLS + GRID_ROWS) / 4 + WALL_FACTOR + BASE_EXTRA);
+  const cellW = Math.max(18, Math.min(84, Math.floor(Math.min(byWidth, byHeight))));
   const cellH = cellW / 2;
   const boardW = GRID_COLS * cellW;
   const boardH = ((GRID_COLS + GRID_ROWS) * cellH) / 2 + 16;
+  const wallH = cellW * WALL_FACTOR;
+  const roomH = wallH + boardH + cellW * BASE_EXTRA;
 
   const cellPosition = (row, col) => ({
     left: (col - row) * (cellW / 2) + boardW / 2 - cellW / 2,
@@ -80,139 +70,146 @@ export default function DofusIsoBoard({
     return result;
   }, []);
 
-  const poutchByCell = useMemo(() => {
-    const map = new Map();
-    poutchs.forEach((poutch, index) => {
-      if (poutch.hp > 0) map.set(cellKey(poutch.pos.row, poutch.pos.col), index);
-    });
-    return map;
-  }, [poutchs]);
+  const selectedAlly = allies.find((ally) => ally.id === selectedEntity);
+  const selectedPos = selectedEntity === 'player' ? playerPos : selectedAlly?.pos || playerPos;
+  const selectedCellKey = selectedPos ? cellKey(selectedPos.row, selectedPos.col) : null;
+  const activePoutch = poutchs[activePoutchIndex];
+  const activePoutchCellKey = activePoutch ? cellKey(activePoutch.pos.row, activePoutch.pos.col) : null;
+
+  const selectedVariant = breed?.variants?.find((value) => value.id === variant) || breed?.variants?.[0];
+  const playerImage = breed?.artworkDataUrl || selectedVariant?.img || null;
 
   const tokens = useMemo(() => {
     const list = [];
-    if (playerPos) list.push({ type: 'player', row: playerPos.row, col: playerPos.col });
-    poutchs.forEach((poutch, index) => list.push({ type: 'poutch', index, row: poutch.pos.row, col: poutch.pos.col, poutch }));
+    if (playerPos) {
+      list.push({
+        type: 'player',
+        id: 'player',
+        row: playerPos.row,
+        col: playerPos.col,
+        name: playerName,
+        level,
+        image: playerImage,
+      });
+    }
+    allies.forEach((ally) => {
+      list.push({ type: 'ally', id: ally.id, row: ally.pos.row, col: ally.pos.col, name: ally.name });
+    });
+    poutchs.forEach((poutch, index) => {
+      list.push({ type: 'poutch', id: poutch.id, row: poutch.pos.row, col: poutch.pos.col, index, poutch });
+    });
     return list.sort((a, b) => (a.row + a.col) - (b.row + b.col) || a.row - b.row);
-  }, [playerPos, poutchs]);
+  }, [playerPos, allies, poutchs, playerName, level, playerImage]);
 
   return (
-    <div className="space-y-3">
-      <div data-theme-modal className="overflow-visible rounded-3xl border border-purple-500/30 bg-gradient-to-br from-slate-950 via-purple-950/40 to-slate-900 p-3 pt-16 shadow-[0_0_40px_rgba(88,28,135,0.35)]">
-        <div className="relative mx-auto" style={{ width: boardW, height: boardH }}>
-          {cells.map(({ row, col, key }) => {
-            const playerZone = phase === 'placement' && PLAYER_ZONE.has(key);
-            const poutchZone = phase === 'placement' && POUTCH_ZONE.has(key);
-            const moveCell = phase === 'combat' && mode === 'move' && reachable.has(key);
-            const rangeCell = phase === 'combat' && mode === 'cast' && range.has(key);
-            const occupied = (playerPos?.row === row && playerPos?.col === col) || poutchByCell.has(key);
-            let background = 'rgba(255,255,255,0.035)';
-            if (playerZone) background = 'rgba(59,130,246,0.30)';
-            if (poutchZone) background = 'rgba(239,68,68,0.26)';
-            if (moveCell) background = 'rgba(34,211,238,0.28)';
-            if (rangeCell) background = 'rgba(251,191,36,0.24)';
-            if (occupied && !moveCell && !rangeCell && phase === 'combat') background = 'rgba(255,255,255,0.06)';
-            const { left, top } = cellPosition(row, col);
-            const interactive = !finished && (playerZone || poutchZone || moveCell || rangeCell);
+    <div className="relative" style={{ width: boardW, height: roomH }} role="group" aria-label="Arène de combat Dofus">
+      <DofusArenaBackdrop width={boardW} height={roomH} cellW={cellW} wallH={wallH} />
+
+      <div
+        className="absolute"
+        style={{
+          left: -cellW * 0.16,
+          top: wallH - cellW * 0.06,
+          width: boardW + cellW * 0.32,
+          height: boardH + cellW * 0.32,
+          clipPath: DIAMOND_CLIP,
+          background: 'linear-gradient(180deg, #8a6333 0%, #4a2f16 42%, #1a0f06 100%)',
+          zIndex: 1,
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute"
+        style={{
+          left: -cellW * 0.06,
+          top: wallH - cellW * 0.02,
+          width: boardW + cellW * 0.12,
+          height: boardH + cellW * 0.12,
+          clipPath: DIAMOND_CLIP,
+          background: 'linear-gradient(180deg, #3a2412, #120a05)',
+          zIndex: 2,
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="absolute" style={{ left: 0, top: wallH, width: boardW, height: boardH, zIndex: 3 }}>
+        {cells.map(({ row, col, key }) => {
+          const playerZone = phase === 'placement' && PLAYER_ZONE.has(key);
+          const poutchZone = phase === 'placement' && POUTCH_ZONE.has(key);
+          const moveCell = phase === 'combat' && mode === 'move' && reachable.has(key);
+          const rangeCell = phase === 'combat' && mode === 'cast' && range.has(key);
+          const layers = [];
+          if (selectedCellKey === key) layers.push('linear-gradient(135deg, rgba(34,211,238,0.42), rgba(8,145,178,0.24))');
+          if (activePoutchCellKey === key) layers.push('linear-gradient(135deg, rgba(251,191,36,0.3), rgba(185,28,28,0.22))');
+          if (playerZone) layers.push('linear-gradient(135deg, rgba(37,99,235,0.94), rgba(29,78,216,0.78))');
+          if (poutchZone) layers.push('linear-gradient(135deg, rgba(220,38,38,0.94), rgba(153,27,27,0.8))');
+          if (moveCell) layers.push('linear-gradient(135deg, rgba(34,211,238,0.56), rgba(8,145,178,0.42))');
+          if (rangeCell) layers.push('linear-gradient(135deg, rgba(251,191,36,0.56), rgba(217,119,6,0.42))');
+          const background = [...layers, STONE_TONES[(row * 3 + col * 5) % STONE_TONES.length]].join(', ');
+          const interactive = !finished && (playerZone || poutchZone || moveCell || rangeCell);
+          const zoneLabel = playerZone ? ' zone joueur' : poutchZone ? ' zone Poutch' : moveCell ? ' déplacement' : rangeCell ? ' portée' : '';
+          const { left, top } = cellPosition(row, col);
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-label={`Case ${row + 1}-${col + 1}${zoneLabel}`}
+              onClick={() => onCellClick?.(row, col)}
+              className="tap-sm absolute transition hover:brightness-125 focus-visible:brightness-125"
+              style={{
+                left,
+                top,
+                width: cellW,
+                height: cellH,
+                background,
+                clipPath: DIAMOND_CLIP,
+                boxShadow: 'inset 0 0 0 1px rgba(25,14,6,0.55), inset 0 1px 0 rgba(255,240,200,0.07)',
+                cursor: interactive ? 'pointer' : 'default',
+              }}
+            />
+          );
+        })}
+
+        {tokens.map((token) => {
+          const { left, top } = cellCenter(token.row, token.col);
+          const zIndex = 20 + token.row + token.col;
+          if (token.type === 'poutch') {
+            const poutch = token.poutch;
             return (
-              <button
-                key={key}
-                type="button"
-                aria-label={`Case ${row + 1}-${col + 1}`}
-                onClick={() => onCellClick?.(row, col)}
-                className="absolute transition hover:brightness-150 focus-visible:brightness-150"
-                style={{
-                  left,
-                  top,
-                  width: cellW,
-                  height: cellH,
-                  background,
-                  clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
-                  boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
-                  cursor: interactive ? 'pointer' : 'default',
-                }}
+              <DofusPoutchToken
+                key={token.id}
+                poutch={poutch}
+                index={token.index}
+                active={token.index === activePoutchIndex}
+                inRange={phase === 'combat' && mode === 'cast' && range.has(cellKey(token.row, token.col))}
+                defeated={poutch.hp <= 0}
+                floating={floating[poutch.id]}
+                onClick={() => onPoutchClick?.(token.index)}
+                onFloatingDone={onFloatingDone}
+                left={left}
+                top={top}
+                size={cellW}
+                zIndex={zIndex}
               />
             );
-          })}
+          }
 
-          {tokens.map((token) => {
-            const { left, top } = cellCenter(token.row, token.col);
-            if (token.type === 'player') {
-              return (
-                <div
-                  key="player"
-                  className="pointer-events-none absolute z-20 flex flex-col items-center"
-                  style={{ left, top, transform: 'translate(-50%, -85%)' }}
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-cyan-300 bg-gradient-to-br from-cyan-500 to-blue-700 text-sm font-black text-white shadow-lg shadow-cyan-500/40">
-                    {String(playerName || 'A').slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="mt-1 rounded-full bg-slate-950/90 px-1.5 py-0.5 text-[9px] font-bold text-cyan-200">Niv. {level}</span>
-                </div>
-              );
-            }
-
-            const poutch = token.poutch;
-            const isActive = token.index === activePoutchIndex;
-            const inRange = phase === 'combat' && mode === 'cast' && range.has(cellKey(token.row, token.col));
-            const defeated = poutch.hp <= 0;
-            const hpPercent = poutch.maxHp > 0 ? Math.max(0, Math.min(100, (poutch.hp / poutch.maxHp) * 100)) : 0;
-            return (
-              <div
-                key={poutch.id}
-                className="absolute z-20 flex cursor-pointer flex-col items-center"
-                style={{ left, top, transform: 'translate(-50%, -90%)' }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onPoutchClick?.(token.index);
-                }}
-              >
-                <button
-                  type="button"
-                  aria-label={`${poutch.name}, ${poutch.hp} PV sur ${poutch.maxHp}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onPoutchClick?.(token.index);
-                  }}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-white shadow-lg transition ${
-                    defeated
-                      ? 'border-slate-600 bg-slate-700 opacity-50 grayscale'
-                      : isActive
-                        ? 'border-red-300 bg-gradient-to-br from-rose-500 to-purple-800 shadow-red-500/40'
-                        : inRange
-                          ? 'border-amber-300 bg-gradient-to-br from-fuchsia-500 to-purple-800 shadow-amber-400/30'
-                          : 'border-fuchsia-300/70 bg-gradient-to-br from-purple-500 to-slate-900 shadow-purple-500/30'
-                  }`}
-                >
-                  {defeated ? <Skull className="h-5 w-5" aria-hidden="true" /> : <Target className="h-5 w-5" aria-hidden="true" />}
-                </button>
-                <div className="mt-1 w-20 rounded-full bg-slate-950/90 px-1.5 py-1">
-                  <div className="flex items-center justify-between text-[8px] font-bold text-slate-200">
-                    <span>{poutch.name}</span>
-                    <span>{defeated ? 'K.O.' : poutch.hp}</span>
-                  </div>
-                  <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-slate-700">
-                    <div className="h-full rounded-full bg-gradient-to-r from-red-400 to-emerald-400 transition-all" style={{ width: `${hpPercent}%` }} />
-                  </div>
-                </div>
-                {floating[poutch.id] && (
-                  <DamageFloat
-                    key={floating[poutch.id].key}
-                    amount={floating[poutch.id].amount}
-                    critical={floating[poutch.id].critical}
-                    onDone={() => onFloatingDone?.(poutch.id)}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] text-muted-foreground">
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-blue-500" /> Zone joueur</span>
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-red-500" /> Zone Poutch</span>
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-cyan-400" /> Déplacement</span>
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> Portée</span>
+          return (
+            <DofusEntityToken
+              key={token.id}
+              type={token.type}
+              name={token.name}
+              level={token.level}
+              image={token.image}
+              selected={selectedEntity === token.id}
+              onClick={() => onEntityClick?.(token.id)}
+              left={left}
+              top={top}
+              size={cellW}
+              zIndex={zIndex}
+            />
+          );
+        })}
       </div>
     </div>
   );

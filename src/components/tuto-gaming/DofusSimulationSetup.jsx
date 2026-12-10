@@ -74,7 +74,7 @@ export default function DofusSimulationSetup({
   return (
     <section className="space-y-5">
       <header className="rounded-2xl border border-purple-500/30 bg-gradient-to-br from-violet-500/10 via-card to-card p-5">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">Phase 1 · Préparation</p>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-500">Phase 1 · Préparation</p>
         <h2 className="mt-1 text-2xl font-black">Prépare ton personnage</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Choisis ta classe, ton niveau et ton équipement. Les statistiques finales et les sorts sont chargés avant de lancer l’arène.
@@ -132,7 +132,7 @@ export default function DofusSimulationSetup({
                 ))}
               </div>
             )}
-            <div className="mt-3 flex justify-center rounded-xl border bg-gradient-to-b from-primary/10 to-background p-2">
+            <div className="mt-3 flex justify-center rounded-xl border bg-gradient-to-b from-amber-500/10 to-background p-2">
               {breed ? (
                 <DofusClassArtwork breed={breed} variant={avatar?.variant} className="h-[260px]" onImageError={() => {}} showCaption />
               ) : (
@@ -174,7 +174,7 @@ export default function DofusSimulationSetup({
 
           <section className="rounded-2xl border bg-card p-4">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 text-amber-500" aria-hidden="true" />
               <h3 className="font-bold">Sorts de la classe</h3>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Les rangs accessibles au niveau {level} sont chargés automatiquement.</p>
@@ -215,7 +215,7 @@ export default function DofusSimulationSetup({
         <DofusStuffStats totals={totals} loadingBonuses={bonusesLoading} errorBonuses={bonusesError} />
       </div>
 
-      <div className="rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/15 via-card to-card p-4">
+      <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-card to-card p-4">
         <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h3 className="font-bold">Tout est prêt ?</h3>
@@ -226,7 +226,7 @@ export default function DofusSimulationSetup({
             type="button"
             disabled={launchDisabled}
             onClick={onLaunch}
-            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-black text-primary-foreground shadow-lg shadow-primary/20 disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl border-2 border-amber-200/80 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 px-6 py-3 text-base font-black uppercase tracking-wider text-amber-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 disabled:opacity-50"
           >
             {preparing ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
             {launchLabel}
@@ -234,7 +234,7 @@ export default function DofusSimulationSetup({
         </div>
         {breed && !bonusesLoading && !spellsLoading && (
           <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-            <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Statistiques finales calculées, bonus de panoplie inclus.
+            <Check className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />Statistiques finales calculées, bonus de panoplie inclus.
           </p>
         )}
       </div>

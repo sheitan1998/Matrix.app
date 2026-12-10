@@ -22,6 +22,12 @@ export const POUTCH_ZONE = new Set(
   )
 );
 
+export const DEFAULT_ALLY_POSITIONS = [
+  { row: 6, col: 4 },
+  { row: 7, col: 4 },
+  { row: 8, col: 4 },
+];
+
 export const cellKey = (row, col) => `${row}:${col}`;
 export const isInside = (row, col) => row >= 0 && row < GRID_ROWS && col >= 0 && col < GRID_COLS;
 export const distance = (a, b) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
@@ -73,6 +79,32 @@ export function buildPoutchs(configs = []) {
       pos: { ...(DEFAULT_POUTCH_POSITIONS[index] || DEFAULT_POUTCH_POSITIONS[0]) },
     };
   });
+}
+
+export function buildAllies(count = 0, playerPos = DEFAULT_PLAYER_POS, poutchs = [], previous = []) {
+  const total = Math.max(0, Math.min(3, Number(count) || 0));
+  const occupied = new Set();
+  if (playerPos) occupied.add(cellKey(playerPos.row, playerPos.col));
+  poutchs.forEach((poutch) => {
+    if (poutch?.pos) occupied.add(cellKey(poutch.pos.row, poutch.pos.col));
+  });
+  const allies = [];
+  for (let index = 0; index < total; index += 1) {
+    const previousPos = previous[index]?.pos;
+    let pos = previousPos && !occupied.has(cellKey(previousPos.row, previousPos.col)) ? previousPos : null;
+    if (!pos) {
+      pos = DEFAULT_ALLY_POSITIONS.find((candidate) => !occupied.has(cellKey(candidate.row, candidate.col))) || null;
+    }
+    if (!pos) {
+      const freeKey = [...PLAYER_ZONE].find((key) => !occupied.has(key));
+      if (!freeKey) break;
+      const [row, col] = freeKey.split(':').map(Number);
+      pos = { row, col };
+    }
+    occupied.add(cellKey(pos.row, pos.col));
+    allies.push({ id: `ally-${index + 1}`, name: `Allié ${index + 1}`, pos: { ...pos } });
+  }
+  return allies;
 }
 
 export function reachableCells(start, pm, blocked = new Set()) {

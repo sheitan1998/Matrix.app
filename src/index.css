@@ -317,6 +317,27 @@ body {
     animation-duration: 1ms;
   }
 }
+
+@keyframes dofus-torch-flicker {
+  from {
+    transform: scale(1) translateY(0);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.12) translateY(-1.5px);
+    opacity: 1;
+  }
+}
+.dofus-torch-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dofus-torch-flicker 1.1s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dofus-torch-flame {
+    animation: none;
+  }
+}
 .animate-trix-float {
   animation: trix-float 2s ease-out forwards;
 }

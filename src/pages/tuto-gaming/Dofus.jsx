@@ -62,7 +62,7 @@ export default function Dofus() {
     <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, builder de stuff, simulation Poutch, classes et sorts. </p>
     <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}<Link to="/dofus/quetes" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-secondary-foreground">Quêtes</Link></nav>
     {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder initialName={sharedName} /></div>}
-    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusSimulationPage /></div>}
+    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusSimulationPage onExit={() => setTab('catalogue')} /></div>}
     {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-labelledby="dofus-tab-classes"><DofusClasses /></div>}
     {tab === 'almanax' && <div role="tabpanel" id="dofus-panel-almanax" aria-labelledby="dofus-tab-almanax"><DofusAlmanax /></div>}
     {tab === 'map' && <div role="tabpanel" id="dofus-panel-map" aria-labelledby="dofus-tab-map"><DofusMap /></div>}
@@ -74,6 +74,6 @@ export default function Dofus() {
     <div className="flex items-center justify-center gap-4 mt-8"><button aria-label="Page précédente" disabled={query.page <= 1 || isFetching} onClick={() => setQuery({ ...query, page: query.page - 1 })} className="p-2 rounded-lg bg-secondary disabled:opacity-30"><ChevronLeft className="w-5 h-5" /></button><span className="text-sm text-muted-foreground">Page {query.page} · {data.total} résultats</span><button aria-label="Page suivante" disabled={!data.has_more || isFetching} onClick={() => setQuery({ ...query, page: query.page + 1 })} className="p-2 rounded-lg bg-secondary disabled:opacity-30"><ChevronRight className="w-5 h-5" /></button></div>
     {selectedItem && (selectedItem.category === 'sets' ? <DofusSetModal set={selectedItem} onClose={() => setSelectedItem(null)} /> : <DofusItemModal item={selectedItem} category={query.category} onClose={() => setSelectedItem(null)} />)}
     </section>
-    <GameSeoBlock page="dofus" />
+    {tab !== 'simulation' && <GameSeoBlock page="dofus" />}
   </div></main>;
 }
