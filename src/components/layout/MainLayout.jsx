@@ -4,6 +4,7 @@ import Topbar from "./Topbar";
 import Sidebar from "./Sidebar";
 import BottomTabs from "./BottomTabs";
 import StreamNav from "@/components/stream/StreamNav";
+import PageSuspense from "./PageSuspense";
 
 const STREAM_NAV_ROUTES = ["/stream", "/trending", "/live", "/subscriptions", "/category", "/search", "/watch", "/channel"];
 
@@ -21,7 +22,9 @@ export default function MainLayout() {
         {!isFullscreen && <Sidebar />}
         <main className={isFullscreen ? "flex-1 min-w-0" : "flex-1 min-w-0 pb-16 md:pb-0"}>
           {showStreamNav && <StreamNav />}
-          <Outlet />
+          <PageSuspense>
+            <Outlet />
+          </PageSuspense>
         </main>
       </div>
       {!isFullscreen && <BottomTabs />}

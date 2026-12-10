@@ -5,6 +5,7 @@ import { User } from "lucide-react";
 import AuthModal from "@/components/landing/AuthModal";
 import TrixWalletBar from "@/components/TrixWalletBar";
 import Sidebar from "@/components/layout/Sidebar";
+import PageSuspense from "@/components/layout/PageSuspense";
 
 export default function TutoGamingLayout() {
   const [user, setUser] = useState(null);
@@ -75,7 +76,9 @@ export default function TutoGamingLayout() {
       <div className="relative z-10 flex">
         <Sidebar />
         <main className="flex-1 min-w-0">
-          <Outlet />
+          <PageSuspense>
+            <Outlet />
+          </PageSuspense>
         </main>
       </div>
     </div>

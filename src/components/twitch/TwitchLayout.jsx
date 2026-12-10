@@ -3,6 +3,7 @@ import { TwitchAuthProvider } from "@/context/TwitchAuthContext";
 import { TwitchMiniPlayerProvider } from "@/context/TwitchMiniPlayerContext";
 import TwitchTopbar from "./TwitchTopbar";
 import TwitchSidebar from "./TwitchSidebar";
+import PageSuspense from "@/components/layout/PageSuspense";
 
 export default function TwitchLayout() {
   const navigate = useNavigate();
@@ -23,7 +24,9 @@ export default function TwitchLayout() {
           <div className="flex flex-1">
             {!isFullscreen && <TwitchSidebar />}
             <main className="flex-1 min-w-0">
-              <Outlet />
+              <PageSuspense>
+                <Outlet />
+              </PageSuspense>
             </main>
           </div>
         </div>
