@@ -1,33 +1,33 @@
 import { computeDamage, extractDamageLines, extractWeaponDamageLines, RESISTANCE_ROWS } from '@/components/tuto-gaming/dofusPoutchMath';
 
-export const GRID_COLS = 12;
-export const GRID_ROWS = 12;
-export const DEFAULT_PLAYER_POS = { row: 6, col: 3 };
+export const GRID_COLS = 8;
+export const GRID_ROWS = 8;
+export const DEFAULT_PLAYER_POS = { row: 4, col: 2 };
 export const DEFAULT_POUTCH_POSITIONS = [
-  { row: 3, col: 8 },
-  { row: 2, col: 9 },
-  { row: 4, col: 9 },
-  { row: 3, col: 10 },
+  { row: 2, col: 5 },
+  { row: 1, col: 6 },
+  { row: 3, col: 6 },
+  { row: 2, col: 7 },
 ];
 
 export const PLAYER_ZONE = new Set(
-  Array.from({ length: 7 }, (_, index) => index + 5).flatMap((row) =>
-    Array.from({ length: 6 }, (_, col) => `${row}:${col}`)
+  Array.from({ length: 4 }, (_, index) => index + 4).flatMap((row) =>
+    Array.from({ length: 4 }, (_, col) => `${row}:${col}`)
   )
 );
 
 export const POUTCH_ZONE = new Set(
-  Array.from({ length: 6 }, (_, row) => row).flatMap((row) =>
-    Array.from({ length: 6 }, (_, index) => `${row}:${index + 6}`)
+  Array.from({ length: 4 }, (_, row) => row).flatMap((row) =>
+    Array.from({ length: 4 }, (_, index) => `${row}:${index + 4}`)
   )
 );
 
-export const POOL_CELLS = new Set(['5:5', '5:6', '6:5', '6:6']);
+export const POOL_CELLS = new Set(['3:3', '3:4', '4:3', '4:4']);
 
 export const DEFAULT_ALLY_POSITIONS = [
-  { row: 6, col: 4 },
-  { row: 7, col: 4 },
-  { row: 8, col: 4 },
+  { row: 4, col: 3 },
+  { row: 5, col: 3 },
+  { row: 6, col: 3 },
 ];
 
 export const cellKey = (row, col) => `${row}:${col}`;
@@ -74,7 +74,7 @@ export function buildPoutchs(configs = []) {
     const maxHp = Math.max(1, Number(config.hp) || 10000);
     return {
       id: `poutch-${index + 1}`,
-      name: `Poutch ${index + 1}`,
+      name: index === 0 ? 'Poutch Ingball' : `Poutch Ingball ${index + 1}`,
       maxHp,
       hp: maxHp,
       resistance: config.resistance,
@@ -131,6 +131,37 @@ export function reachableCells(start, pm, blocked = new Set()) {
     }
   }
   return result;
+}
+
+export function shortestPath(start, target, blocked = new Set()) {
+  if (!start || !target) return [];
+  const startKey = cellKey(start.row, start.col);
+  const targetKey = cellKey(target.row, target.col);
+  if (startKey === targetKey) return [startKey];
+  const queue = [startKey];
+  const parents = new Map([[startKey, null]]);
+  while (queue.length) {
+    const current = queue.shift();
+    const [row, col] = current.split(':').map(Number);
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nextRow = row + dr;
+      const nextCol = col + dc;
+      const nextKey = cellKey(nextRow, nextCol);
+      if (!isInside(nextRow, nextCol) || parents.has(nextKey) || blocked.has(nextKey) || POOL_CELLS.has(nextKey)) continue;
+      parents.set(nextKey, current);
+      if (nextKey === targetKey) {
+        const path = [];
+        let cursor = nextKey;
+        while (cursor) {
+          path.unshift(cursor);
+          cursor = parents.get(cursor);
+        }
+        return path;
+      }
+      queue.push(nextKey);
+    }
+  }
+  return [];
 }
 
 export function cellsInRange(start, minRange, maxRange) {

@@ -6,7 +6,9 @@ export default function DofusEntityToken({
   name = 'Aventurier',
   level = 200,
   image,
+  crop = 'left',
   selected = false,
+  running = false,
   onClick,
   left,
   top,
@@ -15,8 +17,9 @@ export default function DofusEntityToken({
 }) {
   const [failed, setFailed] = useState(false);
   const isPlayer = type === 'player';
-  const figureHeight = isPlayer ? Math.max(46, size * 1.2) : Math.max(30, size * 0.68);
-  const badgeSize = isPlayer ? Math.max(34, size * 0.66) : Math.max(28, size * 0.58);
+  const figureHeight = isPlayer ? Math.max(54, size * 1.45) : Math.max(30, size * 0.7);
+  const figureWidth = figureHeight * 0.45;
+  const badgeSize = isPlayer ? Math.max(30, size * 0.56) : Math.max(26, size * 0.54);
 
   useEffect(() => {
     setFailed(false);
@@ -31,22 +34,26 @@ export default function DofusEntityToken({
       }}
       aria-label={isPlayer ? `${name}, niveau ${level}` : name}
       aria-pressed={selected}
-      className="tap-sm group absolute flex flex-col items-center bg-transparent"
-      style={{ left, top, transform: 'translate(-50%, -100%)', zIndex }}
+      className={`tap-sm group absolute flex flex-col items-center bg-transparent ${running ? 'dofus-token-running' : ''}`}
+      style={{ left, top, transform: 'translate(-50%, -100%)', zIndex, transition: 'left 165ms linear, top 165ms linear' }}
     >
       <span className="relative flex flex-col items-center">
         <span className="absolute bottom-0 h-2 w-8 rounded-full bg-black/60 blur-[2px]" aria-hidden="true" />
         {selected && <span className="absolute bottom-0 h-3 w-10 rounded-full bg-cyan-400/45 blur-md" aria-hidden="true" />}
 
         {isPlayer && image && !failed ? (
-          <img
-            src={image}
-            alt=""
-            loading="eager"
-            onError={() => setFailed(true)}
-            className={`relative z-10 w-auto object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.7)] ${selected ? 'drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]' : ''}`}
-            style={{ height: figureHeight }}
-          />
+          <span
+            className={`dofus-token-figure relative z-10 overflow-hidden ${selected ? 'drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]' : ''}`}
+            style={{ height: figureHeight, width: figureWidth }}
+          >
+            <img
+              src={image}
+              alt=""
+              loading="eager"
+              onError={() => setFailed(true)}
+              className={`absolute top-0 h-full w-auto max-w-none object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.7)] ${crop === 'right' ? 'right-0' : 'left-0'}`}
+            />
+          </span>
         ) : isPlayer ? (
           <span
             className={`relative z-10 flex items-center justify-center rounded-full border-2 text-sm font-black text-white shadow-lg ${

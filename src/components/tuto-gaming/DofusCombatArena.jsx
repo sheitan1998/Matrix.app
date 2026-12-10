@@ -23,6 +23,7 @@ import {
   formatNumber,
   reachableCells,
   resizeConfigs,
+  shortestPath,
 } from '@/components/tuto-gaming/dofusCombat';
 
 export default function DofusCombatArena({ breed, level, equipment, totals, spells = [], spellsLoading, spellsError, avatar, onBack, onExit }) {
@@ -41,6 +42,8 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   const [ap, setAp] = useState(maxAp);
   const [pm, setPm] = useState(maxPm);
   const [playerPos, setPlayerPos] = useState(DEFAULT_PLAYER_POS);
+  const [moving, setMoving] = useState(false);
+  const [movingPos, setMovingPos] = useState(null);
   const [allyCount, setAllyCount] = useState(0);
   const [allies, setAllies] = useState([]);
   const [selectedEntity, setSelectedEntity] = useState('player');
@@ -58,13 +61,23 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   const [showCalibration, setShowCalibration] = useState(false);
   const [calibration, setCalibration] = useState(readGridCalibration);
   const [floating, setFloating] = useState({});
+  const [hoverCell, setHoverCell] = useState(null);
   const [sceneSize, setSceneSize] = useState({ width: 0, height: 0 });
   const sceneRef = useRef(null);
+  const timerRef = useRef(null);
 
   const updateCalibration = useCallback((next) => {
     setCalibration(next);
     saveGridCalibration(next);
   }, []);
+
+  const clearMove = useCallback(() => {
+    clearTimeout(timerRef.current);
+    setMoving(false);
+    setMovingPos(null);
+  }, []);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
   useEffect(() => {
     if (!started) {
@@ -97,20 +110,32 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   const selectedRanges = selectedAction && targetPoutch ? actionRanges(selectedAction, totals, targetPoutch, attackType) : null;
 
   const selectedAlly = allies.find((ally) => ally.id === selectedEntity);
-  const selectedPos = selectedEntity === 'player' ? playerPos : selectedAlly?.pos || playerPos;
+  const selectedPos = selectedEntity === 'player' ? movingPos || playerPos : selectedAlly?.pos || playerPos;
 
-  const reachableMap = useMemo(() => {
-    if (!started || finished || mode !== 'move') return new Map();
+  const blockedCells = useMemo(() => {
     const blocked = new Set();
     poutchs.forEach((poutch) => blocked.add(cellKey(poutch.pos.row, poutch.pos.col)));
     allies.forEach((ally) => {
       if (ally.id !== selectedEntity) blocked.add(cellKey(ally.pos.row, ally.pos.col));
     });
     if (selectedEntity !== 'player' && playerPos) blocked.add(cellKey(playerPos.row, playerPos.col));
-    return reachableCells(selectedPos, pm, blocked);
-  }, [started, finished, mode, selectedPos, pm, poutchs, allies, selectedEntity, playerPos]);
+    return blocked;
+  }, [poutchs, allies, selectedEntity, playerPos]);
+
+  const reachableMap = useMemo(() => {
+    if (!started || finished || mode !== 'move' || moving) return new Map();
+    return reachableCells(selectedPos, pm, blockedCells);
+  }, [started, finished, mode, moving, selectedPos, pm, blockedCells]);
 
   const reachable = useMemo(() => new Set(reachableMap.keys()), [reachableMap]);
+
+  const hoverPath = useMemo(() => {
+    if (!started || finished || mode !== 'move' || !hoverCell || moving) return [];
+    const key = cellKey(hoverCell.row, hoverCell.col);
+    if (!reachableMap.has(key)) return [];
+    if (selectedPos.row === hoverCell.row && selectedPos.col === hoverCell.col) return [];
+    return shortestPath(selectedPos, hoverCell, blockedCells);
+  }, [started, finished, mode, hoverCell, moving, reachableMap, selectedPos, blockedCells]);
 
   const rangeSet = useMemo(() => {
     if (!started || finished || mode !== 'cast' || !selectedAction) return new Set();
@@ -121,7 +146,29 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     setLog((previous) => [...previous.slice(-39), { id: `${Date.now()}-${Math.random()}`, turn, text, kind }]);
   }, [turn]);
 
+  const startPlayerRun = useCallback((steps) => {
+    if (!steps.length) return;
+    clearTimeout(timerRef.current);
+    setMoving(true);
+    let index = 0;
+    const advance = () => {
+      setMovingPos(steps[index]);
+      index += 1;
+      if (index < steps.length) {
+        timerRef.current = setTimeout(advance, 165);
+      } else {
+        timerRef.current = setTimeout(() => {
+          setPlayerPos(steps[steps.length - 1]);
+          setMovingPos(null);
+          setMoving(false);
+        }, 175);
+      }
+    };
+    advance();
+  }, []);
+
   const resetCombat = useCallback((nextConfigs) => {
+    clearMove();
     const nextPoutchs = buildPoutchs(nextConfigs);
     setPoutchs(nextPoutchs);
     setAllies(buildAllies(allyCount, DEFAULT_PLAYER_POS, nextPoutchs));
@@ -140,9 +187,11 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     setTotalDamage(0);
     setMessage('');
     setFloating({});
-  }, [maxAp, maxPm, allyCount]);
+    setHoverCell(null);
+  }, [maxAp, maxPm, allyCount, clearMove]);
 
   function startCombat() {
+    clearMove();
     setStarted(true);
     setFinished(false);
     setTurn(1);
@@ -154,6 +203,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     setTurnDamage(0);
     setTotalDamage(0);
     setFloating({});
+    setHoverCell(null);
     setLog([{ id: `${Date.now()}-start`, turn: 1, text: 'Combat lancé — Tour 1.', kind: 'system' }]);
     setMessage('');
   }
@@ -179,6 +229,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     if (selectedEntity !== 'player' && !nextAllies.some((ally) => ally.id === selectedEntity)) {
       setSelectedEntity('player');
     }
+    setHoverCell(null);
     setMessage('');
   }
 
@@ -201,6 +252,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     setSelectedEntity(id);
     setMode('move');
     setSelectedActionId(null);
+    setHoverCell(null);
     setMessage('');
   }
 
@@ -218,6 +270,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   }
 
   function cast(action, targetPoutchIndex) {
+    if (moving) return;
     const target = poutchs[targetPoutchIndex];
     if (!target || target.hp <= 0) {
       setMessage('Ce Poutch est déjà vaincu.');
@@ -257,12 +310,9 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   }
 
   function handleCellClick(row, col) {
-    if (finished) return;
+    if (finished || moving) return;
     const key = cellKey(row, col);
-    if (POOL_CELLS.has(key)) {
-      setMessage('Le bassin central n’est ni franchissable ni occupable.');
-      return;
-    }
+    if (POOL_CELLS.has(key)) return;
     if (!started) {
       const occupiedByPoutch = poutchs.some((poutch) => poutch.pos.row === row && poutch.pos.col === col);
       const occupiedByAlly = allies.some((ally) => ally.pos.row === row && ally.pos.col === col);
@@ -310,13 +360,23 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
         setMessage('PM insuffisants.');
         return;
       }
+      setHoverCell(null);
       if (selectedEntity === 'player') {
-        setPlayerPos({ row, col });
-      } else {
-        setAllies((previous) => previous.map((value) => (value.id === selectedEntity ? { ...value, pos: { row, col } } : value)));
+        const path = shortestPath(selectedPos, { row, col }, blockedCells);
+        const steps = path.slice(1).map((pathKey) => {
+          const [pathRow, pathCol] = pathKey.split(':').map(Number);
+          return { row: pathRow, col: pathCol };
+        });
+        setPm((value) => Math.max(0, value - cost));
+        addLog(`Déplacement du personnage (${cost} PM).`, 'move');
+        setMessage('');
+        if (steps.length) startPlayerRun(steps);
+        else setPlayerPos({ row, col });
+        return;
       }
+      setAllies((previous) => previous.map((value) => (value.id === selectedEntity ? { ...value, pos: { row, col } } : value)));
       setPm((value) => Math.max(0, value - cost));
-      addLog(`Déplacement ${selectedEntity === 'player' ? 'du personnage' : `de ${selectedAlly?.name || 'l’allié'}`} (${cost} PM).`, 'move');
+      addLog(`Déplacement de ${selectedAlly?.name || 'l’allié'} (${cost} PM).`, 'move');
       setMessage('');
       return;
     }
@@ -339,7 +399,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
   }
 
   function endTurn() {
-    if (!started || finished) return;
+    if (!started || finished || moving) return;
     addLog(`Fin du tour ${turn} — ${formatNumber(turnDamage)} dégâts cumulés.`, 'turn');
     setTurn((value) => value + 1);
     setAp(maxAp);
@@ -347,6 +407,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     setTurnDamage(0);
     setMode('move');
     setSelectedActionId(null);
+    setHoverCell(null);
     setMessage('');
   }
 
@@ -359,10 +420,14 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
     });
   }, []);
 
+  const handleCellHover = useCallback((cell) => {
+    setHoverCell(cell);
+  }, []);
+
   const instruction = !started
     ? 'Place ton personnage et tes alliés sur les cases bleues, les Poutchs sur les cases rouges. Clique sur un combattant pour le sélectionner puis sur une case pour le déplacer. PRÊT pour lancer le combat.'
     : mode === 'move'
-      ? 'Clique sur une case cyan pour déplacer le combattant sélectionné. Chaque case coûte 1 PM. Sélectionne un sort ou une arme pour attaquer.'
+      ? 'Clique sur une case verte : le personnage court case par case le long du chemin. Molette pour zoomer, clic-glissé pour déplacer la vue.'
       : 'Clique sur un Poutch dans la portée ambre pour lancer le sort. Clique sur ta case pour annuler la sélection.';
 
   return (
@@ -492,6 +557,8 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
           <div className="pointer-events-none absolute bottom-2 left-1/2 h-16 w-2/3 -translate-x-1/2 rounded-full bg-black/60 blur-3xl" aria-hidden="true" />
           <DofusIsoBoard
             playerPos={playerPos}
+            movingPos={movingPos}
+            moving={moving}
             allies={allies}
             selectedEntity={selectedEntity}
             onEntityClick={handleEntityClick}
@@ -501,6 +568,9 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
             mode={mode}
             reachable={reachable}
             range={rangeSet}
+            path={hoverPath}
+            hoveredCell={hoverCell}
+            onCellHover={handleCellHover}
             onCellClick={handleCellClick}
             onPoutchClick={handlePoutchClick}
             floating={floating}
@@ -595,6 +665,7 @@ export default function DofusCombatArena({ breed, level, equipment, totals, spel
         message={message}
         spellsLoading={spellsLoading}
         spellsError={spellsError}
+        moving={moving}
       />
     </section>
   );

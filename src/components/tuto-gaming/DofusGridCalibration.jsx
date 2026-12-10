@@ -64,7 +64,7 @@ export default function DofusGridCalibration({ value, onChange, onReset, onClose
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Réinitialiser
         </button>
-        <span className="text-[9px] text-amber-100/40">Damier 12 × 12</span>
+        <span className="text-[9px] text-amber-100/40">Damier 8 × 8</span>
       </div>
     </div>
   );

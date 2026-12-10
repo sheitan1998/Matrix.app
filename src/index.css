@@ -318,6 +318,39 @@ body {
   }
 }
 
+/* Course du personnage, case par case */
+@keyframes dofus-run-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.dofus-token-running .dofus-token-figure {
+  animation: dofus-run-bob 0.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dofus-token-running .dofus-token-figure {
+    animation: none;
+  }
+}
+
+/* Impact sur le Poutch Ingball */
+@keyframes dofus-poutch-hit {
+  0% { transform: translateX(0) scale(1); filter: brightness(1); }
+  20% { transform: translateX(-4px) scale(1.05); filter: brightness(1.6); }
+  40% { transform: translateX(4px) scale(0.97); filter: brightness(1.15); }
+  60% { transform: translateX(-2px) scale(1.01); }
+  100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+.dofus-poutch-hit {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dofus-poutch-hit 0.32s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dofus-poutch-hit {
+    animation: none;
+  }
+}
+
 @keyframes dofus-torch-flicker {
   from {
     transform: scale(1) translateY(0);
