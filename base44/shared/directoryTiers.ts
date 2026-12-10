@@ -377,10 +377,13 @@ async function applyTargetState({
       ? `${SITE_URL}/servers/${slug}`
       : `${SITE_URL}/createur/${slug}`;
     const thumbnail = record.profile_image || record.avatar_url || record.cover_image || record.banner_url || '';
-    // Liens externes de la fiche : ajoutes a l'embed seulement s'ils existent.
-    const discordLink = targetType === 'server' ? (record.discord_link || '') : '';
+    // Lien principal de la fiche : Discord pour un serveur, chaine pour un createur.
+    // Ajoute a l'embed seulement s'il existe, comme le lien du site web.
+    const primaryLink = targetType === 'server'
+      ? (record.discord_link || '')
+      : (record.channel_url || '');
     const websiteLink = targetType === 'server' ? (record.website_url || '') : '';
-    const embedBase = { title, category, description: shortDescription, url, thumbnail, targetType, discordLink, websiteLink };
+    const embedBase = { title, category, description: shortDescription, url, thumbnail, targetType, primaryLink, websiteLink };
 
     // 5 votes : embed de presentation une seule fois par quinzaine.
     if (referenced && !publishedReferenced) {

@@ -192,7 +192,7 @@ export async function sendTierNotification(
 export async function sendTierEmbed(
   token: string,
   channelId: string,
-  { title, description, url, category, votes, targetType, thumbnail, kind, discordLink, websiteLink }: any,
+  { title, description, url, category, votes, targetType, thumbnail, kind, primaryLink, websiteLink }: any,
 ) {
   if (!token || !channelId) return 'tier_channel_missing';
   const isServer = targetType === 'server';
@@ -221,12 +221,16 @@ export async function sendTierEmbed(
     if (/^[a-z][a-z0-9+.-]*:/i.test(text)) return '';
     return `https://${text.replace(/^\/+/, '')}`;
   };
-  if (isServer) {
-    const discord = externalLink(discordLink);
-    if (discord) embed.fields.push({ name: 'Serveur Discord', value: `[Rejoindre le serveur](${discord})`, inline: true });
-    const website = externalLink(websiteLink);
-    if (website) embed.fields.push({ name: 'Site web', value: `[Visiter le site](${website})`, inline: true });
+  const primary = externalLink(primaryLink);
+  if (primary) {
+    embed.fields.push({
+      name: isServer ? 'Serveur Discord' : 'Chaîne',
+      value: isServer ? `[Rejoindre le serveur](${primary})` : `[Voir la chaîne](${primary})`,
+      inline: true,
+    });
   }
+  const website = externalLink(websiteLink);
+  if (website) embed.fields.push({ name: 'Site web', value: `[Visiter le site](${website})`, inline: true });
   if (description) embed.description = String(description).slice(0, 4096);
   if (thumbnail && /^https?:\/\//i.test(String(thumbnail))) {
     embed.thumbnail = { url: String(thumbnail) };
