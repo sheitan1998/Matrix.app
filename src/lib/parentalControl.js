@@ -74,6 +74,7 @@ export function getParentalControl() {
 
   return {
     pinHash: typeof parsed?.pinHash === "string" ? parsed.pinHash : null,
+    screenTimeMinutes: Number(parsed?.screenTimeMinutes) > 0 ? Number(parsed.screenTimeMinutes) : 30,
     profiles: normalizeProfiles(parsed?.profiles),
   };
 }

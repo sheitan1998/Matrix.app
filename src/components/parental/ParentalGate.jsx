@@ -5,7 +5,7 @@ const ProfileSelection = lazy(() => import("@/components/parental/ProfileSelecti
 const ChildSpace = lazy(() => import("@/components/parental/ChildSpace"));
 
 function GateFallback() {
-  return <div className="min-h-screen w-full" style={{ background: "#f8fafc" }} />;
+  return <div className="min-h-screen w-full" style={{ background: "#160F2E" }} />;
 }
 
 export default function ParentalGate({ children }) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Headphones, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
 import useChildAudio from "@/hooks/useChildAudio";
 import { CHILD_COMPTINES, CHILD_SOUND_GROUPS } from "@/lib/childSpaceData";
@@ -14,16 +14,20 @@ export default function ComptinesSons() {
   const { speak, stopSpeech, pauseSpeech, resumeSpeech, playInstrument } = useChildAudio();
   const [currentId, setCurrentId] = useState(CHILD_COMPTINES[0].id);
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [visual, setVisual] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const [group, setGroup] = useState("animaux");
+  const playToken = useRef(0);
 
   const current = CHILD_COMPTINES.find((item) => item.id === currentId) || CHILD_COMPTINES[0];
   const activeGroup = CHILD_SOUND_GROUPS.find((value) => value.id === group) || CHILD_SOUND_GROUPS[0];
 
   useEffect(() => {
+    playToken.current += 1;
     stopSpeech();
     setPlaying(false);
+    setPaused(false);
     setElapsed(0);
   }, [currentId, stopSpeech]);
 
@@ -36,31 +40,43 @@ export default function ComptinesSons() {
   useEffect(() => () => stopSpeech(), [stopSpeech]);
 
   const playComptine = () => {
+    playToken.current += 1;
+    const token = playToken.current;
     stopSpeech();
     setElapsed(0);
+    setPaused(false);
     setPlaying(true);
-    speak(current.text, {
+    const started = speak(current.text, {
       rate: 0.82,
       pitch: 1.05,
-      onEnd: () => setPlaying(false),
+      onEnd: () => {
+        if (playToken.current !== token) return;
+        setPlaying(false);
+        setPaused(false);
+      },
     });
+    if (!started) setPlaying(false);
   };
 
   const togglePlay = () => {
     if (playing) {
       pauseSpeech();
       setPlaying(false);
-    } else if (elapsed > 0) {
+      setPaused(true);
+    } else if (paused) {
       resumeSpeech();
       setPlaying(true);
+      setPaused(false);
     } else {
       playComptine();
     }
   };
 
   const replay = () => {
+    playToken.current += 1;
     stopSpeech();
     setPlaying(false);
+    setPaused(false);
     setElapsed(0);
     setTimeout(playComptine, 80);
   };
@@ -91,9 +107,10 @@ export default function ComptinesSons() {
                   {[0, 1, 2, 3, 4].map((index) => (
                     <span
                       key={index}
-                      className="w-1.5 rounded-full bg-white/70"
+                      className="w-1.5 rounded-full"
                       style={{
                         height: playing ? `${10 + ((index * 7) % 22)}px` : "8px",
+                        backgroundColor: "rgba(255,255,255,0.72)",
                         transition: "height 500ms ease-in-out",
                         animation: playing ? `child-twinkle ${1.4 + index * 0.2}s ease-in-out infinite` : "none",
                       }}

@@ -71,6 +71,15 @@ export default function ImagierMots() {
     if (next === "explore") stopSpeech();
   };
 
+  const changeTheme = (id) => {
+    setThemeId(id);
+    setMode("explore");
+    setSelectedId(null);
+    setQuiz(null);
+    setFeedback(null);
+    stopSpeech();
+  };
+
   return (
     <div className="space-y-4">
       <ChildPanel>
@@ -80,7 +89,7 @@ export default function ImagierMots() {
               <button
                 key={value.id}
                 type="button"
-                onClick={() => setThemeId(value.id)}
+                onClick={() => changeTheme(value.id)}
                 aria-pressed={themeId === value.id}
                 className={`rounded-full border px-3 py-1.5 text-[10px] font-black transition ${
                   themeId === value.id ? "border-[#15803D] bg-[#15803D] text-white" : "border-[#15803D]/20 bg-white/60 text-[#1F4D3A]"

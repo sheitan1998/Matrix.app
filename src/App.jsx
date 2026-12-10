@@ -197,6 +197,8 @@ const AuthenticatedApp = () => {
         <Route path="/oauth" element={<Navigate to="/oauth/callback" replace />} />
         <Route path="/oauth/consent" element={<OAuthConsent />} />
         <Route path="/nexus/invite/:code" element={<NexusInvite />} />
+        {/* Espace enfant : rendu par ParentalGate quand le profil enfant est actif */}
+        <Route path="/enfant/*" element={<Navigate to="/" replace />} />
         {/* 301 redirects — old URLs → new URLs */}
         <Route path="/prospecteurs" element={<Navigate to="/best-serveurs" replace />} />
         <Route path="/prospecteurs/category/:slug" element={<ParamRedirect to="/best-serveurs/category" param="slug" />} />

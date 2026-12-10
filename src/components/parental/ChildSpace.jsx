@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CHILD_CATEGORIES } from "@/lib/childSpaceData";
 import ChildHome from "@/components/parental/child/ChildHome";
@@ -12,9 +12,14 @@ export default function ChildSpace({ profile, onChangeProfile }) {
   const match = path.match(/^\/enfant\/(0-3|3-6)(?:\/([a-z0-9-]+))?$/);
   const ageId = match?.[1] || "0-3";
   const categoryId = match?.[2] || null;
+  const entryPath = useRef(location.pathname || "/");
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [location.pathname]);
 
   const handleQuit = () => {
-    navigate("/enfant/0-3");
+    navigate(entryPath.current || "/");
     onChangeProfile?.();
   };
 

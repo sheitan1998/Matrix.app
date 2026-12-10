@@ -67,8 +67,6 @@ export default function FormesCouleurs() {
     setFeedback(null);
   };
 
-  const selected = tab === "couleurs" ? selectedColor : selectedShape;
-
   return (
     <div className="space-y-4">
       <ChildPanel>
@@ -208,7 +206,7 @@ export default function FormesCouleurs() {
           </div>
         ) : game.finished ? (
           <div className="mx-auto max-w-md">
-            <ChildReward message="Tu as trouvé les trois couleurs et les trois formes !" onReplay={() => startGame(game.kind)} />
+            <ChildReward message="Tu as trouvé les trois bonnes réponses !" onReplay={() => startGame(game.kind)} />
           </div>
         ) : (
           <div className="mx-auto max-w-2xl text-center">
