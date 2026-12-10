@@ -2,7 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-export default function PlatformCard({ item, index = 0, compact = false, stretch = false, latest, showLatest = false, onClick }) {
+export default function PlatformCard({ item, compact = false, stretch = false, latest, showLatest = false, onClick }) {
   const Icon = item.Icon;
   const color = item.color;
   const box = compact ? "w-10 h-10" : "w-11 h-11";
@@ -18,9 +18,6 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
   return (
     <motion.a
       href={item.path}
-      initial={{ opacity: 0, x: -30 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.3 + index * 0.08, duration: 0.5 }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
@@ -43,7 +40,8 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
           <img
             src={item.bannerUrl}
             alt={item.label}
-            loading="lazy"
+            loading="eager"
+            fetchPriority="high"
             style={{ objectPosition: item.bannerPosition || "50% 50%" }}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
@@ -65,11 +63,13 @@ export default function PlatformCard({ item, index = 0, compact = false, stretch
         <img
           src={item.logoUrl}
           alt={item.label}
+          loading="eager"
+          fetchPriority="high"
           className={`${box} rounded-full object-cover shrink-0 transition-transform group-hover:scale-110`}
           style={{ border: `1.5px solid ${color}66`, boxShadow: `0 0 14px ${color}44` }}
         />
       ) : item.iconUrl ? (
-        <img src={item.iconUrl} alt={item.label} style={{ height: compact ? 24 : 28, width: "auto" }} className="shrink-0" />
+        <img src={item.iconUrl} alt={item.label} loading="eager" fetchPriority="high" style={{ height: compact ? 24 : 28, width: "auto" }} className="shrink-0" />
       ) : Icon ? (
         <div
           className={`${box} rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}

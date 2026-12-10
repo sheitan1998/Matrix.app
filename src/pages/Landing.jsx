@@ -14,6 +14,9 @@ import { User, Sparkles, Twitch, ArrowRight } from "lucide-react";
 
 const LOGO_BASE = "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp/public/69e14a987a927963a9924d5a/";
 
+// Dernières fiches chargées, réutilisées immédiatement au retour sur l'accueil.
+let landingLatestCache = { server: undefined, creator: undefined };
+
 const YOUTUBE_CARD = { path: "/stream", label: "YouTube", desc: "Vidéos, lives, shorts. Crée ta chaîne et partage ton contenu.", iconUrl: "/media/tuto-gaming/c4e71cf23_yt_icon_red_digital.png", color: "#FF0000" };
 const TWITCH_CARD = { path: "/twitch", label: "Twitch", desc: "Streams en direct, clips, discussions et rencontres.", color: "#9146FF", Icon: Twitch };
 const NEXUS_GAME_CARD = { path: "/nexus-game", label: "Nexus Game", desc: "Roulette, machines à sous, blackjack et plus encore.", color: "#F59E0B", bannerUrl: "/media/home/card-nexus-game.png" };
@@ -28,12 +31,12 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
       className="rounded-2xl overflow-hidden flex flex-col"
       style={{ background: "hsl(var(--card))", border: `1px solid ${color}88`, boxShadow: `0 0 18px ${color}40` }}>
       <Link to={path} aria-label={label} className="block relative aspect-[3/1] bg-black overflow-hidden">
-        <img src={image} alt={label} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105" />
+        <img src={image} alt={label} loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105" />
       </Link>
       <div className="p-3 min-h-[64px]">
         <p className="text-[10px] font-black uppercase tracking-wider text-foreground/60 mb-1.5">Dernier inscrit</p>
         {loading ?
-        <div className="h-16 rounded-xl bg-foreground/10 animate-pulse" aria-busy="true" /> :
+        <div className="h-16 rounded-xl bg-foreground/10" aria-busy="true" /> :
         latestName && latestTo ?
         <Link
           to={latestTo}
@@ -41,7 +44,7 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
           style={{ border: `1px solid ${color}55`, background: `linear-gradient(135deg, ${color}33, hsl(var(--muted)))` }}>
             {latestBanner &&
           <>
-                <img src={latestBanner} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 w-full h-full object-cover" />
+                <img src={latestBanner} alt="" loading="eager" onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 w-full h-full object-cover" />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/30" />
               </>
           }
@@ -49,7 +52,7 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
             className="relative w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center text-sm font-black text-white shrink-0"
             style={{ background: `linear-gradient(135deg, ${color}, #1a0a2e)`, border: `1px solid ${color}aa` }}>
               {latestLogo ?
-            <img src={latestLogo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className="w-full h-full object-cover" /> :
+            <img src={latestLogo} alt="" loading="eager" onError={(e) => { e.currentTarget.style.display = "none"; }} className="w-full h-full object-cover" /> :
             latestName.charAt(0).toUpperCase()}
             </div>
             <span className={`relative flex-1 truncate text-sm font-black ${latestBanner ? "text-white" : "text-foreground"}`}>{latestName}</span>
@@ -62,8 +65,8 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
 }
 
 export default function Landing() {  const nav = useNavigate();
-  const [latestServer, setLatestServer] = useState(undefined);
-  const [latestCreator, setLatestCreator] = useState(undefined);
+  const [latestServer, setLatestServer] = useState(landingLatestCache.server);
+  const [latestCreator, setLatestCreator] = useState(landingLatestCache.creator);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
   const [showFaq, setShowFaq] = useState(false);
@@ -72,9 +75,17 @@ export default function Landing() {  const nav = useNavigate();
     base44.auth.me().then(setUser).catch(() => {});
     const load = () => {
       base44.entities.ServerAd.filter({ type: "server" }, "-created_date", 1)
-        .then((r) => setLatestServer((r?.items || r)?.[0] || null)).catch(() => setLatestServer((prev) => prev === undefined ? null : prev));
+        .then((r) => {
+          const value = (r?.items || r)?.[0] || null;
+          landingLatestCache.server = value;
+          setLatestServer(value);
+        }).catch(() => setLatestServer((prev) => prev === undefined ? null : prev));
       base44.entities.CreatorChannel.list("-created_date", 1)
-        .then((r) => setLatestCreator((r?.items || r)?.[0] || null)).catch(() => setLatestCreator((prev) => prev === undefined ? null : prev));
+        .then((r) => {
+          const value = (r?.items || r)?.[0] || null;
+          landingLatestCache.creator = value;
+          setLatestCreator(value);
+        }).catch(() => setLatestCreator((prev) => prev === undefined ? null : prev));
     };
     load();
     const onVisible = () => { if (document.visibilityState === "visible") load(); };
@@ -127,7 +138,7 @@ export default function Landing() {  const nav = useNavigate();
             <section
               className="relative w-full mb-6 rounded-2xl p-5 sm:p-8 overflow-hidden min-h-[200px] sm:min-h-[240px] flex flex-col justify-center"
               style={{ background: "#0a050f", border: "1px solid rgba(168,85,247,0.45)", boxShadow: "0 0 18px rgba(168,85,247,0.22)" }}>
-              <img src="/media/home/hero-gaming-room.png" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center" />
+              <img src="/media/home/hero-gaming-room.png" alt="" aria-hidden="true" loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center" />
               <div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.92) 0%, rgba(10,5,15,0.72) 55%, rgba(10,5,15,0.4) 100%)" }} />
               <div className="relative max-w-xl">
               <h1 className="text-xl sm:text-3xl font-black leading-tight text-white" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.8)" }}>

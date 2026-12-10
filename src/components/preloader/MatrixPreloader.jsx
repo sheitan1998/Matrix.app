@@ -1,74 +1,92 @@
 import React, { useEffect, useRef, useState } from "react";
 import MatrixPreloaderLogo from "./MatrixPreloaderLogo";
+import PRELOADER_CSS from "./matrixPreloaderStyles";
 
-const PRELOADER_VIDEO_URL =
-  "https://media.base44.com/videos/public/69e14a987a927963a9924d5a/cc72895cc_matrix-fond-noir.mp4";
-const HOLD_MS = 3500;
-const FADE_MS = 250;
+/** Étincelles du décor (positions, tailles, dérives et départs). */
+const SPARKS = [
+  { x: "6%", s: 3, dx: 40, t: 0.02 },
+  { x: "11%", s: 2, dx: -30, t: 0.3 },
+  { x: "16%", s: 4, dx: 60, t: 0.12 },
+  { x: "22%", s: 2, dx: -50, t: 0.4 },
+  { x: "28%", s: 3, dx: 30, t: 0.06 },
+  { x: "34%", s: 2, dx: -40, t: 0.22 },
+  { x: "40%", s: 4, dx: 50, t: 0.34 },
+  { x: "46%", s: 2, dx: -60, t: 0.1 },
+  { x: "52%", s: 3, dx: 40, t: 0.46 },
+  { x: "58%", s: 2, dx: -30, t: 0.18 },
+  { x: "64%", s: 4, dx: 55, t: 0.28 },
+  { x: "70%", s: 2, dx: -45, t: 0.04 },
+  { x: "76%", s: 3, dx: 35, t: 0.38 },
+  { x: "82%", s: 2, dx: -55, t: 0.14 },
+  { x: "88%", s: 4, dx: 45, t: 0.26 },
+  { x: "94%", s: 2, dx: -35, t: 0.42 },
+];
 
 /**
- * Écran d'arrivée : la vidéo Matrix reste visible 3,5 s au lancement.
- * Lecture automatique fiable sur mobile (muted + playsInline), puis fondu
- * d'opacité uniquement — aucune animation lourde pour le GPU.
+ * Écran de chargement Matrix Hub : affiché à l'arrivée du visiteur, il se
+ * superpose au site puis disparaît seul à la fin de --mx-d (3500 ms) et est
+ * retiré du DOM : le site reste visible et cliquable.
  */
 export default function MatrixPreloader() {
-  const videoRef = useRef(null);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const [gone, setGone] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const overlayRef = useRef(null);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      try {
-        const playAttempt = video.play();
-        if (playAttempt?.catch) {
-          // Un refus d'autoplay laisse simplement le logo de secours visible ;
-          // onError gère les vrais problèmes de chargement de la vidéo.
-          playAttempt.catch(() => {});
-        }
-      } catch {
-        setVideoFailed(true);
-      }
-    }
+    const element = overlayRef.current;
+    if (!element) return undefined;
 
-    const holdTimer = setTimeout(() => setLeaving(true), HOLD_MS);
-    const removeTimer = setTimeout(() => setGone(true), HOLD_MS + FADE_MS);
+    let removed = false;
+    const remove = () => {
+      if (removed) return;
+      removed = true;
+      setVisible(false);
+    };
+    const onAnimationEnd = (event) => {
+      if (
+        event.target === element &&
+        (event.animationName === "mx-exit" || event.animationName === "mx-exit-simple")
+      ) {
+        remove();
+      }
+    };
+
+    element.addEventListener("animationend", onAnimationEnd);
+    // Filet de sécurité (onglet en arrière-plan, animation interrompue, etc.).
+    const duration = parseFloat(window.getComputedStyle(element).getPropertyValue("--mx-d")) || 3500;
+    const timer = setTimeout(remove, duration + 300);
 
     return () => {
-      clearTimeout(holdTimer);
-      clearTimeout(removeTimer);
+      element.removeEventListener("animationend", onAnimationEnd);
+      clearTimeout(timer);
     };
   }, []);
 
-  if (gone) return null;
+  if (!visible) return null;
 
   return (
-    <div
-      className={`mx-video-preloader${leaving ? " is-leaving" : ""}`}
-      aria-hidden="true"
-    >
-      <div className="mx-video-preloader__fallback">
-        <MatrixPreloaderLogo />
+    <>
+      <style dangerouslySetInnerHTML={{ __html: PRELOADER_CSS }} />
+      <div ref={overlayRef} className="mx-preloader" aria-hidden="true">
+        <span className="mx-smoke mx-smoke--a" />
+        <span className="mx-smoke mx-smoke--b" />
+        <span className="mx-smoke mx-smoke--c" />
+        <span className="mx-rays" />
+        <span className="mx-slash mx-slash--a" />
+        <span className="mx-slash mx-slash--b" />
+        {SPARKS.map((spark, index) => (
+          <span
+            key={index}
+            className="mx-spark"
+            style={{ "--x": spark.x, "--s": `${spark.s}px`, "--dx": `${spark.dx}px`, "--t": spark.t }}
+          />
+        ))}
+        <span className="mx-ring" />
+        <span className="mx-flare" />
+        <span className="mx-scan" />
+        <div className="mx-stage">
+          <MatrixPreloaderLogo />
+        </div>
       </div>
-
-      {!videoFailed && (
-        <video
-          ref={videoRef}
-          className={`mx-video-preloader__media${videoReady ? " is-ready" : ""}`}
-          src={PRELOADER_VIDEO_URL}
-          autoPlay
-          muted
-          playsInline
-          loop
-          preload="auto"
-          disablePictureInPicture
-          onPlaying={() => setVideoReady(true)}
-          onError={() => setVideoFailed(true)}
-        />
-      )}
-    </div>
+    </>
   );
 }
