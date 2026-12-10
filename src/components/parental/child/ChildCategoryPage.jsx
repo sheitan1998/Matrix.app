@@ -2,24 +2,14 @@ import React from "react";
 import { Sparkles } from "lucide-react";
 import { CHILD_CATEGORIES } from "@/lib/childSpaceData";
 import ChildPageShell from "@/components/parental/child/ChildPageShell";
-import ComptinesSons from "@/components/parental/child/activities/ComptinesSons";
-import ImagierMots from "@/components/parental/child/activities/ImagierMots";
-import FormesCouleurs from "@/components/parental/child/activities/FormesCouleurs";
 import JeuxEveil from "@/components/parental/child/activities/JeuxEveil";
-import AnimauxNature from "@/components/parental/child/activities/AnimauxNature";
-import SonsCalmes from "@/components/parental/child/activities/SonsCalmes";
 import ChildVideoCatalog from "@/components/parental/child/video/ChildVideoCatalog";
 
 const ACTIVITIES = {
   comptines: ChildVideoCatalog,
   chansons: ChildVideoCatalog,
   berceuses: ChildVideoCatalog,
-  "comptines-sons": ComptinesSons,
-  "imagier-mots": ImagierMots,
-  "formes-couleurs": FormesCouleurs,
   "jeux-eveil": JeuxEveil,
-  "animaux-nature": AnimauxNature,
-  "sons-calmes": SonsCalmes,
 };
 
 export default function ChildCategoryPage({ categoryId, profile, onQuit }) {
@@ -57,7 +47,7 @@ export default function ChildCategoryPage({ categoryId, profile, onQuit }) {
       accent={category.accent}
       backTo="/enfant/0-3"
       backLabel="Retour à l'accueil 0-3 ans"
-      variant={category.id === "sons-calmes" || category.id === "berceuses" ? "night" : "category"}
+      variant={category.id === "berceuses" ? "night" : "category"}
     >
       {Activity ? (
         <Activity categoryId={category.id} />

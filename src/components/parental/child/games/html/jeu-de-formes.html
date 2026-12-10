@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le jeu des formes</title>
+<meta name="claude:search" content="Un jeu de formes pour les tout-petits de 0 à 3 ans. On glisse un cercle, un carré, un triangle, une étoile, un cœur ou un losange coloré sur son contour en pointillés. Décor pastel avec bulles, ourson joyeux, musique de marimba entraînante, étincelles et confettis. Aucun texte, aucune erreur possible.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#6fd6ff;--bg2:#ffd86b;--dot:transparent;--fill:rgba(255,255,255,.6);--s:clamp(84px,26vmin,170px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#12384a;--bg2:#2d3a75;--dot:rgba(20,15,60,.6);--fill:rgba(255,255,255,.18)}}
+:root[data-theme="dark"]{--bg1:#12384a;--bg2:#2d3a75;--dot:rgba(20,15,60,.6);--fill:rgba(255,255,255,.18)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--dot),var(--dot)),linear-gradient(160deg,var(--bg1),#b794ff 35%,#ff9ec7 65%,var(--bg2));background-size:100% 100%,200% 200%;animation:bgm 24s ease-in-out infinite;font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.bub{position:fixed;border-radius:50%;opacity:.35;z-index:0;animation:fl 9s ease-in-out infinite}
+@keyframes bgm{50%{background-position:0 0,100% 100%}}
+#vb{position:fixed;left:3vmin;top:calc(env(safe-area-inset-top,0px) + 3vmin);font-size:9vmin;z-index:40;background:#fff;border-radius:50%;width:14vmin;height:14vmin;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+#mascot{font-size:calc(var(--s)*.8);line-height:1;z-index:3;animation:bob 1.4s ease-in-out infinite}
+#mascot.jump{animation:jump .9s 2}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes jump{40%{transform:translateY(-60px) scale(1.2) rotate(10deg)}}
+.row{display:flex;gap:calc(var(--s)*.16);justify-content:center;z-index:2}
+.slot,.piece{width:var(--s);height:var(--s);position:relative}
+.slot svg,.piece svg{width:100%;height:100%;overflow:visible;display:block}
+.slot svg *{fill:var(--fill);stroke:var(--c);stroke-width:4;stroke-dasharray:7 6;stroke-linejoin:round;transition:fill .3s}
+.slot.ok{animation:pop .5s}
+.slot.ok svg *{fill:var(--c);stroke:#fff;stroke-dasharray:none;stroke-width:5}
+@keyframes pop{40%{scale:1.25}}
+.piece{cursor:grab;touch-action:none;transition:transform .4s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 8px 0 rgba(0,0,0,.2))}
+.piece svg *{fill:var(--c);stroke:#fff;stroke-width:5;stroke-linejoin:round}
+.piece svg{animation:idle 1.7s ease-in-out infinite;animation-delay:calc(var(--d)*.3s)}
+@keyframes idle{50%{transform:translateY(-7px) rotate(5deg)}}
+.piece.drag{transition:none;z-index:9;scale:1.12;filter:drop-shadow(0 16px 0 rgba(0,0,0,.15))}
+.piece.drag svg{animation:none}
+.piece.done{visibility:hidden}
+.piece.wig{animation:wig .4s}
+@keyframes wig{25%{rotate:-10deg}75%{rotate:10deg}}
+.fx{position:fixed;pointer-events:none;z-index:30;font-size:7vmin;animation:fall 2.4s ease-in forwards;top:-10vh}
+@keyframes fall{to{transform:translateY(115vh) rotate(var(--r))}}
+.sp{position:fixed;pointer-events:none;z-index:30;font-size:6vmin;animation:sp .7s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){body,.piece svg{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="vb" onclick="V=!V;this.textContent=V?'🔊':'🔇';if(V)startMusic()">🔊</div>
+<div id="mascot">🐻</div>
+<div class="row" id="slots"></div>
+<div class="row" id="pieces"></div>
+<script>
+var SH={
+c:{col:"#ff6b6b",d:'<circle cx="50" cy="50" r="42"/>'},
+s:{col:"#4dabf7",d:'<rect x="10" y="10" width="80" height="80" rx="9"/>'},
+t:{col:"#ffd43b",d:'<path d="M50 10 L93 88 L7 88Z"/>'},
+e:{col:"#ff922b",d:'<polygon points="50,6 61,38 95,38 67,58 78,92 50,71 22,92 33,58 5,38 39,38"/>'},
+h:{col:"#f783ac",d:'<path d="M50 88C10 58 6 30 28 18 40 12 50 22 50 30 50 22 60 12 72 18 94 30 90 58 50 88Z"/>'},
+l:{col:"#51cf66",d:'<polygon points="50,6 92,50 50,94 8,50"/>'}};
+var sets=[["c","s","t"],["e","h","l"],["c","e","h"],["s","t","l"],["h","c","t"],["l","s","e"]];
+function svg(k){return '<svg viewBox="0 0 100 100">'+SH[k].d+'</svg>'}
+var V=true,round=0,left=0,ac=null,SL=document.getElementById("slots"),PC=document.getElementById("pieces"),M=document.getElementById("mascot");
+function AC(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume()}
+function nt(f,d,v,ty){var o=ac.createOscillator(),g=ac.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function snd(f,d){try{AC();nt(f,d,.25)}catch(e){}}
+var mel=[392,0,494,0,587,494,587,0,659,587,494,0,440,0,392,0,440,0,587,0,659,587,659,0,784,659,587,0,494,0,392,0],bas=[196,165,147,165],mi=0,mt=null;
+function tick(){if(!V){mt=null;return}try{AC();var f=mel[mi%mel.length];if(f){nt(f,.5,.09);nt(f*2,.2,.03,"triangle")}if(mi%8==0)nt(bas[(mi/8|0)%4],1.2,.07);if(mi%4==2)nt(1319,.08,.015,"triangle")}catch(e){}mi++;mt=setTimeout(tick,330)}
+function startMusic(){if(!mt&&V)tick()}
+function sparks(x,y){["✨","⭐","✨","💖","✨"].forEach(function(e){var s=document.createElement("div");s.className="sp";s.textContent=e;s.style.left=x+"px";s.style.top=y+"px";var a=Math.random()*6.28;s.style.setProperty("--x",Math.cos(a)*90+"px");s.style.setProperty("--y",Math.sin(a)*90+"px");document.body.appendChild(s);setTimeout(function(){s.remove()},800)})}
+function confetti(){var E=["🔴","🟦","🔺","⭐","💖","🟢","✨"];for(var i=0;i<26;i++){(function(i){setTimeout(function(){var s=document.createElement("div");s.className="fx";s.textContent=E[i%E.length];s.style.left=Math.random()*92+"vw";s.style.setProperty("--r",(Math.random()*360-180)+"deg");document.body.appendChild(s);setTimeout(function(){s.remove()},2500)},i*60)})(i)}}
+function win(){[392,494,587,784,988].forEach(function(f,i){setTimeout(function(){snd(f,.5)},i*130)});confetti();M.classList.remove("jump");void M.offsetWidth;M.classList.add("jump")}
+function build(){
+  var s=sets[round%sets.length];SL.innerHTML="";PC.innerHTML="";left=s.length;M.classList.remove("jump");
+  s.forEach(function(k,i){var d=document.createElement("div");d.className="slot";d.dataset.i=i;d.style.setProperty("--c",SH[k].col);d.innerHTML=svg(k);SL.appendChild(d)});
+  s.map(function(k,i){return i}).sort(function(){return Math.random()-.5}).forEach(function(i,n){
+    var p=document.createElement("div");p.className="piece";p.dataset.i=i;p.style.setProperty("--c",SH[s[i]].col);p.style.setProperty("--d",n);p.innerHTML=svg(s[i]);PC.appendChild(p);attach(p)});
+}
+function attach(p){
+  var sx,sy,r,moved;
+  p.addEventListener("pointerdown",function(e){
+    if(p.classList.contains("done"))return;
+    snd(440,.15);p.setPointerCapture(e.pointerId);p.classList.add("drag");
+    sx=e.clientX;sy=e.clientY;r=p.getBoundingClientRect();moved=false;
+    p.onpointermove=function(m){var dx=m.clientX-sx,dy=m.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;p.style.transform="translate("+dx+"px,"+dy+"px)"};
+    p.onpointerup=function(u){
+      p.onpointermove=p.onpointerup=null;p.classList.remove("drag");
+      var slot=SL.children[p.dataset.i],sr=slot.getBoundingClientRect();
+      var cx=r.left+r.width/2+(u.clientX-sx),cy=r.top+r.height/2+(u.clientY-sy);
+      var tx=sr.left+sr.width/2,ty=sr.top+sr.height/2;
+      if(Math.hypot(cx-tx,cy-ty)<r.width*.9){
+        p.style.transform="translate("+(tx-r.left-r.width/2)+"px,"+(ty-r.top-r.height/2)+"px)";
+        setTimeout(function(){p.classList.add("done");slot.classList.add("ok");snd(600+left*80,.4);sparks(tx,ty);
+          if(--left==0){win();round++;setTimeout(build,3200)}},330);
+      }else{
+        p.style.transform="";
+        if(!moved){p.classList.remove("wig");void p.offsetWidth;p.classList.add("wig")}else snd(300,.2);
+      }
+    };
+  });
+}
+document.addEventListener("pointerdown",startMusic,{once:true});
+build();
+</script>
+</body>
+</html>

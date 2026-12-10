@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Home, Maximize2, Minimize2 } from "lucide-react";
 
 export default function ChildGamePlayer({ game, onBack }) {
   const containerRef = useRef(null);
@@ -39,7 +40,7 @@ export default function ChildGamePlayer({ game, onBack }) {
     <div
       ref={containerRef}
       className={`relative flex w-full flex-col overflow-hidden border border-[#F2B880]/30 bg-[#0B0818] ${
-        fullscreen ? "fixed inset-0 z-50 h-[100dvh] w-screen rounded-none" : "h-[min(78vh,760px)] rounded-3xl"
+        fullscreen ? "fixed inset-0 z-50 h-[100dvh] w-screen rounded-none" : "h-[75vh] min-h-[70vh] w-full rounded-3xl"
       }`}
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
@@ -52,6 +53,14 @@ export default function ChildGamePlayer({ game, onBack }) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Retour aux jeux
         </button>
+        <Link
+          to="/enfant/0-3"
+          aria-label="Retour à l'accueil 0-3 ans"
+          className="inline-flex items-center gap-1.5 rounded-2xl border border-[#F2B880]/30 bg-[#2A1A4D]/80 px-3 py-2 text-xs font-black text-[#FFF6E6]"
+        >
+          <Home className="h-4 w-4" aria-hidden="true" />
+          Accueil 0-3
+        </Link>
         <p className="min-w-0 flex-1 truncate text-xs font-black text-[#FFF6E6]">{game.title}</p>
         {canFullscreen && (
           <button
@@ -66,11 +75,11 @@ export default function ChildGamePlayer({ game, onBack }) {
         )}
       </div>
       <iframe
-        src={`/child-games/${game.file}`}
+        srcDoc={game.html}
         title={game.title}
         className="min-h-0 w-full flex-1 border-0 bg-white"
         allow="autoplay"
-        sandbox="allow-scripts"
+        sandbox="allow-scripts allow-same-origin"
         referrerPolicy="no-referrer"
       />
     </div>
