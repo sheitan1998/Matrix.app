@@ -1,93 +1,111 @@
-import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Dices } from "lucide-react";
-import {
-  DUNGEONS_DROP_DATA,
-  LEVEL_BRACKETS,
-  getDungeonsForBracket,
-  getEffectiveProspection,
-} from "@/lib/dungeonsDropData";
-import DropSimulationControls from "@/components/tuto-gaming/donjon-drop/DropSimulationControls";
-import DungeonList from "@/components/tuto-gaming/donjon-drop/DungeonList";
-import DungeonDropPanel from "@/components/tuto-gaming/donjon-drop/DungeonDropPanel";
+import React, { useCallback, useMemo, useState } from "react";
+import { DUNGEONS_DATA, DEFAULT_SETTINGS } from "@/lib/dungeonsData";
+import { getEffectiveProspection } from "@/lib/dungeonDropMath";
+import DungeonCatalogue from "@/components/tuto-gaming/donjon-drop/DungeonCatalogue";
+import DungeonDetail from "@/components/tuto-gaming/donjon-drop/DungeonDetail";
+
+const createMembers = () =>
+  Array.from({ length: 8 }, (_, index) => ({
+    id: `member-${index + 1}`,
+    pp: DEFAULT_SETTINGS.prospecting,
+  }));
+
+const normalize = (value) =>
+  String(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 export default function DonjonDropSimulation() {
+  const [view, setView] = useState("catalogue");
+  const [selectedDungeonId, setSelectedDungeonId] = useState(null);
+  const [search, setSearch] = useState("");
   const [bracket, setBracket] = useState("all");
-  const [mode, setMode] = useState("solo");
-  const [runs, setRuns] = useState(1);
-  const [bonus, setBonus] = useState(0);
-  const [members, setMembers] = useState([{ id: "member-1", pp: 100 }]);
-  const [selectedDungeonId, setSelectedDungeonId] = useState(
-    DUNGEONS_DROP_DATA[0]?.id || ""
-  );
+  const [favorites, setFavorites] = useState(() => new Set());
+  const [focusResults, setFocusResults] = useState(false);
+  const [settings, setSettings] = useState({
+    ...DEFAULT_SETTINGS,
+    members: createMembers(),
+  });
 
-  const safeRuns = Math.max(1, Math.floor(Number(runs) || 1));
-  const safeBonus = Math.max(0, Number(bonus) || 0);
-  const effectivePp = getEffectiveProspection(mode, members);
-  const filteredDungeons = useMemo(() => getDungeonsForBracket(bracket), [bracket]);
-  const activeDungeon =
-    filteredDungeons.find((dungeon) => dungeon.id === selectedDungeonId) ||
-    filteredDungeons[0] ||
-    null;
+  const effectivePp = getEffectiveProspection(settings);
+  const selectedDungeon =
+    DUNGEONS_DATA.find((dungeon) => dungeon.id === selectedDungeonId) || null;
+
+  const filteredDungeons = useMemo(() => {
+    const query = normalize(search.trim());
+    return DUNGEONS_DATA.filter((dungeon) => {
+      const bracketMatch = bracket === "all" || dungeon.levelBracket === bracket;
+      const searchMatch =
+        !query ||
+        normalize(dungeon.name).includes(query) ||
+        normalize(dungeon.boss).includes(query);
+      return bracketMatch && searchMatch;
+    }).sort(
+      (left, right) =>
+        left.level - right.level || left.name.localeCompare(right.name, "fr")
+    );
+  }, [bracket, search]);
+
+  const openDungeon = useCallback((dungeon, mode = "simulate") => {
+    setSelectedDungeonId(dungeon.id);
+    setFocusResults(mode === "farm");
+    setView("detail");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const backToCatalogue = useCallback(() => {
+    setView("catalogue");
+    setSelectedDungeonId(null);
+    setFocusResults(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const handleFocusHandled = useCallback(() => setFocusResults(false), []);
+
+  const toggleFavorite = useCallback((id) => {
+    setFavorites((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   return (
-    <main className="min-h-screen bg-background text-foreground px-4 py-6">
-      <div className="mx-auto max-w-7xl">
-        <Link
-          to="/dofus"
-          className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" /> Retour à Dofus
-        </Link>
-
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">
-              Dofus · Simulateur de drop
-            </p>
-            <h1 className="mt-1 text-3xl font-black sm:text-4xl">
-              Donjon Drop Simulation
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-              Estimez vos chances d'obtenir chaque drop selon la prospection, le
-              bonus et le nombre de runs.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-bold text-primary">
-            <Dices className="h-4 w-4" />
-            {DUNGEONS_DROP_DATA.length} donjons · {LEVEL_BRACKETS.length - 1}{" "}
-            tranches
-          </div>
-        </div>
-
-        <DropSimulationControls
-          bracket={bracket}
-          onBracketChange={setBracket}
-          mode={mode}
-          onModeChange={setMode}
-          runs={runs}
-          onRunsChange={setRuns}
-          bonus={bonus}
-          onBonusChange={setBonus}
-          members={members}
-          onMembersChange={setMembers}
-          teamProspection={effectivePp}
-        />
-
-        <div className="mt-5 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <DungeonList
+    <main
+      data-theme-modal
+      className="min-h-screen"
+      style={{
+        background:
+          "radial-gradient(ellipse at 20% 0%, #1a1207 0%, #0b0805 45%, #080604 100%)",
+        color: "#f3ead8",
+      }}
+    >
+      <div className="mx-auto max-w-5xl px-4 py-6 pb-24 sm:px-6 sm:pb-6 lg:px-8">
+        {view === "detail" && selectedDungeon ? (
+          <DungeonDetail
+            dungeon={selectedDungeon}
+            settings={settings}
+            effectivePp={effectivePp}
+            onSettingsChange={setSettings}
+            onBack={backToCatalogue}
+            focusResults={focusResults}
+            onFocusHandled={handleFocusHandled}
+          />
+        ) : (
+          <DungeonCatalogue
             dungeons={filteredDungeons}
-            activeId={activeDungeon?.id}
-            onSelect={setSelectedDungeonId}
+            total={DUNGEONS_DATA.length}
+            bracket={bracket}
+            onBracketChange={setBracket}
+            search={search}
+            onSearchChange={setSearch}
+            onOpen={openDungeon}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
           />
-          <DungeonDropPanel
-            dungeon={activeDungeon}
-            pp={effectivePp}
-            runs={safeRuns}
-            bonus={safeBonus}
-            mode={mode}
-          />
-        </div>
+        )}
       </div>
     </main>
   );
