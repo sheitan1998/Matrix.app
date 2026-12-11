@@ -1,5 +1,6 @@
 import React from "react";
 import { Lock, ShieldCheck, Sun } from "lucide-react";
+import ChildScreenTimeBadge from "@/components/parental/child/ChildScreenTimeBadge";
 
 export default function ChildHeader({ profile, onQuit }) {
   return (
@@ -36,6 +37,8 @@ export default function ChildHeader({ profile, onQuit }) {
             <span className="block text-[8px] font-bold uppercase tracking-[0.14em] text-[#F2B880]/80">(Code PIN)</span>
           </span>
         </button>
+
+        <ChildScreenTimeBadge />
       </div>
     </header>
   );

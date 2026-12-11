@@ -1,4 +1,6 @@
 const STORAGE_KEY = "matrix_parental_control";
+const CHILD_SCREEN_DEADLINE_KEY = "matrix_child_screen_deadline";
+let childScreenDeadlineMemory = null;
 
 export const PARENTAL_EVENT = "matrix:parental-change";
 
@@ -47,6 +49,12 @@ function notify() {
   }
 }
 
+function clampScreenTimeMinutes(value) {
+  const minutes = Math.round(Number(value));
+  if (!Number.isFinite(minutes)) return 30;
+  return Math.min(720, Math.max(1, minutes));
+}
+
 function normalizeProfiles(profiles) {
   const list = Array.isArray(profiles) ? profiles : [];
 
@@ -74,7 +82,8 @@ export function getParentalControl() {
 
   return {
     pinHash: typeof parsed?.pinHash === "string" ? parsed.pinHash : null,
-    screenTimeMinutes: Number(parsed?.screenTimeMinutes) > 0 ? Number(parsed.screenTimeMinutes) : 30,
+    screenTimeEnabled: parsed?.screenTimeEnabled === true,
+    screenTimeMinutes: clampScreenTimeMinutes(parsed?.screenTimeMinutes || 30),
     profiles: normalizeProfiles(parsed?.profiles),
   };
 }
@@ -134,4 +143,64 @@ export function saveProfiles(profiles) {
 
   if (saved) notify();
   return saved;
+}
+
+export function saveScreenTime({ enabled, minutes }) {
+  const current = getParentalControl();
+  const saved = write({
+    ...current,
+    screenTimeEnabled: Boolean(enabled),
+    screenTimeMinutes: clampScreenTimeMinutes(minutes),
+  });
+
+  if (saved) {
+    clearChildScreenDeadline();
+    notify();
+  }
+  return saved;
+}
+
+export function readChildScreenDeadline() {
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      const stored = Number(sessionStorage.getItem(CHILD_SCREEN_DEADLINE_KEY));
+      if (Number.isFinite(stored) && stored > 0) return stored;
+    } catch {
+      /* on garde le repli mémoire ci-dessous */
+    }
+  }
+
+  return childScreenDeadlineMemory;
+}
+
+export function ensureChildScreenDeadline(settings = getParentalControl()) {
+  if (!settings?.screenTimeEnabled) return null;
+
+  const existing = readChildScreenDeadline();
+  if (existing) return existing;
+
+  const deadline = Date.now() + clampScreenTimeMinutes(settings.screenTimeMinutes) * 60000;
+  childScreenDeadlineMemory = deadline;
+
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      sessionStorage.setItem(CHILD_SCREEN_DEADLINE_KEY, String(deadline));
+    } catch {
+      /* le repli mémoire suffit pour la session en cours */
+    }
+  }
+
+  return deadline;
+}
+
+export function clearChildScreenDeadline() {
+  childScreenDeadlineMemory = null;
+
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      sessionStorage.removeItem(CHILD_SCREEN_DEADLINE_KEY);
+    } catch {
+      /* rien à nettoyer si le stockage est indisponible */
+    }
+  }
 }

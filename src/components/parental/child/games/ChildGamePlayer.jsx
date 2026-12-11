@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Home, Maximize2, Minimize2 } from "lucide-react";
+import ChildScreenTimeBadge from "@/components/parental/child/ChildScreenTimeBadge";
 
 export default function ChildGamePlayer({ game, onBack }) {
   const containerRef = useRef(null);
@@ -73,6 +74,7 @@ export default function ChildGamePlayer({ game, onBack }) {
             {fullscreen ? "Quitter" : "Plein écran"}
           </button>
         )}
+        {fullscreen && <ChildScreenTimeBadge />}
       </div>
       <iframe
         srcDoc={game.html}

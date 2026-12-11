@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { KeyRound, Save, Shield, Trash2, Users } from "lucide-react";
+import { Clock, KeyRound, Save, Shield, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -7,6 +7,7 @@ import {
   PARENTAL_EVENT,
   removeParentalPin,
   saveProfiles,
+  saveScreenTime,
   setParentalPin,
   verifyParentalPin,
 } from "@/lib/parentalControl";
@@ -33,6 +34,9 @@ function PinField({ label, value, onChange }) {
 export default function ParentalControlPanel() {
   const [settings, setSettings] = useState(getParentalControl);
   const [profiles, setProfiles] = useState(() => getParentalControl().profiles);
+  const [screenTimeDraft, setScreenTimeDraft] = useState(() =>
+    String(getParentalControl().screenTimeMinutes)
+  );
   const [mode, setMode] = useState(null);
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -46,6 +50,7 @@ export default function ParentalControlPanel() {
     const next = getParentalControl();
     setSettings(next);
     setProfiles(next.profiles);
+    setScreenTimeDraft(String(next.screenTimeMinutes));
   };
 
   useEffect(() => {
@@ -53,6 +58,7 @@ export default function ParentalControlPanel() {
       const next = getParentalControl();
       setSettings(next);
       setProfiles(next.profiles);
+      setScreenTimeDraft(String(next.screenTimeMinutes));
     };
     window.addEventListener(PARENTAL_EVENT, sync);
     window.addEventListener("storage", sync);
@@ -157,6 +163,47 @@ export default function ParentalControlPanel() {
     }
 
     toast.success("Profils enregistrés");
+    refresh();
+  };
+
+  const handleScreenTimeToggle = (next) => {
+    const draftMinutes = Number(screenTimeDraft);
+    const minutes =
+      Number.isFinite(draftMinutes) && draftMinutes >= 1 && draftMinutes <= 720
+        ? Math.round(draftMinutes)
+        : settings.screenTimeMinutes;
+
+    const saved = saveScreenTime({ enabled: next, minutes });
+    if (!saved) {
+      toast.error("Impossible d’enregistrer le temps d’écran");
+      return;
+    }
+
+    toast.success(next ? "Temps d’écran activé" : "Temps d’écran désactivé");
+    refresh();
+  };
+
+  const handleScreenTimeMinutesCommit = () => {
+    const value = Number(screenTimeDraft);
+    if (!Number.isFinite(value) || value < 1 || value > 720) {
+      toast.error("Choisis une durée entre 1 et 720 minutes");
+      setScreenTimeDraft(String(settings.screenTimeMinutes));
+      return;
+    }
+
+    const minutes = Math.round(value);
+    if (minutes === settings.screenTimeMinutes) {
+      setScreenTimeDraft(String(minutes));
+      return;
+    }
+
+    const saved = saveScreenTime({ enabled: settings.screenTimeEnabled, minutes });
+    if (!saved) {
+      toast.error("Impossible d’enregistrer la durée");
+      return;
+    }
+
+    toast.success(`Temps d’écran réglé sur ${minutes} min`);
     refresh();
   };
 
@@ -298,6 +345,64 @@ export default function ParentalControlPanel() {
           )}
         </div>
       )}
+
+      <div className="mt-4 pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div
+              className="w-9 h-9 rounded-xl grid place-items-center shrink-0"
+              style={{ background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.25)" }}
+            >
+              <Clock className="w-4 h-4" style={{ color: "#a855f7" }} aria-hidden="true" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-white">Temps d’écran</h4>
+              <p className="mt-1 text-[11px] leading-relaxed text-white/40">
+                Limite la durée de la session enfant. À zéro, le code PIN parental est demandé pour déverrouiller.
+              </p>
+            </div>
+          </div>
+          <Switch
+            checked={settings.screenTimeEnabled}
+            onCheckedChange={handleScreenTimeToggle}
+            aria-label="Activer ou désactiver le temps d’écran"
+          />
+        </div>
+
+        {settings.screenTimeEnabled && (
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <label className="block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">
+                Durée de la session
+              </span>
+              <div
+                className="mt-1.5 flex items-center gap-2 rounded-xl px-3 py-2"
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(168,85,247,0.3)" }}
+              >
+                <input
+                  type="number"
+                  min="1"
+                  max="720"
+                  inputMode="numeric"
+                  value={screenTimeDraft}
+                  onChange={(event) => setScreenTimeDraft(event.target.value)}
+                  onBlur={handleScreenTimeMinutesCommit}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  className="w-16 bg-transparent text-lg font-black text-white outline-none"
+                  aria-label="Durée du temps d’écran en minutes"
+                />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">minutes</span>
+              </div>
+            </label>
+            <p className="pb-2 text-[10px] text-white/35">Entre 1 et 720 minutes. Enregistré automatiquement.</p>
+          </div>
+        )}
+      </div>
 
       <div className="mt-4 pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center gap-2 mb-2">

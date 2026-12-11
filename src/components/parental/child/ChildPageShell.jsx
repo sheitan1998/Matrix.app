@@ -5,6 +5,7 @@ import { getParentalControl } from "@/lib/parentalControl";
 import { CHILD_AGES } from "@/lib/childSpaceData";
 import ChildBackground from "@/components/parental/child/ChildBackground";
 import ChildHeader from "@/components/parental/child/ChildHeader";
+import ChildScreenTimeLock from "@/components/parental/child/ChildScreenTimeLock";
 
 export default function ChildPageShell({
   profile,
@@ -71,11 +72,15 @@ export default function ChildPageShell({
         <footer className="mt-10 flex flex-col items-center gap-1 border-t border-[#F2B880]/15 pt-4 text-center">
           <p className="flex items-center gap-1.5 text-[10px] font-bold text-[#F8F1E5]/45">
             <Sparkles className="h-3 w-3 text-[#F2B880]/60" aria-hidden="true" />
-            Temps d'écran configuré : {screenTime} min · Espace sécurisé MATRIX
+            {settings.screenTimeEnabled
+              ? `Temps d'écran : ${screenTime} min · Espace sécurisé MATRIX`
+              : "Temps d'écran désactivé · Espace sécurisé MATRIX"}
           </p>
           <p className="text-[9px] text-[#F8F1E5]/30">Paramètres parents dans Profil → Confidentialité</p>
         </footer>
       </div>
+
+      <ChildScreenTimeLock onQuit={onQuit} />
     </div>
   );
 }
