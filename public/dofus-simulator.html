@@ -1893,8 +1893,8 @@ function paint(){const p=player();let preview=null;if(armed&&myTurn())preview=ge
     if(P(x,y))c+=' pool';else if(phase==='placement'&&Z(x,y))c+=PARITY(x,y)==='r'?' zr':' zb';else if(aff.has(k))c+=' aff';else if(cast.has(k))c+=' cast';else if(reach.has(k))c+=' mv';
     const e=at(x,y);if(e&&e.id===sel)c+=' sel';d.className=c})}
 function refresh(){paint();
-  $('cm').textContent=ents.filter(e=>e.team==='enemy').length;$('ca').textContent=ents.filter(e=>e.team==='ally').length;
-  document.querySelectorAll('.stepper button').forEach(b=>{const t=b.dataset.k==='m'?'enemy':'ally',n=ents.filter(e=>e.team===t).length,d=+b.dataset.d,max=t==='enemy'?8:0;b.disabled=phase!=='placement'||n+d<0||n+d>max});
+  $('cm').textContent=ents.filter(e=>e.team==='enemy').length;$('ca').textContent=ents.filter(e=>e.kind==='ally').length;
+  document.querySelectorAll('.stepper button').forEach(b=>{const t=b.dataset.k==='m'?'enemy':'ally',kind=b.dataset.k==='m'?'poutch':'ally',n=ents.filter(e=>e.team===t&&e.kind===kind).length,d=+b.dataset.d,max=t==='enemy'?8:0;b.disabled=phase!=='placement'||n+d<0||n+d>max});
   $('notice').textContent=phase==='placement'?'Clique une entité pour la sélectionner, puis une case de son camp (bleu : toi, rouge : les poutchs), puis PRÊT pour démarrer.':phase==='ended'?'Combat terminé. Clique PRÊT pour rejouer.':myTurn()||busy?(armed?'Clique une case orange pour lancer le sort. Clic droit ou Échap pour annuler.':'Clique une case bleue pour te déplacer, ou choisis un sort (touches 1 à 9).'):'Tour de l’adversaire…';
   if(hud){hud.updateAll({entity:player(),turnManager:mgr,inventoryManager:inv,damageTracker:dmgT});const b=document.getElementById('hud-ready-btn');if(b){b.disabled=phase==='combat'&&!myTurn();if(phase==='ended'){b.textContent='REJOUER';b.dataset.phase='placement'}}}}
 function selectSpell(sp){if(!sp){armed=null;return refresh()}
@@ -2052,7 +2052,7 @@ $('grid').addEventListener('mouseleave',()=>{hover=null;if(armed)paint()});
 $('grid').addEventListener('contextmenu',ev=>{ev.preventDefault();if(armed)cancelSpell()});
 document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT'||ev.target.tagName==='SELECT')return;if(ev.key==='Escape'&&armed)cancelSpell();
   else if(/^[1-9]$/.test(ev.key)&&hud){const sp=cdef(player().classId).spells.find(s=>s.id===hud.equippedSpellIds[+ev.key-1]);if(sp){hud.selectedSpellId=hud.selectedSpellId===sp.id?null:sp.id;selectSpell(hud.selectedSpellId?sp:null)}}});
-document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{const k=b.dataset.k==='m'?'poutch':'ally',d=+b.dataset.d;if(d>0)addEnt(k);else{const t=k==='poutch'?'enemy':'ally',l=ents.filter(e=>e.team===t).pop();ents.splice(ents.indexOf(l),1)}refresh()});
+document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{const k=b.dataset.k==='m'?'poutch':'ally',d=+b.dataset.d;if(d>0){addEnt(k)}else{const t=k==='poutch'?'enemy':'ally',kind=k==='poutch'?'poutch':'ally',l=ents.filter(e=>e.team===t&&e.kind===kind).pop();if(!l)return;ents.splice(ents.indexOf(l),1)}refresh()});
 $('restart').onclick=$('leave').onclick=()=>init();
 $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 const V=[['Global',30],['Musique',70],['Effets',70],['Voix',70],['Interface',70]];
