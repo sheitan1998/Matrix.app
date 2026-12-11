@@ -25,7 +25,6 @@ export default function DofusSimulationSetup({
   bonusesError,
   onBreedChange,
   onVariantChange,
-  onLevelChange,
   onEquipmentChange,
   onCharacteristicChange,
   onLaunch,
@@ -77,7 +76,7 @@ export default function DofusSimulationSetup({
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-500">Phase 1 · Préparation</p>
         <h2 className="mt-1 text-2xl font-black">Prépare ton personnage</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choisis ta classe, ton niveau et ton équipement. Les statistiques finales et les sorts sont chargés avant de lancer l’arène.
+          Choisis ta classe et ton équipement. La simulation se lance au niveau 200, avec tous les sorts débloqués.
         </p>
       </header>
 
@@ -106,17 +105,13 @@ export default function DofusSimulationSetup({
                 ))}
               </select>
             </label>
-            <label className="mt-3 block text-xs font-semibold text-muted-foreground">
-              Niveau du personnage
-              <input
-                type="number"
-                min="1"
-                max="200"
-                value={level}
-                onChange={(event) => onLevelChange(event.target.value)}
-                className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground"
-              />
-            </label>
+            <div className="mt-3 rounded-lg border bg-background px-3 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">Niveau du personnage</span>
+                <span className="text-sm font-bold text-amber-500">200</span>
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground">Niveau maximal · tous les sorts sont débloqués.</p>
+            </div>
             {breed?.variants?.length > 0 && (
               <div role="group" aria-label="Variante du personnage" className="mt-3 flex gap-2">
                 {breed.variants.map((value) => (
@@ -142,7 +137,7 @@ export default function DofusSimulationSetup({
               )}
             </div>
             <p className="mt-2 text-center text-[11px] text-muted-foreground">
-              {breed ? (spellsLoading ? 'Chargement des sorts…' : `${availableSpells.length} sort(s) disponible(s) à ce niveau.`) : 'Choisis une classe.'}
+              {breed ? (spellsLoading ? 'Chargement des sorts…' : `${availableSpells.length} sort(s) débloqué(s).`) : 'Choisis une classe.'}
             </p>
           </section>
 
@@ -177,7 +172,7 @@ export default function DofusSimulationSetup({
               <Sparkles className="h-4 w-4 text-amber-500" aria-hidden="true" />
               <h3 className="font-bold">Sorts de la classe</h3>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Les rangs accessibles au niveau {level} sont chargés automatiquement.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Tous les sorts de la classe sont chargés et débloqués au niveau 200.</p>
             {!breed && (
               <p className="mt-3 text-sm text-muted-foreground">Choisis une classe pour charger ses sorts.</p>
             )}
@@ -192,7 +187,7 @@ export default function DofusSimulationSetup({
               </p>
             )}
             {breed && !spellsLoading && !spellsError && availableSpells.length === 0 && (
-              <p className="mt-3 text-sm text-muted-foreground">Aucun sort n’est disponible à ce niveau.</p>
+              <p className="mt-3 text-sm text-muted-foreground">Aucun sort n’est disponible.</p>
             )}
             {breed && !spellsLoading && !spellsError && availableSpells.length > 0 && (
               <div className="mt-3 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
@@ -219,7 +214,7 @@ export default function DofusSimulationSetup({
         <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h3 className="font-bold">Tout est prêt ?</h3>
-            <p className="text-xs text-muted-foreground">L’arène reprendra ces statistiques, l’arme équipée et les sorts de la classe.</p>
+            <p className="text-xs text-muted-foreground">La simulation reprendra ces statistiques, l’arme équipée et tous les sorts de la classe.</p>
             {!breed && <p className="text-xs text-destructive">Choisis une classe pour continuer.</p>}
           </div>
           <button

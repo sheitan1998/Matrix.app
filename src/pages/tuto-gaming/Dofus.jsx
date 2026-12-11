@@ -41,7 +41,10 @@ export default function Dofus() {
       return '';
     }
   });
-  const [tab, setTab] = useState(sharedBuild ? 'simulation' : 'catalogue');
+  const [tab, setTab] = useState(() => {
+    if (sharedBuild) return 'simulation';
+    return new URLSearchParams(window.location.search).get('tab') === 'simulation' ? 'simulation' : 'catalogue';
+  });
   useEffect(() => {
     if (sharedBuild && window.location.search) {
       window.history.replaceState({}, '', window.location.pathname);
@@ -60,7 +63,7 @@ export default function Dofus() {
   return <main className="min-h-screen bg-background text-foreground px-4 py-6"><div className="max-w-7xl mx-auto">
     <Link to="/tuto-gaming" className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-5"><ArrowLeft className="w-4 h-4" />Retour au Hub</Link>
     <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, builder de stuff, simulation Poutch, classes et sorts. </p>
-    <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}<Link to="/dofus/quetes" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-secondary-foreground">Quêtes</Link><Link to="/dofus/simulateur" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors">Simulateur tactique</Link><Link to="/dofus/donjon-drop" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors">Donjon Drop Simulation</Link></nav>
+    <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}<Link to="/dofus/quetes" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-secondary-foreground">Quêtes</Link><Link to="/dofus/donjon-drop" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors">Donjon Drop Simulation</Link></nav>
     {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder initialName={sharedName} /></div>}
     {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusSimulationPage onExit={() => setTab('catalogue')} /></div>}
     {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-labelledby="dofus-tab-classes"><DofusClasses /></div>}

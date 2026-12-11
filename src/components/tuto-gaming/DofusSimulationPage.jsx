@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { normalizeCharacteristics, normalizeEquipment, totalStuffStats } from '@/components/tuto-gaming/dofusBuilderMath';
 import DofusSimulationSetup from '@/components/tuto-gaming/DofusSimulationSetup';
-import DofusCombatArena from '@/components/tuto-gaming/DofusCombatArena';
+
+const SIMULATOR_LEVEL = 200;
 
 function readJson(key, fallback) {
   try {
@@ -15,18 +16,8 @@ function readJson(key, fallback) {
   }
 }
 
-function readLevel() {
-  try {
-    const value = Number(localStorage.getItem('matrix:dofus:simulation-level:v1'));
-    return Number.isFinite(value) && value >= 1 ? Math.min(200, Math.trunc(value)) : 200;
-  } catch {
-    return 200;
-  }
-}
-
 export default function DofusSimulationPage({ onExit }) {
   const [phase, setPhase] = useState('setup');
-  const [level, setLevel] = useState(readLevel);
   const [equipment, setEquipment] = useState(() => normalizeEquipment(readJson('matrix:dofus:active-stuff:v2', {})));
   const [characteristics, setCharacteristics] = useState(() => normalizeCharacteristics(readJson('matrix:dofus:characteristics:v1', {})));
   const [avatar, setAvatar] = useState(() => {
@@ -36,6 +27,7 @@ export default function DofusSimulationPage({ onExit }) {
       : { breedId: null, variant: 'male' };
   });
   const [message, setMessage] = useState('');
+  const iframeRef = useRef(null);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -69,14 +61,6 @@ export default function DofusSimulationPage({ onExit }) {
       /* la sauvegarde locale est indisponible */
     }
   }, [avatar]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('matrix:dofus:simulation-level:v1', String(level));
-    } catch {
-      /* la sauvegarde locale est indisponible */
-    }
-  }, [level]);
 
   const classesQuery = useQuery({
     queryKey: ['dofus-classes'],
@@ -133,15 +117,36 @@ export default function DofusSimulationPage({ onExit }) {
     [equipment, bonusesQuery.data, characteristics]
   );
 
+  const combatConfig = useMemo(() => ({
+    breedId: breed?.id ?? null,
+    breedName: breed?.name || '',
+    level: SIMULATOR_LEVEL,
+    totals,
+    spells,
+    items: Object.entries(equipment).map(([slot, item]) => ({
+      slot,
+      id: item?.id,
+      name: item?.name || '',
+      img: item?.img || null,
+    })),
+  }), [breed, totals, equipment, spells]);
+
+  useEffect(() => {
+    function handleMessage(event) {
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type !== 'matrix:dofus-return') return;
+      setPhase('setup');
+      setMessage('');
+    }
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
   function changeBreed(id) {
     const next = breeds.find((value) => value.id === Number(id));
     if (next) setAvatar({ breedId: next.id, variant: next.variants?.[0]?.id || 'male' });
     setMessage('');
-  }
-
-  function changeLevel(value) {
-    const next = Math.max(1, Math.min(200, Math.trunc(Number(value) || 1)));
-    setLevel(next);
   }
 
   function updateCharacteristic(key, kind, value) {
@@ -154,25 +159,33 @@ export default function DofusSimulationPage({ onExit }) {
       return;
     }
     setMessage('');
-    setPhase('arena');
+    setPhase('simulator');
+  }
+
+  function sendSimulatorConfig() {
+    const frame = iframeRef.current;
+    if (!frame?.contentWindow) return;
+    frame.contentWindow.postMessage(
+      { type: 'matrix:dofus-config', config: combatConfig },
+      window.location.origin
+    );
   }
 
   if (typeof document === 'undefined') return null;
 
-  if (phase === 'arena') {
+  if (phase === 'simulator') {
     return createPortal(
-      <DofusCombatArena
-        breed={breed}
-        level={level}
-        equipment={equipment}
-        totals={totals}
-        spells={spells}
-        spellsLoading={spellsQuery.isLoading}
-        spellsError={spellsQuery.isError}
-        avatar={avatar}
-        onBack={() => setPhase('setup')}
-        onExit={onExit}
-      />,
+      <div className="fixed inset-0 z-[60] bg-[#07050c]" data-theme-modal>
+        <iframe
+          ref={iframeRef}
+          src="/dofus-simulator.html?v=2"
+          title="Simulateur tactique Dofus"
+          className="h-full w-full border-0"
+          onLoad={sendSimulatorConfig}
+          allow="fullscreen"
+          allowFullScreen
+        />
+      </div>,
       document.body
     );
   }
@@ -209,7 +222,7 @@ export default function DofusSimulationPage({ onExit }) {
           breeds={breeds}
           breed={breed}
           avatar={avatar}
-          level={level}
+          level={SIMULATOR_LEVEL}
           equipment={equipment}
           characteristics={characteristics}
           totals={totals}
@@ -222,7 +235,6 @@ export default function DofusSimulationPage({ onExit }) {
           bonusesError={bonusesQuery.isError}
           onBreedChange={changeBreed}
           onVariantChange={(variant) => setAvatar((current) => ({ ...current, variant }))}
-          onLevelChange={changeLevel}
           onEquipmentChange={setEquipment}
           onCharacteristicChange={updateCharacteristic}
           onLaunch={launch}

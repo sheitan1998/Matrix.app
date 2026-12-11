@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matrix-hub</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="Simulateur de combat tactique au tour par tour dans le style de Dofus : 19 classes, sorts, portée et zones, ligne de vue, effets visuels, panneaux de caractéristiques, sorts, inventaire et dégâts. Ressemble à Matrix-hub.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Rowdies&display=swap">
 <style>
@@ -1606,11 +1607,11 @@ class TacticalHudController {
               <tr><th>Élément</th><th>DMG.</th><th>RES.</th><th>RES.%</th></tr>
             </thead>
             <tbody>
-              <tr><td>☯️ Neutre</td><td>${s.dmgNeutre}</td><td>0</td><td>${s.resPctNeutre} %</td></tr>
-              <tr><td>🌿 Terre</td><td>${s.dmgTerre}</td><td>0</td><td>${s.resPctTerre} %</td></tr>
-              <tr><td>🔥 Feu</td><td>${s.dmgFeu}</td><td>0</td><td>${s.resPctFeu} %</td></tr>
-              <tr><td>💧 Eau</td><td>${s.dmgEau}</td><td>0</td><td>${s.resPctEau} %</td></tr>
-              <tr><td>🍃 Air</td><td>${s.dmgAir}</td><td>0</td><td>${s.resPctAir} %</td></tr>
+              <tr><td>☯️ Neutre</td><td>${s.dmgNeutre}</td><td>${s.resNeutre || 0}</td><td>${s.resPctNeutre} %</td></tr>
+              <tr><td>🌿 Terre</td><td>${s.dmgTerre}</td><td>${s.resTerre || 0}</td><td>${s.resPctTerre} %</td></tr>
+              <tr><td>🔥 Feu</td><td>${s.dmgFeu}</td><td>${s.resFeu || 0}</td><td>${s.resPctFeu} %</td></tr>
+              <tr><td>💧 Eau</td><td>${s.dmgEau}</td><td>${s.resEau || 0}</td><td>${s.resPctEau} %</td></tr>
+              <tr><td>🍃 Air</td><td>${s.dmgAir}</td><td>${s.resAir || 0}</td><td>${s.resPctAir} %</td></tr>
               <tr><td>✨ Sorts</td><td>${s.dmgSortsPct} %</td><td>-</td><td>0 %</td></tr>
               <tr><td>🏹 Distance</td><td>${s.dmgDistancePct} %</td><td>-</td><td>0 %</td></tr>
               <tr><td>👊 Mêlée</td><td>${s.dmgMeleePct} %</td><td>-</td><td>0 %</td></tr>
@@ -1718,7 +1719,7 @@ class TacticalHudController {
         <button class="tac-modal-close" data-close="inventory">✕</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#d4d4d8;padding-top:8px">
-        Clic gauche : équiper/changer d'objet • Double-clic : retirer l'objet
+        ${window.__matrixEquipmentLocked ? 'Équipement défini dans la préparation de la simulation.' : 'Clic gauche : équiper/changer d\'objet • Double-clic : retirer l\'objet'}
       </div>
       <div class="tac-inv-layout">
         <div class="tac-inv-col">${leftSlots.map(renderSlot).join('')}</div>
@@ -1929,4 +1930,4 @@ document.addEventListener('click',e=>{
 hud=new TacticalHudController({root:document.body,classesCatalog:CLASSES,onSelectSpell:selectSpell,onToggleReady:()=>{if(phase==='placement')startFight();else if(phase==='ended')init()},onEndTurn:endTurn,onSelectClass:changeClass});
 hud.mount();buildGrid();init();fit();requestAnimationFrame(frame);
 
-</script><script src="/dofus-simulator-api.js"></script></body></html>
+</script><script src="/dofus-simulator-api.js?v=2"></script></body></html>
