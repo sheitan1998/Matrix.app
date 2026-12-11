@@ -51,15 +51,15 @@ export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorit
             <Dices className="h-3.5 w-3.5" aria-hidden="true" />
             Simuler
           </button>
-          <button
-            type="button"
-            onClick={() => onOpen(dungeon, "farm")}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold text-[#d8c9b0] transition-colors hover:border-[#5a431c] hover:bg-[#1b1409] hidden"
-            style={{ borderColor: "#3a2e1c" }}>
-            
-            <Pickaxe className="h-3.5 w-3.5" aria-hidden="true" />
-            Farmer
-          </button>
+          
+
+
+
+
+
+
+
+          
         </div>
       </div>
     </article>);
