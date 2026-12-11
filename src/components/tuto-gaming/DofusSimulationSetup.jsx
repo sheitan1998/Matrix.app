@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Check, Loader2, Play, Sparkles } from 'lucide-react';
+import { AlertTriangle, Check, ExternalLink, Loader2, Play, Sparkles } from 'lucide-react';
 import DofusClassArtwork from '@/components/tuto-gaming/DofusClassArtwork';
 import DofusEquipmentSlot from '@/components/tuto-gaming/DofusEquipmentSlot';
 import DofusEquipmentPicker from '@/components/tuto-gaming/DofusEquipmentPicker';
@@ -28,6 +28,7 @@ export default function DofusSimulationSetup({
   onEquipmentChange,
   onCharacteristicChange,
   onLaunch,
+  launchHref = '/dofus-simulator.html?v=7',
 }) {
   const [slot, setSlot] = useState(null);
   const [message, setMessage] = useState('');
@@ -210,26 +211,37 @@ export default function DofusSimulationSetup({
         <DofusStuffStats totals={totals} loadingBonuses={bonusesLoading} errorBonuses={bonusesError} />
       </div>
 
-      <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-card to-card p-4">
+      <div className="rounded-2xl border border-violet-500/40 bg-violet-500/10 p-4 shadow-[0_0_30px_rgba(139,92,246,0.12)] backdrop-blur-xl">
         <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h3 className="font-bold">Tout est prêt ?</h3>
             <p className="text-xs text-muted-foreground">La simulation reprendra ces statistiques, l’arme équipée et tous les sorts de la classe.</p>
             {!breed && <p className="text-xs text-destructive">Choisis une classe pour continuer.</p>}
           </div>
-          <button
-            type="button"
-            disabled={launchDisabled}
-            onClick={onLaunch}
-            className="flex items-center justify-center gap-2 rounded-xl border-2 border-amber-200/80 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 px-6 py-3 text-base font-black uppercase tracking-wider text-amber-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 disabled:opacity-50"
+          <a
+            href={launchHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={launchDisabled}
+            tabIndex={launchDisabled ? -1 : 0}
+            title="Ouvre le simulateur dans un nouvel onglet"
+            onClick={(event) => {
+              if (launchDisabled) {
+                event.preventDefault();
+                return;
+              }
+              if (onLaunch?.() === false) event.preventDefault();
+            }}
+            className={`flex items-center justify-center gap-2 rounded-xl border border-violet-300/50 bg-gradient-to-b from-violet-500 via-violet-600 to-fuchsia-600 px-6 py-3 text-base font-black uppercase tracking-wider text-white shadow-[0_0_28px_rgba(139,92,246,0.35)] transition hover:brightness-110 ${launchDisabled ? 'pointer-events-none opacity-50' : ''}`}
           >
             {preparing ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
             {launchLabel}
-          </button>
+            {!preparing && <ExternalLink className="h-4 w-4 opacity-70" aria-hidden="true" />}
+          </a>
         </div>
         {breed && !bonusesLoading && !spellsLoading && (
           <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-            <Check className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />Statistiques finales calculées, bonus de panoplie inclus.
+            <Check className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />Statistiques finales calculées, bonus de panoplie inclus.
           </p>
         )}
       </div>

@@ -3,6 +3,7 @@
    une classe que si elle renvoie des sorts de dégâts exploitables. */
 (() => {
   const API_URL = '/functions/dofusApi';
+  const CONFIG_STORAGE_KEY = 'matrix:dofus:simulator-config:v1';
   const BREED_IDS = {
     ecaflip: 6,
     iop: 8,
@@ -464,7 +465,16 @@
     }
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'matrix:dofus-return' }, window.location.origin);
+      return;
     }
+    try {
+      window.close();
+    } catch {
+      /* la fermeture est bloquée par le navigateur */
+    }
+    window.setTimeout(() => {
+      window.location.assign('/dofus?tab=simulation');
+    }, 80);
   }
 
   function patchReturnButtons() {
@@ -508,6 +518,15 @@
     el.style.cssText = 'position:fixed;top:52px;left:16px;z-index:45;max-width:calc(100vw - 32px);padding:5px 10px;border:1px solid rgba(217,119,6,.65);border-radius:8px;background:rgba(24,24,27,.94);color:#f4f4f5;font:11px/1.5 system-ui,sans-serif;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(0,0,0,.35)';
     el.textContent = `⚙ ${classDef.name} · ${items} équip. · ${stats.vitalite} PV · ${stats.pa} PA · ${stats.pm} PM · ${stats.portee} PO · ${spells} sorts`;
     el.title = `Classe ${classDef.name} · ${items} équipements · ${stats.vitalite} PV max · ${stats.pa} PA · ${stats.pm} PM · ${stats.portee} PO · ${spells} sorts chargés`;
+  }
+
+  function readStoredConfig() {
+    try {
+      const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
   }
 
   function configSignature(config) {
@@ -554,6 +573,7 @@
   let pendingConfig = null;
   let readyPosted = false;
   let lastConfigKey = null;
+  let storedConfigLoaded = false;
 
   function install() {
     if (typeof hud === 'undefined' || !hud || typeof changeClass !== 'function') return false;
@@ -571,7 +591,12 @@
     if (pendingConfig) {
       const config = pendingConfig;
       pendingConfig = null;
+      storedConfigLoaded = true;
       applyConfig(config);
+    } else if (!storedConfigLoaded) {
+      storedConfigLoaded = true;
+      const storedConfig = readStoredConfig();
+      if (storedConfig) applyConfig(storedConfig);
     }
     if (!readyPosted && window.parent && window.parent !== window) {
       readyPosted = true;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
@@ -7,6 +7,8 @@ import { normalizeCharacteristics, normalizeEquipment, totalStuffStats } from '@
 import DofusSimulationSetup from '@/components/tuto-gaming/DofusSimulationSetup';
 
 const SIMULATOR_LEVEL = 200;
+const SIMULATOR_URL = '/dofus-simulator.html?v=7';
+const SIMULATOR_CONFIG_KEY = 'matrix:dofus:simulator-config:v1';
 
 function readJson(key, fallback) {
   try {
@@ -17,7 +19,6 @@ function readJson(key, fallback) {
 }
 
 export default function DofusSimulationPage({ onExit }) {
-  const [phase, setPhase] = useState('setup');
   const [equipment, setEquipment] = useState(() => normalizeEquipment(readJson('matrix:dofus:active-stuff:v2', {})));
   const [characteristics, setCharacteristics] = useState(() => normalizeCharacteristics(readJson('matrix:dofus:characteristics:v1', {})));
   const [avatar, setAvatar] = useState(() => {
@@ -27,7 +28,6 @@ export default function DofusSimulationPage({ onExit }) {
       : { breedId: null, variant: 'male' };
   });
   const [message, setMessage] = useState('');
-  const iframeRef = useRef(null);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -132,29 +132,6 @@ export default function DofusSimulationPage({ onExit }) {
       img: item?.img || null,
     })),
   }), [breed, avatar, totals, equipment, spells]);
-  const combatConfigRef = useRef(combatConfig);
-  combatConfigRef.current = combatConfig;
-
-  useEffect(() => {
-    function handleMessage(event) {
-      if (event.origin !== window.location.origin) return;
-      if (event.source !== iframeRef.current?.contentWindow) return;
-      if (event.data?.type === 'matrix:dofus-return') {
-        setPhase('setup');
-        setMessage('');
-        return;
-      }
-      if (event.data?.type === 'matrix:dofus-ready') sendSimulatorConfig();
-    }
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, []);
-
-  useEffect(() => {
-    if (phase !== 'simulator') return undefined;
-    const timer = window.setTimeout(sendSimulatorConfig, 400);
-    return () => window.clearTimeout(timer);
-  }, [phase, combatConfig]);
 
   function changeBreed(id) {
     const next = breeds.find((value) => Number(value.id) === Number(id));
@@ -169,39 +146,24 @@ export default function DofusSimulationPage({ onExit }) {
   function launch() {
     if (!breed) {
       setMessage('Choisis une classe Dofus avant de lancer la simulation.');
-      return;
+      return false;
     }
     setMessage('');
-    setPhase('simulator');
-  }
-
-  function sendSimulatorConfig() {
-    const frame = iframeRef.current;
-    if (!frame?.contentWindow || !combatConfigRef.current) return;
-    frame.contentWindow.postMessage(
-      { type: 'matrix:dofus-config', config: combatConfigRef.current },
-      window.location.origin
-    );
+    try {
+      localStorage.setItem(SIMULATOR_CONFIG_KEY, JSON.stringify(combatConfig));
+      return true;
+    } catch {
+      try {
+        localStorage.setItem(SIMULATOR_CONFIG_KEY, JSON.stringify({ ...combatConfig, spriteUrl: null }));
+        return true;
+      } catch {
+        setMessage('Impossible de préparer le simulateur. Réduis le stuff puis réessaie.');
+        return false;
+      }
+    }
   }
 
   if (typeof document === 'undefined') return null;
-
-  if (phase === 'simulator') {
-    return createPortal(
-      <div className="fixed inset-0 z-[60] bg-[#07050c]" data-theme-modal>
-        <iframe
-          ref={iframeRef}
-          src="/dofus-simulator.html?v=6"
-          title="Simulateur tactique Dofus"
-          className="h-full w-full border-0"
-          onLoad={sendSimulatorConfig}
-          allow="fullscreen"
-          allowFullScreen
-        />
-      </div>,
-      document.body
-    );
-  }
 
   const setup = (
     <div
@@ -251,6 +213,7 @@ export default function DofusSimulationPage({ onExit }) {
           onEquipmentChange={setEquipment}
           onCharacteristicChange={updateCharacteristic}
           onLaunch={launch}
+          launchHref={SIMULATOR_URL}
         />
       </div>
     </div>
