@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import DungeonHeader from "@/components/tuto-gaming/donjon-drop/DungeonHeader";
 import TeamPanel from "@/components/tuto-gaming/donjon-drop/TeamPanel";
 import DropResults from "@/components/tuto-gaming/donjon-drop/DropResults";
@@ -10,31 +10,17 @@ export default function DungeonDetail({
   effectivePp,
   onSettingsChange,
   onBack,
-  focusResults,
-  onFocusHandled,
 }) {
-  const farm = () => {
+  const simulate = () => {
     document.getElementById("drop-results")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
   };
 
-  useEffect(() => {
-    if (!focusResults) return undefined;
-    const timeout = window.setTimeout(() => {
-      document.getElementById("drop-results")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-      onFocusHandled();
-    }, 120);
-    return () => window.clearTimeout(timeout);
-  }, [focusResults, onFocusHandled]);
-
   return (
     <div>
-      <DungeonHeader dungeon={dungeon} onBack={onBack} onFarm={farm} />
+      <DungeonHeader dungeon={dungeon} onBack={onBack} onSimulate={simulate} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <TeamPanel
           settings={settings}

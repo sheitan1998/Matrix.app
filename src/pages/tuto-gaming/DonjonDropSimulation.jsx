@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { dungeonsData, simulateDungeon } from "@/lib/dungeonsData";
 import useDofusDungeons from "@/hooks/useDofusDungeons";
 import DungeonCatalogue from "@/components/tuto-gaming/donjon-drop/DungeonCatalogue";
@@ -20,33 +21,43 @@ const normalize = (value) =>
     .toLowerCase();
 
 export default function DonjonDropSimulation() {
-  const [view, setView] = useState("catalogue");
-  const [selectedDungeonId, setSelectedDungeonId] = useState(null);
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [search, setSearch] = useState("");
   const [bracket, setBracket] = useState("all");
   const [favorites, setFavorites] = useState(() => new Set());
-  const [focusResults, setFocusResults] = useState(false);
   const [settings, setSettings] = useState({
     ...DEFAULT_SETTINGS,
     members: createMembers(),
   });
   const { data: officialDungeons = [], isLoading, isError } = useDofusDungeons();
-  const [deepLinkDone, setDeepLinkDone] = useState(false);
 
   const dungeons = useMemo(() => {
     const staticById = new Map(DUNGEONS_DATA.map((dungeon) => [dungeon.id, dungeon]));
 
     return officialDungeons.map((record) => {
       const base = staticById.get(record.slug);
-      const generatedRooms = (record.bossDrops || []).length
+      const generatedDrops = [...(record.bossDrops || [])].sort(
+        (left, right) =>
+          Number(Boolean(left.conditional)) - Number(Boolean(right.conditional)) ||
+          Number(right.rate) - Number(left.rate)
+      );
+      const generatedRooms = generatedDrops.length
         ? [
             {
-              name: "Salle du boss",
-              isBossRoom: true,
-              drops: record.bossDrops.map((drop) => ({
+              name: record.isExpedition ? "Ressources de l’expédition" : "Salle du boss",
+              isBossRoom: !record.isExpedition,
+              drops: generatedDrops.map((drop) => ({
                 itemId: String(drop.object_id),
                 name: drop.name,
                 rarity: drop.rarity || "Commun",
+                type: drop.type || "Ressource",
+                level: Number(drop.level) || 0,
+                quantity: Number(drop.quantity) || 1,
+                conditional: Boolean(drop.conditional),
+                criterions: drop.criterions || "",
+                monsterName: drop.monster_name || "",
                 baseRatePercent: Number(drop.rate) || 0,
                 avgPerRoom: Math.max(0.01, (Number(drop.rate) || 0) / 100),
                 affectedByPp: drop.rarity !== "Rare" && drop.rarity !== "Légendaire",
@@ -67,7 +78,28 @@ export default function DonjonDropSimulation() {
         };
       }
 
-      const rooms = base.rooms?.length ? base.rooms : generatedRooms;
+      const officialByName = new Map(
+        (record.bossDrops || []).map((drop) => [normalize(drop.name), drop])
+      );
+      const enrichedBaseRooms = (base.rooms || []).map((room) => ({
+        ...room,
+        drops: (room.drops || []).map((drop) => {
+          const official = officialByName.get(normalize(drop.name));
+          if (!official) return drop;
+          return {
+            ...drop,
+            img: drop.img || official.img || "",
+            type: drop.type || official.type || "Ressource",
+            level: drop.level || official.level || 0,
+            quantity: drop.quantity || official.quantity || 1,
+            rarity: drop.rarity || official.rarity || "Commun",
+            conditional: drop.conditional ?? official.conditional,
+            criterions: drop.criterions || official.criterions || "",
+            monsterName: drop.monsterName || official.monster_name || "",
+          };
+        }),
+      }));
+      const rooms = base.rooms?.length ? enrichedBaseRooms : generatedRooms;
 
       return {
         ...base,
@@ -88,26 +120,24 @@ export default function DonjonDropSimulation() {
   }, [officialDungeons]);
 
   useEffect(() => {
-    if (deepLinkDone || isLoading || !dungeons.length) return;
-
-    const slug = new URLSearchParams(window.location.search).get("dungeon");
-    if (slug) {
-      const target = dungeons.find((dungeon) => dungeon.slug === slug || dungeon.id === slug);
-      if (target) {
-        setSelectedDungeonId(target.id);
-        setView("detail");
-      }
+    const legacySlug = new URLSearchParams(location.search).get("dungeon");
+    if (legacySlug) {
+      navigate(`/dofus/donjon-drop/${encodeURIComponent(legacySlug)}`, { replace: true });
     }
-    setDeepLinkDone(true);
-  }, [dungeons, isLoading, deepLinkDone]);
+  }, [location.search, navigate]);
 
-  const selectedDungeon =
-    dungeons.find((dungeon) => dungeon.id === selectedDungeonId) || null;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [slug]);
+
+  const selectedDungeon = slug
+    ? dungeons.find((dungeon) => dungeon.slug === slug) || null
+    : null;
 
   const simulation = useMemo(() => {
     if (!selectedDungeon) return null;
 
-    return simulateDungeon({
+    const result = simulateDungeon({
       dungeon: selectedDungeon,
       playersCount: settings.playersCount,
       prospecting: settings.prospecting,
@@ -118,6 +148,21 @@ export default function DonjonDropSimulation() {
       challengePercent: settings.challengePercent,
       ankamaShieldBonus: settings.ankamaShieldBonus,
     });
+
+    const metadataByItem = new Map();
+    (selectedDungeon.rooms || []).forEach((room) => {
+      (room.drops || []).forEach((drop) => {
+        if (!metadataByItem.has(drop.itemId)) metadataByItem.set(drop.itemId, drop);
+      });
+    });
+
+    return {
+      ...result,
+      summaryItems: result.summaryItems.map((item) => ({
+        ...(metadataByItem.get(item.itemId) || {}),
+        ...item,
+      })),
+    };
   }, [selectedDungeon, settings]);
 
   const effectivePp = simulation?.effectivePp ?? settings.prospecting;
@@ -137,21 +182,16 @@ export default function DonjonDropSimulation() {
     );
   }, [bracket, search, dungeons]);
 
-  const openDungeon = useCallback((dungeon, mode = "simulate") => {
-    setSelectedDungeonId(dungeon.id);
-    setFocusResults(mode === "farm");
-    setView("detail");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  const openDungeon = useCallback(
+    (dungeon) => {
+      navigate(`/dofus/donjon-drop/${encodeURIComponent(dungeon.slug)}`);
+    },
+    [navigate]
+  );
 
   const backToCatalogue = useCallback(() => {
-    setView("catalogue");
-    setSelectedDungeonId(null);
-    setFocusResults(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  const handleFocusHandled = useCallback(() => setFocusResults(false), []);
+    navigate("/dofus/donjon-drop");
+  }, [navigate]);
 
   const toggleFavorite = useCallback((id) => {
     setFavorites((current) => {
@@ -173,17 +213,38 @@ export default function DonjonDropSimulation() {
       }}
     >
       <div className="mx-auto max-w-5xl px-4 py-6 pb-24 sm:px-6 sm:pb-6 lg:px-8">
-        {view === "detail" && selectedDungeon && simulation ? (
-          <DungeonDetail
-            dungeon={selectedDungeon}
-            settings={settings}
-            simulation={simulation}
-            effectivePp={effectivePp}
-            onSettingsChange={setSettings}
-            onBack={backToCatalogue}
-            focusResults={focusResults}
-            onFocusHandled={handleFocusHandled}
-          />
+        {slug ? (
+          isLoading ? (
+            <p role="status" className="py-16 text-center text-[12px] text-[#a89b86]">
+              Chargement de la fiche du donjon…
+            </p>
+          ) : selectedDungeon && simulation ? (
+            <DungeonDetail
+              dungeon={selectedDungeon}
+              settings={settings}
+              simulation={simulation}
+              effectivePp={effectivePp}
+              onSettingsChange={setSettings}
+              onBack={backToCatalogue}
+            />
+          ) : (
+            <div
+              className="rounded-xl border px-6 py-12 text-center"
+              style={{ backgroundColor: "#14100a", borderColor: "#2a2216" }}
+            >
+              <h1 className="text-lg font-black text-[#f5efe3]">Donjon introuvable</h1>
+              <p className="mt-2 text-[12px] text-[#a89b86]">
+                Aucune fiche ne correspond à « {slug} ».
+              </p>
+              <button
+                type="button"
+                onClick={backToCatalogue}
+                className="mt-4 h-9 rounded-md bg-[#e8a020] px-4 text-[11px] font-black text-[#1a1206]"
+              >
+                Retour aux donjons
+              </button>
+            </div>
+          )
         ) : (
           <DungeonCatalogue
             dungeons={filteredDungeons}

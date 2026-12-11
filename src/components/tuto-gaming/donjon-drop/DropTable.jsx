@@ -32,7 +32,7 @@ export default function DropTable({ simulation }) {
           role="row"
           className="hidden grid-cols-[minmax(0,1.6fr)_0.7fr_0.7fr_0.8fr_minmax(130px,1.2fr)] gap-3 border-b border-[#241d12] px-4 pb-2 text-[8px] font-semibold tracking-wide text-[#7f735f] md:grid"
         >
-          <span role="columnheader">Ressource</span>
+          <span role="columnheader">Ressource / objet</span>
           <span role="columnheader">Taux de base</span>
           <span role="columnheader">Taux ajusté</span>
           <span role="columnheader">Quantité moy.</span>
@@ -48,7 +48,7 @@ export default function DropTable({ simulation }) {
           ))
         ) : (
           <p className="px-4 py-8 text-center text-[11px] text-[#a89b86]">
-            Aucune ressource pour ce donjon.
+            Aucune ressource officielle n’est publiée par DofusDB pour ce donjon.
           </p>
         )}
       </div>

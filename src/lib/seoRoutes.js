@@ -285,6 +285,13 @@ function resolveDynamic(parts) {
       description: `Mods ${category} pour Farming Simulator 25 : téléchargements, descriptions et notes de la communauté Matrix Hub.`,
     };
   }
+  if (parts[0] === "dofus" && parts[1] === "donjon-drop" && parts[2]) {
+    const name = titleize(parts[2]);
+    return {
+      title: `${name} — drops et simulateur Dofus | Matrix Hub`,
+      description: `Fiche du donjon ${name} sur Matrix Hub : gardien officiel, ressources DofusDB, taux de drop et simulateur de runs personnalisé.`,
+    };
+  }
   if (parts[0] === "dofus" && parts[2]) {
     const isSuccess = parts[1] === "succes" || parts[1] === "quetes-par-succes";
     const isQuest = parts[1] === "quetes" || parts[1] === "quete";

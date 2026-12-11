@@ -75,7 +75,7 @@
     "boss_drops": {
       "type": "array",
       "default": [],
-      "description": "Drops officiels du gardien DofusDB pour les fiches sans table locale",
+      "description": "Drops officiels du gardien, ou des monstres du donjon pour une expedition",
       "items": {
         "type": "object",
         "properties": {
@@ -93,6 +93,43 @@
           },
           "rarity": {
             "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type officiel de l'objet DofusDB (ressource, equipement, etc.)"
+          },
+          "level": {
+            "type": "number",
+            "default": 0,
+            "description": "Niveau officiel de l'objet"
+          },
+          "quantity": {
+            "type": "number",
+            "default": 1,
+            "description": "Quantite maximale publiee par DofusDB pour ce drop"
+          },
+          "monster_id": {
+            "type": "number",
+            "default": 0,
+            "description": "Monstre source du drop"
+          },
+          "monster_name": {
+            "type": "string",
+            "description": "Nom officiel du monstre source"
+          },
+          "is_boss": {
+            "type": "boolean",
+            "default": false,
+            "description": "Le drop provient du gardien principal"
+          },
+          "conditional": {
+            "type": "boolean",
+            "default": false,
+            "description": "Le drop depend d'une condition DofusDB"
+          },
+          "criterions": {
+            "type": "string",
+            "description": "Condition officielle DofusDB du drop"
           }
         }
       }
@@ -110,7 +147,7 @@
     "has_drop_data": {
       "type": "boolean",
       "default": false,
-      "description": "Une table de drops locale existe pour ce slug"
+      "description": "Une table de drops officielle existe pour ce donjon"
     },
     "source": {
       "type": "string",

@@ -1,8 +1,24 @@
-import React from "react";
-import { LayoutGrid, Pickaxe } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowLeft, Check, Dices, Share2 } from "lucide-react";
 import DungeonAvatar from "@/components/tuto-gaming/donjon-drop/DungeonAvatar";
 
-export default function DungeonHeader({ dungeon, onBack, onFarm }) {
+export default function DungeonHeader({ dungeon, onBack, onSimulate }) {
+  const [copied, setCopied] = useState(false);
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const emptyMessage = dungeon.isExpedition
+    ? "Aucune ressource officielle n’est publiée par DofusDB pour cette expédition."
+    : "Aucune ressource officielle n’est publiée par DofusDB pour ce donjon.";
+
   return (
     <header
       className="rounded-xl border p-4 sm:p-5"
@@ -31,9 +47,7 @@ export default function DungeonHeader({ dungeon, onBack, onFarm }) {
           </h1>
           <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-[#a89b86]">
             {dungeon.hasDropData === false
-              ? dungeon.isExpedition
-                ? "Fiche officielle DofusDB : expédition sans gardien, visuel officiel associé ; la table de drops locale n’est pas encore associée."
-                : "Fiche officielle DofusDB : le donjon et son gardien sont référencés, la table de drops locale n’est pas encore associée."
+              ? emptyMessage
               : "Combien de runs prévoir ? Règle ta team, le simulateur calcule tes chances de drop avant de lancer le donjon."}
           </p>
         </div>
@@ -45,19 +59,30 @@ export default function DungeonHeader({ dungeon, onBack, onFarm }) {
             className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 text-[11px] font-semibold text-[#d8c9b0] transition-colors hover:border-[#5a431c] hover:bg-[#1b1409] sm:flex-none"
             style={{ borderColor: "#3a2e1c" }}
           >
-            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-            Changer de donjon
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Retour aux donjons
           </button>
-          {dungeon.hasDropData !== false && (
-            <button
-              type="button"
-              onClick={onFarm}
-              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#e8a020] px-3 text-[11px] font-black text-[#1a1206] transition-colors hover:bg-[#f0b44a] sm:flex-none"
-            >
-              <Pickaxe className="h-3.5 w-3.5" aria-hidden="true" />
-              Farmer ce donjon
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={share}
+            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 text-[11px] font-semibold text-[#d8c9b0] transition-colors hover:border-[#5a431c] hover:bg-[#1b1409] sm:flex-none"
+            style={{ borderColor: "#3a2e1c" }}
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-[#7fc7e8]" aria-hidden="true" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span aria-live="polite">{copied ? "Lien copié" : "Partager"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onSimulate}
+            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#e8a020] px-3 text-[11px] font-black text-[#1a1206] transition-colors hover:bg-[#f0b44a] sm:flex-none"
+          >
+            <Dices className="h-3.5 w-3.5" aria-hidden="true" />
+            Simuler
+          </button>
         </div>
       </div>
     </header>

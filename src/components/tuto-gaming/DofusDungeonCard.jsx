@@ -1,11 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, MapPin, Skull } from "lucide-react";
+import { Dices, MapPin, Skull } from "lucide-react";
 import DungeonArtwork from "@/components/tuto-gaming/donjon-drop/DungeonArtwork";
 
 export default function DofusDungeonCard({ dungeon }) {
   const boss = dungeon.bossName || dungeon.boss || "Expédition";
-  const dropLink = `/dofus/donjon-drop?dungeon=${encodeURIComponent(dungeon.slug)}`;
+  const dropLink = `/dofus/donjon-drop/${encodeURIComponent(dungeon.slug)}`;
 
   return (
     <Link
@@ -42,8 +42,8 @@ export default function DofusDungeonCard({ dungeon }) {
           <span className="line-clamp-1">{dungeon.zone || "Zone non renseignée"}</span>
         </p>
         <span className="mt-auto flex items-center gap-1 pt-3 text-xs font-semibold text-primary">
-          {dungeon.hasDropData ? "Voir les drops" : "Voir la fiche"}
-          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          <Dices className="h-3.5 w-3.5" aria-hidden="true" />
+          Simuler
         </span>
       </div>
     </Link>

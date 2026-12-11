@@ -1,5 +1,5 @@
 import React from "react";
-import { Dices, MoreHorizontal, Pickaxe, Star } from "lucide-react";
+import { Dices, MoreHorizontal, Star } from "lucide-react";
 import DungeonArtwork from "@/components/tuto-gaming/donjon-drop/DungeonArtwork";
 import { getDungeonResourceCount } from "@/lib/dungeonSimulationView";
 
@@ -42,28 +42,18 @@ export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorit
           <MoreHorizontal className="h-3.5 w-3.5 text-[#c9a24a]" aria-hidden="true" />
           {hasDrops
             ? `${resourceCount} ressource${resourceCount > 1 ? "s" : ""}`
-            : "Fiche officielle DofusDB"}
+            : "Aucune ressource DofusDB"}
         </p>
 
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
+        <div className="mt-auto pt-3">
           <button
             type="button"
-            onClick={() => onOpen(dungeon, "simulate")}
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#e8a020] px-2 text-[11px] font-black text-[#1a1206] transition-colors hover:bg-[#f0b44a] ${hasDrops ? "" : "col-span-2"}`}
+            onClick={() => onOpen(dungeon)}
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#e8a020] px-2 text-[11px] font-black text-[#1a1206] transition-colors hover:bg-[#f0b44a]"
           >
             <Dices className="h-3.5 w-3.5" aria-hidden="true" />
-            {hasDrops ? "Simuler" : "Voir la fiche"}
+            Simuler
           </button>
-          {hasDrops && (
-            <button
-              type="button"
-              onClick={() => onOpen(dungeon, "farm")}
-              className="flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#4a3a1a] px-2 text-[11px] font-semibold text-[#d8c9b0] transition-colors hover:border-[#5a431c] hover:bg-[#1b1409]"
-            >
-              <Pickaxe className="h-3.5 w-3.5" aria-hidden="true" />
-              Farmer
-            </button>
-          )}
         </div>
       </div>
     </article>
