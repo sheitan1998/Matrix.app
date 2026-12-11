@@ -114,6 +114,7 @@ const DofusQuestListingPage = lazy(() => import('@/pages/tuto-gaming/DofusQuestL
 const DofusQuestListingDetail = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingDetail'));
 const DofusItemDetail = lazy(() => import('@/pages/tuto-gaming/DofusItemDetail'));
 const DonjonDropSimulation = lazy(() => import('@/pages/tuto-gaming/DonjonDropSimulation'));
+const DofusSimulator = lazy(() => import('@/pages/tuto-gaming/DofusSimulator'));
 const GTA6 = lazy(() => import('@/pages/tuto-gaming/GTA6'));
 const Rust = lazy(() => import('@/pages/tuto-gaming/Rust'));
 const Valheim = lazy(() => import('@/pages/tuto-gaming/Valheim'));
@@ -228,6 +229,7 @@ const AuthenticatedApp = () => {
           <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
           <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
           <Route path="/dofus/donjon-drop" element={<DonjonDropSimulation />} />
+          <Route path="/dofus/simulateur" element={<DofusSimulator />} />
           <Route path="/rocket-league" element={<RocketLeague />} />
           <Route path="/tuto-gaming/dofus" element={<Navigate to="/dofus" replace />} />
           <Route path="/tuto-gaming/rocket-league" element={<Navigate to="/rocket-league" replace />} />
