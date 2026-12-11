@@ -1070,7 +1070,7 @@ class TacticalEntity {
       portee: 0,
       critique: 25,
       puissance: 200,
-      invocation: 2,
+      invocation: 1,
       force: 200,
       intelligence: 200,
       chance: 200,
@@ -1773,8 +1773,8 @@ class TacticalHudController {
       ${timelineEntities.map((ent) => {
         const hpPct = Math.max(0, Math.round((ent.hp / ent.maxHp) * 100));
         const isCurrent = activeEntity?.id === ent.id;
-        const icon = ent.kind === 'poutch' ? '🪨' : ent.kind === 'summon' ? '🐾' : ent.kind === 'ally' ? '🛡️' : '🧙';
-        const label = ent.kind === 'poutch' ? ent.name.replace('Poutch Ingball', 'Poutch') : ent.kind === 'summon' ? 'Invocation' : ent.name;
+        const icon = ent.icon || (ent.kind === 'poutch' ? '🪨' : ent.kind === 'summon' ? '🐾' : ent.kind === 'ally' ? '🛡️' : '🧙');
+        const label = ent.kind === 'poutch' ? ent.name.replace('Poutch Ingball', 'Poutch') : ent.name;
         const portrait = ent.spriteUrl
           ? (ent.kind === 'player'
             ? `<span class="tac-fighter-portrait tac-fighter-portrait-sheet ${ent.spriteCrop === 'right' ? 'crop-right' : 'crop-left'}" style="background-image:url('${ent.spriteUrl}')" role="img" aria-label="${ent.name}"></span>`
@@ -2338,12 +2338,12 @@ function drawEntity(e,pos){
     if(e.hitFlashTimer>0){ctx.globalAlpha=.5;ctx.fillStyle='#fff';ctx.fillRect(pos.x-drawW/2,top,drawW,drawH);ctx.globalAlpha=e.alive?1:.35}
   }else{
     ctx.fillStyle=e.hitFlashTimer>0?'#fff':e.color;ctx.strokeStyle=e.id===sel?'#fff':'#000';ctx.lineWidth=e.id===sel?3:2;ctx.beginPath();ctx.arc(pos.x,cy,19,0,7);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#000';ctx.font='700 17px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.alive?(e.kind==='summon'?'🐾':e.name[0]):'✕',pos.x,cy+1)
+    ctx.fillStyle='#000';ctx.font='700 17px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.alive?(e.icon||(e.kind==='summon'?'🐾':e.name[0])):'✕',pos.x,cy+1)
   }
   if(e.id===sel&&img){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(pos.x-drawW/2-1,top-1,drawW+2,drawH+2)}
   if(e.id==='player'||e.kind==='poutch'||e.kind==='summon'){
     const badgeX=img?pos.x-drawW/2-6:pos.x-20,badgeY=img?top+9:cy-24;
-    const badgeColor=e.id==='player'?'#3b82f6':e.kind==='poutch'?'#ef4444':'#a78bfa';
+    const badgeColor=e.id==='player'?'#3b82f6':e.kind==='poutch'?'#ef4444':(e.color||'#a78bfa');
     ctx.fillStyle=badgeColor;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(badgeX,badgeY,8,0,7);ctx.fill();ctx.stroke();
     ctx.fillStyle='#fff';ctx.font='700 9px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.id==='player'?'J':e.kind==='poutch'?'P':'I',badgeX,badgeY+1);
   }
@@ -2352,6 +2352,7 @@ function drawEntity(e,pos){
   ctx.fillStyle=e.team==='enemy'?'#ef4444':'#6fbf5a';ctx.fillRect(pos.x-21,bY+1,42*Math.max(0,e.hp)/e.maxHp,4);
   ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.font='600 10px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
   const hpTxt=e.alive?e.hp+'/'+e.maxHp:'K.O.';ctx.strokeText(hpTxt,pos.x,cy+34);ctx.fillText(hpTxt,pos.x,cy+34);
+  if(e.kind==='summon'&&e.alive){ctx.font='700 10px Lexend,sans-serif';ctx.textAlign='center';ctx.strokeText(e.name,pos.x,cy+47);ctx.fillText(e.name,pos.x,cy+47)}
   ctx.textBaseline='middle';
   e.floatingTexts.forEach(f=>{ctx.globalAlpha=f.alpha;ctx.fillStyle=f.color;ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.font='700 20px Lexend,sans-serif';ctx.textAlign='center';ctx.strokeText(f.text,pos.x,cy-40+f.offsetY);ctx.fillText(f.text,pos.x,cy-40+f.offsetY)});
   ctx.restore()}
@@ -2396,4 +2397,4 @@ document.addEventListener('click',e=>{
 hud=new TacticalHudController({root:document.body,classesCatalog:CLASSES,onSelectSpell:selectSpell,onToggleReady:()=>{if(phase==='placement')startFight();else if(phase==='ended')init()},onEndTurn:endTurn,onSelectClass:changeClass});
 hud.mount();buildGrid();init();fit();requestAnimationFrame(frame);
 
-</script><script src="/dofus-simulator-api.js?v=5"></script></body></html>
+</script><script src="/dofus-summon.js?v=1"></script><script src="/dofus-simulator-api.js?v=6"></script></body></html>

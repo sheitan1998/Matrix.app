@@ -82,6 +82,7 @@
     117: { stat: 'portee', label: 'PO' },
     112: { stat: 'damage', label: 'Dommages' },
     138: { stat: 'puissance', label: 'Puissance' },
+    182: { stat: 'invocation', label: 'Invocations' },
     118: { stat: 'force', label: 'Force' },
     126: { stat: 'intelligence', label: 'Intelligence' },
     123: { stat: 'chance', label: 'Chance' },
@@ -157,11 +158,13 @@
     if (ADVANCE_IDS.has(id)) return { ...base, type: 'advance', amount: effectAmount(effect) };
     if (SHIELD_IDS.has(id)) return { ...base, type: 'shield', amount: Math.max(1, effectAmount(effect)) };
     if (SUMMON_IDS.has(id) || /invoque|invocation/i.test(String(effect?.description || ''))) {
+      const summonMatch = String(effect?.description || '').match(/invoue\s+(?:un|une|le|la|les|l['’])?\s*([A-Za-zÀ-ÿ0-9'’ -]{2,40})/i);
+      const summonName = summonMatch ? summonMatch[1].replace(/\s+(?:pendant|pour|qui|avec|dans|sur|et|ou)\b.*$/i, '').trim() : null;
       return {
         ...base,
         type: 'summon',
         amount: 1,
-        summonName: /arbre/i.test(String(effect?.description || '')) ? 'Arbre' : null,
+        summonName,
       };
     }
     if (VITALITY_PERCENT_IDS.has(id)) return { ...base, type: 'buff', stat: 'vitalitePercent', label: 'Vitalité', amount: effectAmount(effect) };
@@ -221,6 +224,17 @@
       modifiableRange: !!level.rangeCanBeBoosted,
       requiresLoS: level.castTestLos !== false,
       lineOnly: !!level.castInLine,
+      maxCastPerTurn: Math.max(0, Number(level.maxCastPerTurn) || 0),
+      maxCastPerTarget: Math.max(0, Number(level.maxCastPerTarget) || 0),
+      maxGlobalCastPerTurn: Math.max(0, Number(level.maxGlobalCastPerTurn) || 0),
+      maxGlobalCastPerTarget: Math.max(0, Number(level.maxGlobalCastPerTarget) || 0),
+      minCastInterval: Math.max(0, Number(level.minCastInterval) || 0),
+      initialCooldown: Math.max(0, Number(level.initialCooldown) || 0),
+      globalCooldown: Math.max(0, Number(level.globalCooldown) || 0),
+      needFreeCell: !!level.needFreeCell,
+      needTakenCell: !!level.needTakenCell,
+      needVisibleEntity: !!level.needVisibleEntity,
+      castInDiagonal: !!level.castInDiagonal,
       aoeShape: zone.aoeShape,
       aoeRadius: zone.aoeRadius,
       element,
@@ -347,7 +361,7 @@
       chance: Math.max(0, statNumber(base.chance) + statNumber(totals.chance)),
       agilite: Math.max(0, statNumber(base.agilite) + statNumber(totals.agility)),
       initiative: Math.max(0, statNumber(base.initiative, 500) + statNumber(totals.initiative)),
-      invocation: Math.max(0, statNumber(base.invocation) + statNumber(totals.summons)),
+      invocation: Math.max(1, statNumber(base.invocation, 1) + statNumber(totals.summons)),
       dmgNeutre: statNumber(base.dmgNeutre) + flatDamage + statNumber(totals.neutralDamage),
       dmgTerre: statNumber(base.dmgTerre) + flatDamage + statNumber(totals.earthDamage),
       dmgFeu: statNumber(base.dmgFeu) + flatDamage + statNumber(totals.fireDamage),

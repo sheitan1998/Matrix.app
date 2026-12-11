@@ -83,7 +83,7 @@ export default function DofusSimulationPage({ onExit }) {
   }, [breed, breeds, avatar.breedId]);
 
   const spellsQuery = useQuery({
-    queryKey: ['dofus-class-spells', breed?.id],
+    queryKey: ['dofus-class-spells-v2', breed?.id],
     enabled: Boolean(breed?.id),
     staleTime: 24 * 60 * 60 * 1000,
     retry: false,
@@ -191,7 +191,7 @@ export default function DofusSimulationPage({ onExit }) {
       <div className="fixed inset-0 z-[60] bg-[#07050c]" data-theme-modal>
         <iframe
           ref={iframeRef}
-          src="/dofus-simulator.html?v=5"
+          src="/dofus-simulator.html?v=6"
           title="Simulateur tactique Dofus"
           className="h-full w-full border-0"
           onLoad={sendSimulatorConfig}
