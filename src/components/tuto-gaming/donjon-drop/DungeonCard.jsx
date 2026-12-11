@@ -1,9 +1,9 @@
 import React from "react";
-import { Dices, MoreHorizontal, Star } from "lucide-react";
+import { Dices, MoreHorizontal } from "lucide-react";
 import DungeonArtwork from "@/components/tuto-gaming/donjon-drop/DungeonArtwork";
 import { getDungeonResourceCount } from "@/lib/dungeonSimulationView";
 
-export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorite }) {
+export default function DungeonCard({ dungeon, onOpen }) {
   const resourceCount = getDungeonResourceCount(dungeon);
   const hasDrops = dungeon.hasDropData !== false;
 
@@ -20,15 +20,6 @@ export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorit
         >
           Niv. {dungeon.level}
         </span>
-        <button
-          type="button"
-          onClick={() => onToggleFavorite(dungeon.id)}
-          aria-label={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-          aria-pressed={favorite}
-          className="absolute right-3 top-3 z-20 grid h-8 w-8 place-items-center rounded-full border border-[#4a3a1a] bg-[#0b0805]/85 text-[#d8b45a] transition-colors hover:bg-[#241b0d]"
-        >
-          <Star className={`h-4 w-4 ${favorite ? "fill-current" : ""}`} aria-hidden="true" />
-        </button>
       </div>
 
       <div className="flex flex-1 flex-col p-4">

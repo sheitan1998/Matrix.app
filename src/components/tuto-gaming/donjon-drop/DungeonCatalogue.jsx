@@ -11,8 +11,6 @@ export default function DungeonCatalogue({
   search,
   onSearchChange,
   onOpen,
-  favorites,
-  onToggleFavorite,
   loading = false,
   error = false,
 }) {
@@ -97,8 +95,6 @@ export default function DungeonCatalogue({
               key={current.id}
               dungeon={current}
               onOpen={onOpen}
-              favorite={favorites.has(current.id)}
-              onToggleFavorite={onToggleFavorite}
             />
           ))}
         </div>

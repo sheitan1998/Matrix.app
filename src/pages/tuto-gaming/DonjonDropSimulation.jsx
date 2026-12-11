@@ -26,7 +26,6 @@ export default function DonjonDropSimulation() {
   const location = useLocation();
   const [search, setSearch] = useState("");
   const [bracket, setBracket] = useState("all");
-  const [favorites, setFavorites] = useState(() => new Set());
   const [settings, setSettings] = useState({
     ...DEFAULT_SETTINGS,
     members: createMembers(),
@@ -43,29 +42,53 @@ export default function DonjonDropSimulation() {
           Number(Boolean(left.conditional)) - Number(Boolean(right.conditional)) ||
           Number(right.rate) - Number(left.rate)
       );
-      const generatedRooms = generatedDrops.length
-        ? [
-            {
-              name: record.isExpedition ? "Ressources de l’expédition" : "Salle du boss",
-              isBossRoom: !record.isExpedition,
-              drops: generatedDrops.map((drop) => ({
-                itemId: String(drop.object_id),
-                name: drop.name,
-                rarity: drop.rarity || "Commun",
-                type: drop.type || "Ressource",
-                level: Number(drop.level) || 0,
-                quantity: Number(drop.quantity) || 1,
-                conditional: Boolean(drop.conditional),
-                criterions: drop.criterions || "",
-                monsterName: drop.monster_name || "",
-                baseRatePercent: Number(drop.rate) || 0,
-                avgPerRoom: Math.max(0.01, (Number(drop.rate) || 0) / 100),
-                affectedByPp: drop.rarity !== "Rare" && drop.rarity !== "Légendaire",
-                img: drop.img || "",
-              })),
-            },
-          ]
-        : [];
+      const toGeneratedDrop = (drop) => ({
+        itemId: String(drop.object_id),
+        name: drop.name,
+        rarity: drop.rarity || "Commun",
+        type: drop.type || "Ressource",
+        level: Number(drop.level) || 0,
+        quantity: Number(drop.quantity) || 1,
+        conditional: Boolean(drop.conditional),
+        criterions: drop.criterions || "",
+        monsterName: drop.monster_name || "",
+        baseRatePercent: Number(drop.rate) || 0,
+        avgPerRoom: Math.max(0.01, (Number(drop.rate) || 0) / 100),
+        affectedByPp: drop.rarity !== "Rare" && drop.rarity !== "Légendaire",
+        img: drop.img || "",
+      });
+      const bossDrops = generatedDrops.filter((drop) => drop.is_boss);
+      const monsterDrops = generatedDrops.filter((drop) => !drop.is_boss);
+      const generatedRooms = record.isExpedition
+        ? generatedDrops.length
+          ? [
+              {
+                name: "Ressources de l’expédition",
+                isBossRoom: false,
+                drops: generatedDrops.map(toGeneratedDrop),
+              },
+            ]
+          : []
+        : [
+            ...(bossDrops.length
+              ? [
+                  {
+                    name: "Salle du boss",
+                    isBossRoom: true,
+                    drops: bossDrops.map(toGeneratedDrop),
+                  },
+                ]
+              : []),
+            ...(monsterDrops.length
+              ? [
+                  {
+                    name: "Monstres du donjon",
+                    isBossRoom: false,
+                    drops: monsterDrops.map(toGeneratedDrop),
+                  },
+                ]
+              : []),
+          ];
 
       if (!base) {
         return {
@@ -99,7 +122,7 @@ export default function DonjonDropSimulation() {
           };
         }),
       }));
-      const rooms = base.rooms?.length ? enrichedBaseRooms : generatedRooms;
+      const rooms = generatedRooms.length ? generatedRooms : enrichedBaseRooms;
 
       return {
         ...base,
@@ -114,7 +137,7 @@ export default function DonjonDropSimulation() {
         zone: record.zone || base.zone,
         rooms,
         roomsCount: rooms.length,
-        hasDropData: record.hasDropData || rooms.length > 0,
+        hasDropData: record.hasDropData || record.isLegacy || rooms.length > 0,
       };
     });
   }, [officialDungeons]);
@@ -193,15 +216,6 @@ export default function DonjonDropSimulation() {
     navigate("/dofus/donjon-drop");
   }, [navigate]);
 
-  const toggleFavorite = useCallback((id) => {
-    setFavorites((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
   return (
     <main
       data-theme-modal
@@ -254,8 +268,6 @@ export default function DonjonDropSimulation() {
             search={search}
             onSearchChange={setSearch}
             onOpen={openDungeon}
-            favorites={favorites}
-            onToggleFavorite={toggleFavorite}
             loading={isLoading}
             error={isError}
           />

@@ -33,7 +33,7 @@ async function loadDungeons() {
       bossDrops: record.boss_drops || [],
       isExpedition: Boolean(record.is_expedition),
       isLegacy: Boolean(record.is_legacy),
-      hasDropData: Boolean(record.has_drop_data || (record.boss_drops || []).length),
+      hasDropData: Boolean(record.has_drop_data || record.is_legacy || (record.boss_drops || []).length),
       source: record.source,
     }))
     .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name, "fr"));
