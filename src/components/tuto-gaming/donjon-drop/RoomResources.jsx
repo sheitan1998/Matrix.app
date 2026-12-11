@@ -1,7 +1,7 @@
 import React from "react";
 import AccordionCard from "@/components/tuto-gaming/donjon-drop/AccordionCard";
 import DropIcon from "@/components/tuto-gaming/donjon-drop/DropIcon";
-import { formatNumber } from "@/lib/dungeonDropMath";
+import { formatQuantity } from "@/lib/dungeonFormat";
 
 export default function RoomResources({ rooms }) {
   return (
@@ -18,16 +18,19 @@ export default function RoomResources({ rooms }) {
           >
             <p className="text-[10px] font-bold text-[#d8c9b0]">{currentRoom.name}</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
-              {(currentRoom.drops || []).map((currentDrop) => (
-                <div key={currentDrop.itemId} className="min-w-0">
+              {(currentRoom.items || []).map((item) => (
+                <div key={item.itemId} className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <DropIcon drop={currentDrop} size={18} />
+                    <DropIcon drop={item} size={18} />
                     <span className="truncate text-[9px] text-[#a89b86]">
-                      {currentDrop.name}
+                      {item.name}
                     </span>
                   </div>
-                  <p className="mt-0.5 pl-[24px] text-[10px] font-semibold text-[#f5efe3]">
-                    {formatNumber(currentDrop.avgPerRoom, 2)}
+                  <p
+                    className="mt-0.5 pl-[24px] text-[10px] font-semibold text-[#f5efe3]"
+                    title={`${formatQuantity(item.dynamicQtyPerRoom)} par salle`}
+                  >
+                    {formatQuantity(item.estimatedQty)}
                   </p>
                 </div>
               ))}

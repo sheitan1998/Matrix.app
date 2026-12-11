@@ -1,15 +1,12 @@
 import React from "react";
 import DropIcon from "@/components/tuto-gaming/donjon-drop/DropIcon";
-import {
-  formatNumber,
-  formatPercent,
-  getDropChance,
-} from "@/lib/dungeonDropMath";
+import { formatNumber, formatPercent } from "@/lib/dungeonFormat";
 
-export default function SummaryCards({ rarest, settings, effectivePp, expected }) {
-  const base = rarest ? Math.min(...rarest.baseRates) : 0;
-  const chance = rarest ? getDropChance(rarest, settings, effectivePp) : 0;
-  const runs = Math.max(1, Math.floor(Number(settings.runs) || 1));
+export default function SummaryCards({ simulation, rarest }) {
+  const runs = simulation?.runs || 1;
+  const expected = simulation?.totalExpectedResources || 0;
+  const base = rarest ? Number(rarest.baseRatePercent) || 0 : 0;
+  const chance = rarest ? Number(rarest.atLeastOnePercent) || 0 : 0;
 
   return (
     <div className="grid gap-3 sm:grid-cols-[1.6fr_0.7fr_0.9fr]">
@@ -54,7 +51,7 @@ export default function SummaryCards({ rarest, settings, effectivePp, expected }
           Ressources attendues
         </p>
         <p className="mt-1 text-[24px] font-black leading-none text-[#f5efe3]">
-          ≈ {formatNumber(expected, 1)}
+          ≈ {formatNumber(expected, 0)}
         </p>
       </section>
     </div>

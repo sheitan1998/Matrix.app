@@ -6,19 +6,17 @@ import {
   formatPercent,
   formatQuantity,
   formatRateRange,
-  getAdjustedRate,
-  getDropChance,
-  getDropQuantity,
-} from "@/lib/dungeonDropMath";
+} from "@/lib/dungeonFormat";
 
-export default function DropTableRow({ aggregate, settings, effectivePp }) {
-  const baseRange = formatRateRange(aggregate.baseRates);
-  const adjustedRange = formatRateRange(
-    aggregate.rooms.map((currentDrop) => getAdjustedRate(currentDrop, settings, effectivePp))
-  );
-  const quantity = getDropQuantity(aggregate, settings.runs);
-  const chance = getDropChance(aggregate, settings, effectivePp);
-  const rarity = RARITY_STYLES[aggregate.rarity] || RARITY_STYLES.Commun;
+export default function DropTableRow({ item }) {
+  const chance = Number(item?.atLeastOnePercent) || 0;
+  const rarity = RARITY_STYLES[item?.rarity] || RARITY_STYLES.Commun;
+  const baseRate = item?.baseRates?.length
+    ? formatRateRange(item.baseRates)
+    : formatPercent(item?.baseRatePercent, 1);
+  const adjustedRate = item?.adjustedRates?.length
+    ? formatRateRange(item.adjustedRates)
+    : formatPercent(item?.adjustedRatePercent, 1);
 
   return (
     <div
@@ -26,11 +24,11 @@ export default function DropTableRow({ aggregate, settings, effectivePp }) {
       className="grid grid-cols-2 gap-2 border-b border-[#241d12] px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1.6fr)_0.7fr_0.7fr_0.8fr_minmax(130px,1.2fr)] md:items-center md:gap-3"
     >
       <div role="cell" className="col-span-2 flex min-w-0 items-center gap-2 md:col-span-1">
-        <DropIcon drop={aggregate} size={28} />
+        <DropIcon drop={item} size={28} />
         <div className="min-w-0">
-          <p className="truncate text-[12px] font-semibold text-[#f5efe3]">{aggregate.name}</p>
+          <p className="truncate text-[12px] font-semibold text-[#f5efe3]">{item?.name}</p>
           <p className="text-[10px] font-semibold" style={{ color: rarity.color }}>
-            {aggregate.rarity}
+            {item?.rarity}
           </p>
         </div>
       </div>
@@ -39,21 +37,23 @@ export default function DropTableRow({ aggregate, settings, effectivePp }) {
         <p className="text-[8px] tracking-wide text-[#7f735f] md:hidden">
           Taux de base
         </p>
-        <p className="text-[11px] font-semibold text-[#d8c9b0]">{baseRange}</p>
+        <p className="text-[11px] font-semibold text-[#d8c9b0]">{baseRate}</p>
       </div>
 
       <div role="cell">
         <p className="text-[8px] tracking-wide text-[#7f735f] md:hidden">
           Taux ajusté
         </p>
-        <p className="text-[11px] font-semibold text-[#d8c9b0]">{adjustedRange}</p>
+        <p className="text-[11px] font-semibold text-[#d8c9b0]">{adjustedRate}</p>
       </div>
 
       <div role="cell">
         <p className="text-[8px] tracking-wide text-[#7f735f] md:hidden">
           Quantité moy.
         </p>
-        <p className="text-[11px] font-semibold text-[#d8c9b0]">{formatQuantity(quantity)}</p>
+        <p className="text-[11px] font-semibold text-[#d8c9b0]">
+          {formatQuantity(item?.totalQty)}
+        </p>
       </div>
 
       <div role="cell" className="col-span-2 md:col-span-1">

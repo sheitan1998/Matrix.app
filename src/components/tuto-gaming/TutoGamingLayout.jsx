@@ -28,9 +28,9 @@ export default function TutoGamingLayout() {
       >
         {/* Left: MATRIX logo */}
         <Link to="/" className="flex items-center gap-2 tap-sm">
-          <h1 className="text-xl font-black text-foreground tracking-tight">
+          <div className="text-xl font-black text-foreground tracking-tight">
             MATRI<span style={{ color: "#BF5AF2" }}>X</span>
-          </h1>
+          </div>
         </Link>
 
         {/* Center: TUTO GAMING ENTRAIDE */}

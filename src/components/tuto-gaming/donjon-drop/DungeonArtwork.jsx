@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ImageOff } from "lucide-react";
+import { DUNGEON_BRACKET_IMAGES } from "@/lib/dungeonVisuals";
 
 const BRACKET_ART = {
   "1-50": { from: "#3a2a10", to: "#120d06" },
@@ -9,9 +10,26 @@ const BRACKET_ART = {
   "200+": { from: "#3a1414", to: "#140606" },
 };
 
-export default function DungeonArtwork({ dungeon, className = "" }) {
+function pickBracketImage(dungeon, artIndex) {
+  const pool = DUNGEON_BRACKET_IMAGES[dungeon?.levelBracket];
+  const images = Array.isArray(pool) ? pool : pool ? [pool] : [];
+  if (!images.length) return null;
+
+  if (Number.isInteger(artIndex)) {
+    return images[artIndex % images.length];
+  }
+
+  const hash = [...String(dungeon?.id || dungeon?.name || "")].reduce(
+    (total, char) => total + char.charCodeAt(0),
+    0
+  );
+  return images[hash % images.length];
+}
+
+export default function DungeonArtwork({ dungeon, className = "", artIndex }) {
   const [failed, setFailed] = useState(false);
   const art = BRACKET_ART[dungeon?.levelBracket] || BRACKET_ART["1-50"];
+  const image = dungeon?.image || pickBracketImage(dungeon, artIndex);
 
   return (
     <div
@@ -20,30 +38,21 @@ export default function DungeonArtwork({ dungeon, className = "" }) {
         background: `radial-gradient(circle at 50% 35%, ${art.from} 0%, ${art.to} 72%)`,
       }}
     >
-      {!failed && dungeon?.image ? (
-        <>
-          <img
-            src={dungeon.image}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            className="absolute inset-0 h-full w-full scale-125 object-cover opacity-20 blur-lg"
-          />
-          <img
-            src={dungeon.image}
-            alt={`${dungeon.boss}, boss de ${dungeon.name}`}
-            loading="lazy"
-            onError={() => setFailed(true)}
-            className="relative z-10 mx-auto h-full w-auto max-w-full object-contain p-3 drop-shadow-[0_12px_22px_rgba(0,0,0,0.7)]"
-          />
-        </>
+      {image && !failed ? (
+        <img
+          src={image}
+          alt={`${dungeon.name} — ${dungeon.zone || "donjon Dofus"}`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[#7f735f]">
           <ImageOff className="h-8 w-8" aria-hidden="true" />
           <span className="text-[9px] font-semibold">Artwork indisponible</span>
         </div>
       )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14100a] via-transparent to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14100a] via-[#14100a]/20 to-transparent" />
     </div>
   );
 }

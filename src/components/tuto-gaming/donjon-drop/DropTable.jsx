@@ -2,7 +2,19 @@ import React from "react";
 import { Sparkles } from "lucide-react";
 import DropTableRow from "@/components/tuto-gaming/donjon-drop/DropTableRow";
 
-export default function DropTable({ aggregates, settings, effectivePp }) {
+export default function DropTable({ simulation }) {
+  const items = simulation?.summaryItems || [];
+  const ratesByItem = new Map();
+
+  (simulation?.roomBreakdowns || []).forEach((room) => {
+    (room.items || []).forEach((item) => {
+      const entry = ratesByItem.get(item.itemId) || { baseRates: [], adjustedRates: [] };
+      entry.baseRates.push(item.baseRatePercent);
+      entry.adjustedRates.push(item.adjustedRatePercent);
+      ratesByItem.set(item.itemId, entry);
+    });
+  });
+
   return (
     <section
       className="overflow-hidden rounded-xl border"
@@ -27,13 +39,11 @@ export default function DropTable({ aggregates, settings, effectivePp }) {
           <span role="columnheader">Au moins une</span>
         </div>
 
-        {aggregates.length ? (
-          aggregates.map((aggregate) => (
+        {items.length ? (
+          items.map((item) => (
             <DropTableRow
-              key={aggregate.key}
-              aggregate={aggregate}
-              settings={settings}
-              effectivePp={effectivePp}
+              key={item.itemId}
+              item={{ ...item, ...(ratesByItem.get(item.itemId) || {}) }}
             />
           ))
         ) : (

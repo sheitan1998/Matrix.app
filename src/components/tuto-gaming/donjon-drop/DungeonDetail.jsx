@@ -6,6 +6,7 @@ import DropResults from "@/components/tuto-gaming/donjon-drop/DropResults";
 export default function DungeonDetail({
   dungeon,
   settings,
+  simulation,
   effectivePp,
   onSettingsChange,
   onBack,
@@ -40,7 +41,7 @@ export default function DungeonDetail({
           effectivePp={effectivePp}
           onChange={onSettingsChange}
         />
-        <DropResults dungeon={dungeon} settings={settings} effectivePp={effectivePp} />
+        <DropResults simulation={simulation} />
       </div>
     </div>
   );

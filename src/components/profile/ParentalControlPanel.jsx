@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { KeyRound, Save, Shield, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
 import {
   getParentalControl,
+  PARENTAL_EVENT,
   removeParentalPin,
   saveProfiles,
   setParentalPin,
@@ -45,6 +47,20 @@ export default function ParentalControlPanel() {
     setSettings(next);
     setProfiles(next.profiles);
   };
+
+  useEffect(() => {
+    const sync = () => {
+      const next = getParentalControl();
+      setSettings(next);
+      setProfiles(next.profiles);
+    };
+    window.addEventListener(PARENTAL_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PARENTAL_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const resetForm = () => {
     setCurrentPin("");
@@ -164,16 +180,23 @@ export default function ParentalControlPanel() {
             </p>
           </div>
         </div>
-        <span
-          className="text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-full shrink-0"
-          style={{
-            background: configured ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
-            color: configured ? "#4ade80" : "rgba(255,255,255,0.4)",
-            border: `1px solid ${configured ? "rgba(34,197,94,0.25)" : "rgba(255,255,255,0.1)"}`,
-          }}
-        >
-          {configured ? "Activé" : "Inactif"}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className="text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-full"
+            style={{
+              background: configured ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
+              color: configured ? "#4ade80" : "rgba(255,255,255,0.4)",
+              border: `1px solid ${configured ? "rgba(34,197,94,0.25)" : "rgba(255,255,255,0.1)"}`,
+            }}
+          >
+            {configured ? "Activé" : "Inactif"}
+          </span>
+          <Switch
+            checked={configured}
+            onCheckedChange={(next) => openMode(next ? "set" : "remove")}
+            aria-label="Activer ou désactiver le contrôle parental"
+          />
+        </div>
       </div>
 
       {!mode && (

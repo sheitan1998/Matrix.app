@@ -1,6 +1,6 @@
 import React from "react";
 import { Search } from "lucide-react";
-import { LEVEL_BRACKETS } from "@/lib/dungeonsData";
+import { LEVEL_BRACKET_OPTIONS } from "@/lib/dungeonVisuals";
 import DungeonCard from "@/components/tuto-gaming/donjon-drop/DungeonCard";
 
 export default function DungeonCatalogue({
@@ -53,7 +53,7 @@ export default function DungeonCatalogue({
         </label>
 
         <div className="flex flex-wrap items-center gap-2">
-          {LEVEL_BRACKETS.map((current) => {
+          {LEVEL_BRACKET_OPTIONS.map((current) => {
             const active = bracket === current.id;
             return (
               <button
@@ -76,10 +76,11 @@ export default function DungeonCatalogue({
 
       {dungeons.length ? (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {dungeons.map((current) => (
+          {dungeons.map((current, index) => (
             <DungeonCard
               key={current.id}
               dungeon={current}
+              index={index}
               onOpen={onOpen}
               favorite={favorites.has(current.id)}
               onToggleFavorite={onToggleFavorite}

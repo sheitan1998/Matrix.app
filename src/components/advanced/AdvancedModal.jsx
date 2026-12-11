@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { SlidersHorizontal, Sparkles, Palette, Eye } from "lucide-react";
 import AdvancedOption from "./AdvancedOption";
 import { Switch } from "@/components/ui/switch";
+import ParentalControlToggle from "@/components/profile/ParentalControlToggle";
 import useHomePreferences from "@/hooks/useHomePreferences";
 import { HOME_MODULES } from "@/lib/homePreferences";
 
@@ -48,6 +49,8 @@ export default function AdvancedModal({ open, onClose }) {
               />
             </div>
           </AdvancedOption>
+
+          <ParentalControlToggle />
 
           <AdvancedOption
             icon={Eye}

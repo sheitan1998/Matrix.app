@@ -20,7 +20,7 @@ import {
   Sprout,
   TreePine,
 } from "lucide-react";
-import { DROP_IMAGES } from "@/lib/dungeonsData";
+import { DROP_IMAGES } from "@/lib/dungeonVisuals";
 
 export const RARITY_STYLES = {
   Commun: { color: "#d8b45a", border: "#7a5a20", background: "#1b1409" },

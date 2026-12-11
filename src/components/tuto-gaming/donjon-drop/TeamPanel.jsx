@@ -109,11 +109,11 @@ export default function TeamPanel({ settings, effectivePp, onChange }) {
             <span className="text-[10px] text-[#d8c9b0]">Une prospection par perso</span>
           </div>
           <p className="mt-1 text-[9px] leading-relaxed text-[#7f735f]">
-            PP de chaque perso, appliqué à ses propres tirages.
+            Chaque perso a sa PP : la moyenne de la team est utilisée pour le calcul.
           </p>
           {settings.perCharacterPpEnabled && (
             <p className="mt-1 text-[9px] text-[#7f735f]">
-              PP d'équipe :{" "}
+              PP moyen :{" "}
               <span className="font-bold text-[#d8b45a]">{effectivePp} PP</span>
             </p>
           )}

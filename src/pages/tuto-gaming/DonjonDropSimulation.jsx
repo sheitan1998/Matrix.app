@@ -1,8 +1,10 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { DUNGEONS_DATA, DEFAULT_SETTINGS } from "@/lib/dungeonsData";
-import { getEffectiveProspection } from "@/lib/dungeonDropMath";
+import { dungeonsData, simulateDungeon } from "@/lib/dungeonsData";
 import DungeonCatalogue from "@/components/tuto-gaming/donjon-drop/DungeonCatalogue";
 import DungeonDetail from "@/components/tuto-gaming/donjon-drop/DungeonDetail";
+
+const DUNGEONS_DATA = dungeonsData.dungeons;
+const DEFAULT_SETTINGS = dungeonsData.meta.defaultSettings;
 
 const createMembers = () =>
   Array.from({ length: 8 }, (_, index) => ({
@@ -28,9 +30,26 @@ export default function DonjonDropSimulation() {
     members: createMembers(),
   });
 
-  const effectivePp = getEffectiveProspection(settings);
   const selectedDungeon =
     DUNGEONS_DATA.find((dungeon) => dungeon.id === selectedDungeonId) || null;
+
+  const simulation = useMemo(() => {
+    if (!selectedDungeon) return null;
+
+    return simulateDungeon({
+      dungeon: selectedDungeon,
+      playersCount: settings.playersCount,
+      prospecting: settings.prospecting,
+      perCharacterPpEnabled: settings.perCharacterPpEnabled,
+      characterPpList: settings.members.map((member) => member.pp),
+      runs: settings.runs,
+      anomalyPercent: settings.anomalyPercent,
+      challengePercent: settings.challengePercent,
+      ankamaShieldBonus: settings.ankamaShieldBonus,
+    });
+  }, [selectedDungeon, settings]);
+
+  const effectivePp = simulation?.effectivePp ?? settings.prospecting;
 
   const filteredDungeons = useMemo(() => {
     const query = normalize(search.trim());
@@ -83,10 +102,11 @@ export default function DonjonDropSimulation() {
       }}
     >
       <div className="mx-auto max-w-5xl px-4 py-6 pb-24 sm:px-6 sm:pb-6 lg:px-8">
-        {view === "detail" && selectedDungeon ? (
+        {view === "detail" && selectedDungeon && simulation ? (
           <DungeonDetail
             dungeon={selectedDungeon}
             settings={settings}
+            simulation={simulation}
             effectivePp={effectivePp}
             onSettingsChange={setSettings}
             onBack={backToCatalogue}

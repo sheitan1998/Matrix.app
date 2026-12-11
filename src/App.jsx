@@ -208,27 +208,27 @@ const AuthenticatedApp = () => {
         <Route path="/fortnite" element={<Navigate to="/fortnite-maps" replace />} />
         {/* New routes */}
         <Route path="/fortnite-map" element={<Navigate to="/fortnite-maps" replace />} />
-        <Route path="/fortnite-maps" element={<FortniteMaps />} />
-        <Route path="/fortnite-maps/:mapCode" element={<FortniteMaps />} />
-        <Route path="/fortnite-shop" element={<FortniteShop />} />
-        <Route path="/fortnite-cosmetics" element={<FortniteCosmetics />} />
-        <Route path="/fortnite-cosmetics/:cosmeticId" element={<FortniteCosmetics />} />
-        <Route path="/fortnite-stats" element={<FortniteStats />} />
-        <Route path="/dofus" element={<Dofus />} />
-        <Route path="/dofus/items/:slugId" element={<DofusItemDetail />} />
-        <Route path="/dofus/quetes" element={<DofusQuestListingPage />} />
-        <Route path="/dofus/quetes/:slug" element={<DofusQuestListingDetail />} />
-        <Route path="/dofus/quete/:slug" element={<DofusQuestListingDetail />} />
-        <Route path="/dofus/succes/:slug" element={<DofusQuestListingDetail />} />
-        <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
-        <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
-        <Route path="/dofus/donjon-drop" element={<DonjonDropSimulation />} />
-        <Route path="/rocket-league" element={<RocketLeague />} />
         <Route path="/creator/:username" element={<CreatorProfile />} />
         <Route path="/page/:slug" element={<DynamicPage />} />
         <Route path="/" element={<Landing />} />
         <Route element={<TutoGamingLayout />}>
           <Route path="/farming" element={<FarmingSimulator25 />} />
+          <Route path="/fortnite-maps" element={<FortniteMaps />} />
+          <Route path="/fortnite-maps/:mapCode" element={<FortniteMaps />} />
+          <Route path="/fortnite-shop" element={<FortniteShop />} />
+          <Route path="/fortnite-cosmetics" element={<FortniteCosmetics />} />
+          <Route path="/fortnite-cosmetics/:cosmeticId" element={<FortniteCosmetics />} />
+          <Route path="/fortnite-stats" element={<FortniteStats />} />
+          <Route path="/dofus" element={<Dofus />} />
+          <Route path="/dofus/items/:slugId" element={<DofusItemDetail />} />
+          <Route path="/dofus/quetes" element={<DofusQuestListingPage />} />
+          <Route path="/dofus/quetes/:slug" element={<DofusQuestListingDetail />} />
+          <Route path="/dofus/quete/:slug" element={<DofusQuestListingDetail />} />
+          <Route path="/dofus/succes/:slug" element={<DofusQuestListingDetail />} />
+          <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
+          <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
+          <Route path="/dofus/donjon-drop" element={<DonjonDropSimulation />} />
+          <Route path="/rocket-league" element={<RocketLeague />} />
           <Route path="/tuto-gaming/dofus" element={<Navigate to="/dofus" replace />} />
           <Route path="/tuto-gaming/rocket-league" element={<Navigate to="/rocket-league" replace />} />
           <Route path="/tuto-gaming" element={<TutoGamingHub />} />
