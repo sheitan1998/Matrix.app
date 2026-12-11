@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
 
 export default function DungeonAvatar({ dungeon, size = 64 }) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [dungeon?.image]);
   const image = dungeon?.image || null;
   const bossName = dungeon?.bossName || dungeon?.boss || "Boss";
 
   return (
     <div
-      className="relative shrink-0 overflow-hidden rounded-full border"
+      className="relative shrink-0 overflow-hidden rounded-xl border"
       style={{
         width: size,
         height: size,
@@ -23,7 +24,8 @@ export default function DungeonAvatar({ dungeon, size = 64 }) {
           alt={bossName}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-contain p-1.5 drop-shadow-[0_0_10px_rgba(240,180,74,0.25)]"
+          className="h-full w-full object-contain p-1.5"
+          style={{ filter: "drop-shadow(0 0 10px rgba(240,180,74,0.25))" }}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-[#7f735f]">
