@@ -598,11 +598,47 @@ function validateSpell(s){
   if(!Array.isArray(s.baseDamage)||s.baseDamage.length!==2||s.baseDamage[0]>s.baseDamage[1])bad.push('dégâts');
   return bad;
 }
+function describeEffects(s){
+  const effects=s.effects||[];
+  const list=[];
+  const damage=effects.filter(e=>e.type==='damage'||e.type==='lifesteal');
+  if(damage.length){
+    const best=damage.slice().sort((a,b)=>(b.min+b.max)-(a.min+a.max))[0];
+    list.push(`${String(best.element||s.element||'neutre').toUpperCase()} ${best.min}-${best.max}${best.type==='lifesteal'?' (vol)':''}`);
+  }else if(!s.support&&s.baseDamage&&(s.baseDamage[0]>0||s.baseDamage[1]>0)){
+    list.push(`${String(s.element||'neutre').toUpperCase()} ${s.baseDamage[0]}-${s.baseDamage[1]}`);
+  }
+  const heal=effects.find(e=>e.type==='heal');
+  if(heal)list.push(`Soin ${heal.min}-${heal.max}`);
+  const healPct=effects.find(e=>e.type==='healPercent');
+  if(healPct)list.push(`Soin ${healPct.percent}% PV max`);
+  const healDmg=effects.find(e=>e.type==='healOnDamage');
+  if(healDmg)list.push(`Soin ${healDmg.percent}% des dégâts`);
+  const transfer=effects.find(e=>e.type==='transfer');
+  if(transfer)list.push(`Transfert ${transfer.percent}% PV`);
+  const push=effects.find(e=>e.type==='push');
+  if(push)list.push(`Pousse ${push.amount}`);
+  const attract=effects.find(e=>e.type==='attract');
+  if(attract)list.push(`Attire ${attract.amount}`);
+  if(effects.some(e=>e.type==='teleport'))list.push('Téléportation');
+  if(effects.some(e=>e.type==='swap'))list.push('Échange');
+  const advance=effects.find(e=>e.type==='advance');
+  if(advance)list.push(`Avance ${advance.amount}`);
+  const shield=effects.find(e=>e.type==='shield');
+  if(shield)list.push(`Bouclier ${shield.amount}`);
+  const buffs=effects.filter(e=>e.type==='buff'||e.type==='debuff');
+  if(buffs.length){
+    const labels=[...new Set(buffs.map(e=>`${e.type==='debuff'?'-':'+'}${e.amount} ${e.label||e.stat}`))];
+    list.push(...labels.slice(0,3));
+  }
+  if(effects.some(e=>e.type==='state'))list.push('État');
+  return list.length?list.join(' · '):(s.support?'Soutien':'Effet');
+}
 function describeSpell(s){
   const po=s.minRange===s.maxRange?String(s.maxRange):s.minRange+'-'+s.maxRange;
   const zone=SPELL_ZONES[s.aoeShape]+(s.aoeRadius?' '+s.aoeRadius:'');
   const cond=[s.lineOnly?'en ligne':'',s.requiresLoS?'LdV':''].filter(Boolean).join(', ');
-  const damage=s.support?'Soutien':s.element.toUpperCase()+' · '+s.baseDamage[0]+'-'+s.baseDamage[1];
+  const damage=describeEffects(s);
   const fallback=s.fallback?' · repli local':'';
   return{name:s.name,
     line1:s.apCost+' PA · PO '+po+(s.modifiableRange?'':' (fixe)')+' · '+zone,
@@ -804,7 +840,7 @@ function getAffectedCells(spell, casterCell, targetCell, grid) {
   return cells;
 }
 
-function calculateSpellDamage(spell, casterStats = {}, targetStats = {}, distance = 1) {
+function calculateSpellDamage(spell, casterStats = {}, targetStats = {}, distance = 1, forcedCrit = null, criticalEffect = false) {
   const [minD, maxD] = spell.baseDamage || [10, 15];
   if (!spell.baseDamage || (Number(minD) <= 0 && Number(maxD) <= 0)) {
     return { amount: 0, isCrit: false, element: spell.element || 'neutre', support: true };
@@ -820,12 +856,15 @@ function calculateSpellDamage(spell, casterStats = {}, targetStats = {}, distanc
   };
 
   const el = elementMap[spell.element] || elementMap.neutre;
-  const critRate = Math.min(1, Math.max(0, ((spell.baseCrit || 10) + (casterStats.critique || 0)) / 100));
-  const isCrit = Math.random() < critRate;
+  const baseCrit = Number.isFinite(Number(spell.baseCrit)) ? Number(spell.baseCrit) : 10;
+  const critRate = Math.min(1, Math.max(0, (baseCrit + (casterStats.critique || 0)) / 100));
+  const isCrit = forcedCrit == null ? Math.random() < critRate : !!forcedCrit;
 
-  const rawBase = isCrit && spell.critDamage
-    ? Math.floor(Math.random() * (spell.critDamage[1] - spell.critDamage[0] + 1)) + spell.critDamage[0]
-    : (isCrit ? Math.round(baseRoll * 1.25) : baseRoll);
+  const rawBase = criticalEffect
+    ? baseRoll
+    : (isCrit && spell.critDamage
+      ? Math.floor(Math.random() * (spell.critDamage[1] - spell.critDamage[0] + 1)) + spell.critDamage[0]
+      : (isCrit ? Math.round(baseRoll * 1.25) : baseRoll));
 
   const totalStatBonus = (el.stat + (casterStats.puissance || 0)) / 100;
   let dmg = rawBase * (1 + totalStatBonus) + el.flatDmg + (isCrit ? (casterStats.dmgCritiques || 0) : 0);
@@ -837,6 +876,8 @@ function calculateSpellDamage(spell, casterStats = {}, targetStats = {}, distanc
     : (casterStats.dmgDistancePct || 0) / 100;
 
   dmg = dmg * (1 + spellFinalPct) * (1 + rangeFinalPct);
+  dmg = dmg * (1 + Math.max(0, targetStats.damageTakenPct || 0) / 100);
+  dmg = dmg * (1 + Math.max(0, targetStats.erosion || 0) / 100);
 
   // Résistances de la cible
   dmg = Math.max(0, dmg - el.resFixed);
@@ -967,6 +1008,7 @@ class TacticalEntity {
 
     this.maxHp = this.stats.vitalite;
     this.hp = this.maxHp;
+    this.shield = 0;
     this.maxAp = this.stats.pa;
     this.ap = this.maxAp;
     this.maxMp = this.stats.pm;
@@ -992,10 +1034,23 @@ class TacticalEntity {
   }
 
   applyDamage(amount) {
-    this.hp = Math.max(0, this.hp - amount);
+    let remaining = Math.max(0, Math.round(amount));
+    if (this.shield > 0) {
+      const absorbed = Math.min(this.shield, remaining);
+      this.shield -= absorbed;
+      remaining -= absorbed;
+    }
+    this.hp = Math.max(0, this.hp - remaining);
     if (this.hp <= 0) {
       this.alive = false;
     }
+  }
+
+  heal(amount) {
+    if (!this.alive) return 0;
+    const before = this.hp;
+    this.hp = Math.min(this.maxHp, this.hp + Math.max(0, Math.round(amount)));
+    return this.hp - before;
   }
 
   moveAlong(path, grid) {
@@ -1512,7 +1567,7 @@ class TacticalHudController {
         const hpPct = Math.max(0, Math.round((ent.hp / ent.maxHp) * 100));
         const isCurrent = turnManager.getActiveEntity()?.id === ent.id;
         return `
-          <div class="tac-fighter-card ${isCurrent ? 'active' : ''}" style="background:${ent.color}">
+          <div class="tac-fighter-card ${isCurrent ? 'active' : ''}" data-kind="${ent.id === 'player' ? 'player' : ent.kind || 'entity'}" title="${ent.name} — ${ent.hp}/${ent.maxHp} PV" aria-label="${ent.name}, ${ent.hp} sur ${ent.maxHp} PV" style="background:${ent.color};${ent.id === 'player' ? 'box-shadow:inset 0 0 0 2px #3b82f6;' : ''}${!ent.alive ? 'opacity:.35;' : ''}">
             <div class="tac-fighter-hpbar" style="height:${hpPct}%"></div>
             ${ent.name.slice(0, 1).toUpperCase()}
           </div>
@@ -1577,7 +1632,7 @@ class TacticalHudController {
       </div>
       <div class="tac-stats-body">
         <div class="tac-stats-sidebar">
-          <div class="tac-hex-stat">❤️<br>${entity.hp}</div>
+          <div class="tac-hex-stat">❤️<br>${entity.maxHp}</div>
           <div class="tac-hex-stat">🌿<br>${s.force}</div>
           <div class="tac-hex-stat">🔥<br>${s.intelligence}</div>
           <div class="tac-hex-stat">💧<br>${s.chance}</div>
@@ -1594,9 +1649,9 @@ class TacticalHudController {
             </select>
           </div>
           <div class="tac-stats-2col">
-            <div class="tac-stat-row"><span>⭐ PA</span><strong>${entity.ap}</strong></div>
+            <div class="tac-stat-row"><span>⭐ PA</span><strong>${entity.maxAp}</strong></div>
             <div class="tac-stat-row"><span>💥 Critique</span><strong>${s.critique}</strong></div>
-            <div class="tac-stat-row"><span>💠 PM</span><strong>${entity.mp}</strong></div>
+            <div class="tac-stat-row"><span>💠 PM</span><strong>${entity.maxMp}</strong></div>
             <div class="tac-stat-row"><span>⚡ Puissance</span><strong>${s.puissance}</strong></div>
             <div class="tac-stat-row"><span>📖 Sagesse</span><strong>${s.sagesse || 0}</strong></div>
             <div class="tac-stat-row"><span>🎯 Portée</span><strong>${s.portee}</strong></div>
@@ -1819,8 +1874,12 @@ function makeEntity(type,{id,name,classId,col,row,color,stats,spriteUrl=null}){
   const e=new TacticalEntity({id,name,classId,team:T.team,col,row,color,spriteUrl,stats});
   e.ring=T.ring;e.kind=type;return e}
 function mkPlayer(col,row){const c=cdef(classId);return makeEntity('player',{id:'player',name:c.name,classId:c.id,col,row,color:c.color,stats:{...c.baseStats}})}
-function addEnt(kind){const n=ents.filter(e=>e.team===(kind==='poutch'?'enemy':'ally')).length+1;
-  if(kind==='poutch'){const c=n===1?{col:10,row:5}:freeCell('r');ents.push(makeEntity('poutch',{id:'poutch'+n,name:n===1?'Poutch Ingball':'Poutch '+n,classId:'poutch',col:c.col,row:c.row,spriteUrl:'data:image/webp;base64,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',color:'#e8a13a',stats:{...ZERO,vitalite:3000,pa:6,pm:0}}))}
+function addEnt(kind){
+  const count=ents.filter(e=>e.team===(kind==='poutch'?'enemy':'ally')).length;
+  if(kind==='ally'){log('Aucun allié supplémentaire autorisé.','system');return}
+  if(kind==='poutch'&&count>=8){log('8 Poutchs maximum.','system');return}
+  const n=count+1;
+  if(kind==='poutch'){const c=n===1?{col:10,row:5}:freeCell('r');if(!c){log('Plus de case libre pour un Poutch.','system');return}ents.push(makeEntity('poutch',{id:'poutch'+n,name:n===1?'Poutch Ingball':'Poutch '+n,classId:'poutch',col:c.col,row:c.row,spriteUrl:'data:image/webp;base64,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',color:'#e8a13a',stats:{...ZERO,vitalite:3000,pa:6,pm:0}}))}
   else{const c=freeCell('b');ents.push(makeEntity('ally',{id:'ally'+n,name:'Allié '+n,classId:'iop',col:c.col,row:c.row,color:'#6fbf5a',stats:{...ZERO,vitalite:1500,pa:6,pm:3,initiative:100}}))}}
 function init(){ents=[];vfx=new VfxManager();mgr=new CombatTurnManager(ents);dmgT=new DamageTracker();phase='placement';sel=null;armed=null;hover=null;busy=false;
   ents.push(mkPlayer(2,5));inv=new InventoryManager(player().stats);addEnt('poutch');
@@ -1835,20 +1894,143 @@ function paint(){const p=player();let preview=null;if(armed&&myTurn())preview=ge
     const e=at(x,y);if(e&&e.id===sel)c+=' sel';d.className=c})}
 function refresh(){paint();
   $('cm').textContent=ents.filter(e=>e.team==='enemy').length;$('ca').textContent=ents.filter(e=>e.team==='ally').length;
-  document.querySelectorAll('.stepper button').forEach(b=>{const t=b.dataset.k==='m'?'enemy':'ally',n=ents.filter(e=>e.team===t).length,d=+b.dataset.d;b.disabled=phase!=='placement'||(t==='enemy'?n+d<1||n+d>3:n+d<0||n+d>3)});
-  $('notice').textContent=phase==='placement'?'Clique une entité pour la sélectionner, puis une case de son camp (bleu : toi et tes alliés, rouge : le poutch), puis PRÊT pour démarrer.':phase==='ended'?'Combat terminé. Clique PRÊT pour rejouer.':myTurn()||busy?(armed?'Clique une case orange pour lancer le sort. Clic droit ou Échap pour annuler.':'Clique une case bleue pour te déplacer, ou choisis un sort (touches 1 à 9).'):'Tour de l’adversaire…';
+  document.querySelectorAll('.stepper button').forEach(b=>{const t=b.dataset.k==='m'?'enemy':'ally',n=ents.filter(e=>e.team===t).length,d=+b.dataset.d,max=t==='enemy'?8:0;b.disabled=phase!=='placement'||n+d<0||n+d>max});
+  $('notice').textContent=phase==='placement'?'Clique une entité pour la sélectionner, puis une case de son camp (bleu : toi, rouge : les poutchs), puis PRÊT pour démarrer.':phase==='ended'?'Combat terminé. Clique PRÊT pour rejouer.':myTurn()||busy?(armed?'Clique une case orange pour lancer le sort. Clic droit ou Échap pour annuler.':'Clique une case bleue pour te déplacer, ou choisis un sort (touches 1 à 9).'):'Tour de l’adversaire…';
   if(hud){hud.updateAll({entity:player(),turnManager:mgr,inventoryManager:inv,damageTracker:dmgT});const b=document.getElementById('hud-ready-btn');if(b){b.disabled=phase==='combat'&&!myTurn();if(phase==='ended'){b.textContent='REJOUER';b.dataset.phase='placement'}}}}
 function selectSpell(sp){if(!sp){armed=null;return refresh()}
   if(phase!=='combat'){log(sp.name+' : le combat n’a pas commencé.');hud.selectedSpellId=null;return refresh()}
   if(!myTurn()){log('Ce n’est pas ton tour.');hud.selectedSpellId=null;return refresh()}armed=sp;refresh()}
 function cancelSpell(){armed=null;if(hud)hud.selectedSpellId=null;refresh()}
+function rollRange(min,max){const a=Math.max(0,Number(min)||0),b=Math.max(a,Number(max)||a);return Math.floor(Math.random()*(b-a+1))+a}
+function bestElementFor(stats){const map={force:'terre',intelligence:'feu',chance:'eau',agilite:'air'};let best='neutre',value=-1;for(const [stat,element] of Object.entries(map)){const current=Number(stats?.[stat])||0;if(current>value){value=current;best=element}}return best}
+function effectTarget(effect,caster,primary,spell){
+  if(effect.effectId===293)return caster;
+  if(effect.type==='debuff'||effect.type==='state'||effect.type==='special')return primary||caster;
+  if(effect.type==='heal'||effect.type==='healPercent'||effect.type==='transfer')return primary&&primary.team===caster.team?primary:caster;
+  if(primary&&primary.team===caster.team)return primary;
+  return caster;
+}
+function applyStatChange(target,stat,amount){
+  if(!target||!amount)return;
+  if(stat==='vitalitePercent'){applyStatChange(target,'vitalite',Math.round(target.maxHp*amount/100));return}
+  if(stat==='vitalite'){const current=Number(target.stats.vitalite)||0;const next=Math.max(1,current+amount);const delta=next-current;target.stats.vitalite=next;target.maxHp=Math.max(1,target.maxHp+delta);target.hp=Math.max(0,Math.min(target.maxHp,target.hp+Math.max(0,delta)));return}
+  if(stat==='pa'||stat==='pm'){const current=Number(target.stats[stat])||0;const next=Math.max(0,current+amount);const delta=next-current;target.stats[stat]=next;const maxKey=stat==='pa'?'maxAp':'maxMp';target[maxKey]=Math.max(0,(target[maxKey]||0)+delta);target[stat]=Math.max(0,Math.min(target[maxKey],(target[stat]||0)+delta));return}
+  if(stat==='damage'){for(const key of ['dmgNeutre','dmgTerre','dmgFeu','dmgEau','dmgAir','dmgCritiques'])target.stats[key]=Math.max(0,(target.stats[key]||0)+amount);return}
+  target.stats[stat]=Math.max(0,(target.stats[stat]||0)+amount);
+}
+function moveEntity(entity,anchor,amount,toward){
+  if(!entity||!anchor||!entity.alive||!amount)return 0;
+  const dc=Math.sign(toward?anchor.col-entity.col:entity.col-anchor.col);
+  const dr=Math.sign(toward?anchor.row-entity.row:entity.row-anchor.row);
+  if(!dc&&!dr)return 0;
+  let moved=0;
+  for(let i=0;i<amount;i++){
+    const nc=entity.col+dc,nr=entity.row+dr;
+    if(!grid.isWalkable(nc,nr)||at(nc,nr,entity))break;
+    entity.col=nc;entity.row=nr;moved++;
+  }
+  return moved;
+}
+function applySpellEffects(spell,effects,caster,targetCell,hitCells,isCrit,criticalEffect){
+  const primary=at(targetCell.col,targetCell.row,caster);
+  const targets=hitCells.map(cell=>at(cell.col,cell.row,caster)).filter(Boolean);
+  let totalDamage=0,healOnDamage=0;
+  for(const effect of effects){
+    if(effect.type==='damage'||effect.type==='lifesteal'){
+      if(!effect.min&&!effect.max){log(caster.name+' lance '+spell.name+' (sort de soutien).','system');continue}
+      const list=(targets.length?targets:(primary?[primary]:[])).filter(target=>target.team!==caster.team&&target.alive);
+      if(!list.length){log(spell.name+' : aucune cible ennemie.','system');continue}
+      for(const target of list){
+        const element=effect.bestElement?bestElementFor(caster.stats):(effect.element||spell.element||'neutre');
+        const dmgSpell={...spell,baseDamage:[effect.min,effect.max],element,critDamage:null};
+        const result=calculateSpellDamage(dmgSpell,caster.stats,target.stats,grid.manhattanDistance(caster,target),isCrit,criticalEffect);
+        target.applyDamage(result.amount);
+        target.receiveHit('-'+result.amount+(result.isCrit?' !':''),ELEMENT_COLOR[element]||ELEMENT_COLOR.neutre);
+        dmgT.recordHit({turn:mgr.turnNumber,casterName:caster.name,targetName:target.name,spellName:spell.name,amount:result.amount,element,isCrit:result.isCrit});
+        log(target.name+' perd '+result.amount+' PV'+(result.isCrit?' (critique)':'')+'.','damage');
+        if(!target.alive)log(target.name+' est K.O.','system');
+        totalDamage+=result.amount;
+        if(effect.type==='lifesteal'){
+          const healed=caster.heal(result.amount);
+          if(healed>0){caster.receiveHit('+'+healed,'#6fbf5a');log(caster.name+' récupère '+healed+' PV.','heal')}
+        }
+      }
+      continue;
+    }
+    if(effect.type==='healOnDamage'){healOnDamage+=Number(effect.percent)||0;continue}
+    if(effect.type==='heal'||effect.type==='healPercent'||effect.type==='transfer'){
+      const target=effectTarget(effect,caster,primary,spell);
+      if(!target){log(spell.name+' : cible alliée requise pour le soin.','system');continue}
+      let amount=0;
+      if(effect.type==='heal'){
+        const element=effect.element||'neutre';
+        const stat=element==='feu'?caster.stats.intelligence:element==='terre'?caster.stats.force:element==='eau'?caster.stats.chance:element==='air'?caster.stats.agilite:caster.stats.intelligence;
+        amount=Math.round(rollRange(effect.min,effect.max)*(1+((stat||0)+(caster.stats.puissance||0))/100)+(caster.stats.soins||0));
+      }else if(effect.type==='healPercent')amount=Math.round(target.maxHp*(Number(effect.percent)||0)/100);
+      else amount=Math.round((primary?.maxHp||target.maxHp)*(Number(effect.percent)||0)/100);
+      const healed=target.heal(amount);
+      if(healed>0){target.receiveHit('+'+healed,'#6fbf5a');log(caster.name+' soigne '+target.name+' de '+healed+' PV.','heal')}
+      continue;
+    }
+    if(effect.type==='push'||effect.type==='attract'){
+      const list=(targets.length?targets:(primary?[primary]:[])).filter(target=>target.team!==caster.team&&target.alive);
+      for(const target of list){
+        const moved=moveEntity(target,caster,Number(effect.amount)||0,effect.type==='attract');
+        if(moved>0)log(target.name+' est '+(effect.type==='attract'?'attiré':'repoussé')+' de '+moved+' case(s).','system');
+      }
+      continue;
+    }
+    if(effect.type==='teleport'){
+      if(!primary){caster.col=targetCell.col;caster.row=targetCell.row;log(caster.name+' se téléporte.','system')}
+      continue;
+    }
+    if(effect.type==='swap'){
+      if(primary){const from={col:caster.col,row:caster.row};caster.col=primary.col;caster.row=primary.row;primary.col=from.col;primary.row=from.row;log(caster.name+' et '+primary.name+' échangent leurs positions.','system')}
+      continue;
+    }
+    if(effect.type==='advance'){
+      const moved=moveEntity(caster,targetCell,Number(effect.amount)||0,true);
+      if(moved>0)log(caster.name+' avance de '+moved+' case(s).','system');
+      continue;
+    }
+    if(effect.type==='shield'){
+      const target=effectTarget(effect,caster,primary,spell);
+      if(!target){log(spell.name+' : cible alliée requise pour le bouclier.','system');continue}
+      target.shield=(target.shield||0)+(Number(effect.amount)||0);
+      log(target.name+' gagne un bouclier de '+(Number(effect.amount)||0)+'.','system');
+      continue;
+    }
+    if(effect.type==='buff'||effect.type==='debuff'){
+      const target=effectTarget(effect,caster,primary,spell);
+      if(!target){log(spell.name+' : cible alliée requise pour '+(effect.label||effect.stat)+'.','system');continue}
+      const signed=(effect.type==='debuff'?-1:1)*(Number(effect.amount)||0);
+      applyStatChange(target,effect.stat,signed);
+      log(target.name+' '+(signed>=0?'gagne':'perd')+' '+Math.abs(signed)+' '+(effect.label||effect.stat)+'.','system');
+      continue;
+    }
+    if(effect.type==='state'){
+      const target=effectTarget(effect,caster,primary,spell)||caster;
+      log(target.name+' reçoit l’état '+(effect.state||'')+'.','system');
+      continue;
+    }
+    if(effect.type==='special')log(spell.name+' : '+(effect.description||'effet')+'.','system');
+  }
+  if(healOnDamage>0&&totalDamage>0){
+    const healed=caster.heal(Math.round(totalDamage*healOnDamage/100));
+    if(healed>0){caster.receiveHit('+'+healed,'#6fbf5a');log(caster.name+' récupère '+healed+' PV.','heal')}
+  }
+  return totalDamage;
+}
 function cast(target){const p=player(),sp=armed,chk=canCastSpell(sp,p,target,p.ap,grid,new Set(),p.stats.portee||0);if(!chk.ok){log(sp.name+' : '+chk.reason+'.');refresh();return}
-  p.ap-=sp.apCost;busy=true;const hit=getAffectedCells(sp,p,target,grid);log(p.name+' lance '+sp.name+'.');armed=null;hud.selectedSpellId=null;
-  p.triggerCast(target,grid,()=>{hit.forEach(c=>{vfx.spawn({type:sp.vfxType,col:c.col,row:c.row,screenPos:grid.gridToScreen(c.col,c.row),color:ELEMENT_COLOR[sp.element]});
-      const e=at(c.col,c.row,p);if(!e)return;const r=calculateSpellDamage(sp,p.stats,e.stats,grid.manhattanDistance(p,e));if(r.amount<=0){log(p.name+' lance '+sp.name+' (sort de soutien).','system');return}
-      e.applyDamage(r.amount);
-      e.receiveHit('-'+r.amount+(r.isCrit?' !':''),ELEMENT_COLOR[sp.element]);dmgT.recordHit({turn:mgr.turnNumber,casterName:p.name,targetName:e.name,spellName:sp.name,amount:r.amount,element:sp.element,isCrit:r.isCrit});
-      log(e.name+' perd '+r.amount+' PV'+(r.isCrit?' (critique)':'')+'.','damage');if(!e.alive)log(e.name+' est K.O.')});
+  p.ap-=sp.apCost;busy=true;const hit=getAffectedCells(sp,p,target,grid);
+  const baseCrit=Number.isFinite(Number(sp.baseCrit))?Number(sp.baseCrit):10;
+  const critRate=Math.min(1,Math.max(0,(baseCrit+(p.stats.critique||0))/100));
+  const isCrit=Math.random()<critRate;
+  const useCritical=isCrit&&Array.isArray(sp.criticalEffects)&&sp.criticalEffects.length>0;
+  const effects=useCritical?sp.criticalEffects:(Array.isArray(sp.effects)&&sp.effects.length?sp.effects:[{type:'damage',element:sp.element,min:sp.baseDamage?.[0]||0,max:sp.baseDamage?.[1]||0}]);
+  log(p.name+' lance '+sp.name+(isCrit?' (critique)':'')+'.');armed=null;hud.selectedSpellId=null;
+  p.triggerCast(target,grid,()=>{hit.forEach(c=>vfx.spawn({type:sp.vfxType,col:c.col,row:c.row,screenPos:grid.gridToScreen(c.col,c.row),color:ELEMENT_COLOR[sp.element]}));
+    applySpellEffects(sp,effects,p,target,hit,isCrit,useCritical);
     setTimeout(()=>{busy=false;checkEnd();refresh()},300);refresh()});refresh()}
 function checkEnd(){if(phase!=='combat')return;if(!ents.some(e=>e.team==='enemy'&&e.alive)){mgr.phase='ended';phase='ended';log('Victoire ! Tous les poutchs sont K.O.','system');armed=null}}
 function endTurn(){if(phase!=='combat'||!myTurn())return;armed=null;hud.selectedSpellId=null;log('Fin de ton tour.');advance()}
@@ -1895,6 +2077,11 @@ function drawEntity(e,pos){
   else{ctx.fillStyle=e.hitFlashTimer>0?'#fff':e.color;ctx.strokeStyle=e.id===sel?'#fff':'#000';ctx.lineWidth=e.id===sel?3:2;ctx.beginPath();ctx.arc(pos.x,cy,19,0,7);ctx.fill();ctx.stroke();
     ctx.fillStyle='#000';ctx.font='700 17px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.alive?e.name[0]:'✕',pos.x,cy+1)}
   if(e.id===sel&&img){const sz=e.kind==='poutch'?130:48;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(pos.x-sz/2-1,pos.y+9-sz,sz+2,sz+2)}
+  if(e.id==='player'||e.kind==='poutch'){
+    const badgeX=pos.x-20,badgeY=cy-24,badgeColor=e.id==='player'?'#3b82f6':'#ef4444';
+    ctx.fillStyle=badgeColor;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(badgeX,badgeY,8,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='700 9px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.id==='player'?'J':'P',badgeX,badgeY+1);
+  }
   if(active){ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.moveTo(pos.x-6,cy-44);ctx.lineTo(pos.x+6,cy-44);ctx.lineTo(pos.x,cy-37);ctx.fill()}
   const bY=(img&&e.kind==='poutch')?pos.y+10-130-4:cy-31;ctx.fillStyle='#000a';ctx.fillRect(pos.x-22,bY,44,6);
   ctx.fillStyle=e.team==='enemy'?'#ef4444':'#6fbf5a';ctx.fillRect(pos.x-21,bY+1,42*Math.max(0,e.hp)/e.maxHp,4);
@@ -1937,4 +2124,4 @@ document.addEventListener('click',e=>{
 hud=new TacticalHudController({root:document.body,classesCatalog:CLASSES,onSelectSpell:selectSpell,onToggleReady:()=>{if(phase==='placement')startFight();else if(phase==='ended')init()},onEndTurn:endTurn,onSelectClass:changeClass});
 hud.mount();buildGrid();init();fit();requestAnimationFrame(frame);
 
-</script><script src="/dofus-simulator-api.js?v=3"></script></body></html>
+</script><script src="/dofus-simulator-api.js?v=4"></script></body></html>

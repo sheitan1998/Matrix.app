@@ -189,7 +189,7 @@ export default function DofusSimulationPage({ onExit }) {
       <div className="fixed inset-0 z-[60] bg-[#07050c]" data-theme-modal>
         <iframe
           ref={iframeRef}
-          src="/dofus-simulator.html?v=3"
+          src="/dofus-simulator.html?v=4"
           title="Simulateur tactique Dofus"
           className="h-full w-full border-0"
           onLoad={sendSimulatorConfig}

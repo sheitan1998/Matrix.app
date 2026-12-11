@@ -62,6 +62,114 @@
     return null;
   }
 
+  const DAMAGE_IDS = new Set([91, 94, 96, 97, 98, 99, 100, 2822]);
+  const LIFESTEAL_IDS = new Set([91, 94]);
+  const HEAL_IDS = new Set([108, 2998, 2999, 3000]);
+  const HEAL_PERCENT_IDS = new Set([1109]);
+  const HEAL_ON_DAMAGE_IDS = new Set([2973]);
+  const TRANSFER_IDS = new Set([90]);
+  const PUSH_IDS = new Set([5]);
+  const ATTRACT_IDS = new Set([6]);
+  const TELEPORT_IDS = new Set([4]);
+  const SWAP_IDS = new Set([8]);
+  const ADVANCE_IDS = new Set([1042]);
+  const SHIELD_IDS = new Set([1020]);
+  const VITALITY_PERCENT_IDS = new Set([1078]);
+  const STAT_EFFECTS = {
+    111: { stat: 'pa', label: 'PA' },
+    128: { stat: 'pm', label: 'PM' },
+    117: { stat: 'portee', label: 'PO' },
+    112: { stat: 'damage', label: 'Dommages' },
+    138: { stat: 'puissance', label: 'Puissance' },
+    118: { stat: 'force', label: 'Force' },
+    126: { stat: 'intelligence', label: 'Intelligence' },
+    123: { stat: 'chance', label: 'Chance' },
+    119: { stat: 'agilite', label: 'Agilité' },
+    124: { stat: 'sagesse', label: 'Sagesse' },
+    125: { stat: 'vitalite', label: 'Vitalité' },
+    752: { stat: 'fuite', label: 'Fuite' },
+    414: { stat: 'dmgPoussee', label: 'Dommages Poussée' },
+    168: { stat: 'pa', label: 'PA', negative: true },
+    169: { stat: 'pm', label: 'PM', negative: true },
+    1080: { stat: 'pm', label: 'PM', negative: true },
+    186: { stat: 'puissance', label: 'Puissance', negative: true },
+    754: { stat: 'fuite', label: 'Fuite', negative: true },
+    163: { stat: 'esquivePm', label: 'Esquive PM', negative: true },
+    320: { stat: 'portee', label: 'PO', negative: true },
+    417: { stat: 'resPoussee', label: 'Résistance Poussée', negative: true },
+    776: { stat: 'erosion', label: 'Érosion', negative: true },
+    1163: { stat: 'damageTakenPct', label: 'Dommages subis', negative: true },
+    293: { stat: 'damage', label: 'Dommages de base' },
+  };
+
+  function effectRange(effect) {
+    const num = Number(effect?.diceNum) || 0;
+    const side = Number(effect?.diceSide) || 0;
+    const value = Number(effect?.value) || 0;
+    if (side > 0) return [Math.min(num, side), Math.max(num, side)];
+    if (num > 0) return [num, num];
+    if (value > 0) return [value, value];
+    return [0, 0];
+  }
+
+  function effectAmount(effect) {
+    return Math.max(0, Number(effect?.value) || Number(effect?.diceNum) || 0);
+  }
+
+  function zoneFromDescr(zone) {
+    const shape = Number(zone?.shape) || 0;
+    const param = Number(zone?.param1) || 0;
+    if (shape === 76) return { aoeShape: 'line', aoeRadius: Math.max(1, param) };
+    if (shape === 88) return { aoeShape: 'circle', aoeRadius: Math.max(1, param) };
+    if (shape === 67) return { aoeShape: 'circle', aoeRadius: Math.max(1, Math.min(3, Math.floor(param / 20) || 1)) };
+    if (shape === 80 || shape === 81 || shape === 84 || shape === 1) return { aoeShape: 'single', aoeRadius: 0 };
+    return param > 1 ? { aoeShape: 'circle', aoeRadius: Math.min(3, param) } : { aoeShape: 'single', aoeRadius: 0 };
+  }
+
+  function mapEffect(effect) {
+    const id = Number(effect?.effectId);
+    const element = ELEMENTS[effect?.effectElement] || elementFromDescription(effect?.description) || 'neutre';
+    const [min, max] = effectRange(effect);
+    const base = {
+      effectId: id,
+      description: String(effect?.description || ''),
+      duration: Number(effect?.duration) || 0,
+      element,
+    };
+    if (DAMAGE_IDS.has(id)) {
+      return {
+        ...base,
+        type: LIFESTEAL_IDS.has(id) ? 'lifesteal' : 'damage',
+        min: id === 2822 ? Math.max(1, Math.round((min + max) / 2)) : min,
+        max: id === 2822 ? Math.max(1, Math.round((min + max) / 2)) : max,
+        bestElement: id === 2822,
+      };
+    }
+    if (HEAL_IDS.has(id)) return { ...base, type: 'heal', min, max };
+    if (HEAL_PERCENT_IDS.has(id)) return { ...base, type: 'healPercent', percent: effectAmount(effect) };
+    if (HEAL_ON_DAMAGE_IDS.has(id)) return { ...base, type: 'healOnDamage', percent: effectAmount(effect) };
+    if (TRANSFER_IDS.has(id)) return { ...base, type: 'transfer', percent: effectAmount(effect) };
+    if (PUSH_IDS.has(id)) return { ...base, type: 'push', amount: effectAmount(effect) };
+    if (ATTRACT_IDS.has(id)) return { ...base, type: 'attract', amount: effectAmount(effect) };
+    if (TELEPORT_IDS.has(id)) return { ...base, type: 'teleport' };
+    if (SWAP_IDS.has(id)) return { ...base, type: 'swap' };
+    if (ADVANCE_IDS.has(id)) return { ...base, type: 'advance', amount: effectAmount(effect) };
+    if (SHIELD_IDS.has(id)) return { ...base, type: 'shield', amount: Math.max(1, effectAmount(effect)) };
+    if (VITALITY_PERCENT_IDS.has(id)) return { ...base, type: 'buff', stat: 'vitalitePercent', label: 'Vitalité', amount: effectAmount(effect) };
+    const stat = STAT_EFFECTS[id];
+    if (stat) {
+      return {
+        ...base,
+        type: stat.negative ? 'debuff' : 'buff',
+        stat: stat.stat,
+        label: stat.label,
+        amount: Math.max(1, effectAmount(effect)),
+      };
+    }
+    if (id === 950) return { ...base, type: 'state', state: Number(effect?.value) || 0 };
+    return { ...base, type: 'special' };
+  }
+
   function mapSpell(spell) {
     const levels = (spell?.levels || []).filter(
       (level) => Number.isFinite(Number(level?.apCost)) && Number.isFinite(Number(level?.range)),
@@ -72,25 +180,21 @@
     }
 
     const level = levels[levels.length - 1];
-    const effects = [...(level.effects || []), ...(level.criticalEffects || [])];
-    const candidates = effects
-      .map((effect) => {
-        const damage = parseDamage(effect);
-        if (!damage) return null;
-        return {
-          damage,
-          element: ELEMENTS[effect.effectElement] || elementFromDescription(effect.description) || 'neutre',
-        };
-      })
-      .filter(Boolean)
-      .sort((left, right) => right.damage[0] + right.damage[1] - (left.damage[0] + left.damage[1]));
+    const normalEffects = (level.effects || []).map(mapEffect);
+    const criticalEffects = (level.criticalEffects || []).map(mapEffect);
+    const damageEffects = normalEffects.filter((effect) => effect.type === 'damage' || effect.type === 'lifesteal');
+    const criticalDamageEffects = criticalEffects.filter((effect) => effect.type === 'damage' || effect.type === 'lifesteal');
+    const best = damageEffects.sort((left, right) => right.min + right.max - (left.min + left.max))[0] || null;
+    const bestCritical = criticalDamageEffects.sort((left, right) => right.min + right.max - (left.min + left.max))[0] || null;
+    const firstHeal = normalEffects.find((effect) => effect.type === 'heal' || effect.type === 'healPercent');
+    const zones = [...(level.effects || []), ...(level.criticalEffects || [])].map((effect) => zoneFromDescr(effect.zoneDescr));
+    const zone = zones.sort((left, right) => (right.aoeRadius || 0) - (left.aoeRadius || 0))[0] || { aoeShape: 'single', aoeRadius: 0 };
 
     const rawMinRange = Math.max(0, Number(level.minRange) || 0);
     const rawMaxRange = Math.max(rawMinRange, Number(level.range) || rawMinRange);
     const minRange = Math.max(0, rawMinRange);
     const maxRange = Math.max(minRange, rawMaxRange);
-    const best = candidates[0] || null;
-    const element = best ? best.element : 'neutre';
+    const element = best?.element || firstHeal?.element || 'neutre';
     const elementIcon = typeof _EL !== 'undefined' && _EL[element] ? _EL[element] : null;
     const icon = spell.img
       ? `<img class="elico" alt="" src="${spell.img}">`
@@ -108,13 +212,17 @@
       modifiableRange: !!level.rangeCanBeBoosted,
       requiresLoS: level.castTestLos !== false,
       lineOnly: !!level.castInLine,
-      aoeShape: 'single',
-      aoeRadius: 0,
+      aoeShape: zone.aoeShape,
+      aoeRadius: zone.aoeRadius,
       element,
-      baseDamage: best ? best.damage : [0, 0],
+      baseDamage: best ? [best.min, best.max] : [0, 0],
+      critDamage: bestCritical ? [bestCritical.min, bestCritical.max] : null,
+      baseCrit: Math.max(0, Number(level.criticalHitProbability) || 0),
       vfxType: VFX[element] || 'explosion',
       icon,
-      support: !best,
+      support: damageEffects.length === 0,
+      effects: normalEffects,
+      criticalEffects,
     };
   }
 
@@ -157,7 +265,7 @@
       const data = await response.json();
       if (token !== hydrationToken) return;
       const mapped = mapSpells(data.spells);
-      if (!mapped.length) throw new Error('Aucun sort de dégâts exploitable');
+      if (!mapped.length) throw new Error('Aucun sort exploitable');
       const classDef = CATALOG.classes.find((entry) => entry.id === id);
       if (!classDef) return;
       classDef.spells = mergeWithLocalSpells(id, mapped);
@@ -229,24 +337,35 @@
       intelligence: Math.max(0, statNumber(base.intelligence) + statNumber(totals.intelligence)),
       chance: Math.max(0, statNumber(base.chance) + statNumber(totals.chance)),
       agilite: Math.max(0, statNumber(base.agilite) + statNumber(totals.agility)),
-      initiative: Math.max(0, 500 + statNumber(totals.initiative)),
-      invocation: Math.max(0, statNumber(totals.summons)),
-      dmgNeutre: flatDamage + statNumber(totals.neutralDamage),
-      dmgTerre: flatDamage + statNumber(totals.earthDamage),
-      dmgFeu: flatDamage + statNumber(totals.fireDamage),
-      dmgEau: flatDamage + statNumber(totals.waterDamage),
-      dmgAir: flatDamage + statNumber(totals.airDamage),
-      dmgCritiques: statNumber(totals.criticalDamage),
-      resPctNeutre: statNumber(totals.neutralPercent),
-      resPctTerre: statNumber(totals.earthPercent),
-      resPctFeu: statNumber(totals.firePercent),
-      resPctEau: statNumber(totals.waterPercent),
-      resPctAir: statNumber(totals.airPercent),
-      resNeutre: statNumber(totals.neutralResistance),
-      resTerre: statNumber(totals.earthResistance),
-      resFeu: statNumber(totals.fireResistance),
-      resEau: statNumber(totals.waterResistance),
-      resAir: statNumber(totals.airResistance),
+      initiative: Math.max(0, statNumber(base.initiative, 500) + statNumber(totals.initiative)),
+      invocation: Math.max(0, statNumber(base.invocation) + statNumber(totals.summons)),
+      dmgNeutre: statNumber(base.dmgNeutre) + flatDamage + statNumber(totals.neutralDamage),
+      dmgTerre: statNumber(base.dmgTerre) + flatDamage + statNumber(totals.earthDamage),
+      dmgFeu: statNumber(base.dmgFeu) + flatDamage + statNumber(totals.fireDamage),
+      dmgEau: statNumber(base.dmgEau) + flatDamage + statNumber(totals.waterDamage),
+      dmgAir: statNumber(base.dmgAir) + flatDamage + statNumber(totals.airDamage),
+      dmgCritiques: statNumber(base.dmgCritiques) + statNumber(totals.criticalDamage),
+      dmgSortsPct: statNumber(base.dmgSortsPct) + statNumber(totals.dmgSortsPct),
+      dmgMeleePct: statNumber(base.dmgMeleePct) + statNumber(totals.dmgMeleePct),
+      dmgDistancePct: statNumber(base.dmgDistancePct) + statNumber(totals.dmgDistancePct),
+      dmgPoussee: statNumber(base.dmgPoussee) + statNumber(totals.dmgPoussee),
+      soins: statNumber(base.soins) + statNumber(totals.soins),
+      tacle: statNumber(base.tacle) + statNumber(totals.tacle),
+      fuite: statNumber(base.fuite) + statNumber(totals.fuite),
+      retraitPa: statNumber(base.retraitPa) + statNumber(totals.retraitPa),
+      retraitPm: statNumber(base.retraitPm) + statNumber(totals.retraitPm),
+      esquivePa: statNumber(base.esquivePa) + statNumber(totals.esquivePa),
+      esquivePm: statNumber(base.esquivePm) + statNumber(totals.esquivePm),
+      resPctNeutre: statNumber(base.resPctNeutre) + statNumber(totals.neutralPercent),
+      resPctTerre: statNumber(base.resPctTerre) + statNumber(totals.earthPercent),
+      resPctFeu: statNumber(base.resPctFeu) + statNumber(totals.firePercent),
+      resPctEau: statNumber(base.resPctEau) + statNumber(totals.waterPercent),
+      resPctAir: statNumber(base.resPctAir) + statNumber(totals.airPercent),
+      resNeutre: statNumber(base.resNeutre) + statNumber(totals.neutralResistance),
+      resTerre: statNumber(base.resTerre) + statNumber(totals.earthResistance),
+      resFeu: statNumber(base.resFeu) + statNumber(totals.fireResistance),
+      resEau: statNumber(base.resEau) + statNumber(totals.waterResistance),
+      resAir: statNumber(base.resAir) + statNumber(totals.airResistance),
     };
   }
 
@@ -348,7 +467,7 @@
     const stats = window.__matrixDofusStats;
     const items = Array.isArray(window.__matrixDofusItems) ? window.__matrixDofusItems.filter(Boolean).length : 0;
     const spells = classDef?.spells?.length || 0;
-    const summary = { classe: classDef.name, equipements: items, pv: stats.vitalite, pa: stats.pa, pm: stats.pm, sorts: spells };
+    const summary = { classe: classDef.name, equipements: items, pv: stats.vitalite, pa: stats.pa, pm: stats.pm, po: stats.portee, sorts: spells };
     window.__matrixDofusDebug = summary;
     console.info('[Simulateur Dofus] Liaison configurée', summary);
     let el = document.getElementById('matrix-dofus-debug');
@@ -358,8 +477,8 @@
       document.body.appendChild(el);
     }
     el.style.cssText = 'position:fixed;top:52px;left:16px;z-index:45;max-width:calc(100vw - 32px);padding:5px 10px;border:1px solid rgba(217,119,6,.65);border-radius:8px;background:rgba(24,24,27,.94);color:#f4f4f5;font:11px/1.5 system-ui,sans-serif;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(0,0,0,.35)';
-    el.textContent = `⚙ ${classDef.name} · ${items} équip. · ${stats.vitalite} PV · ${stats.pa} PA · ${stats.pm} PM · ${spells} sorts`;
-    el.title = `Classe ${classDef.name} · ${items} équipements · ${stats.vitalite} PV max · ${stats.pa} PA · ${stats.pm} PM · ${spells} sorts chargés`;
+    el.textContent = `⚙ ${classDef.name} · ${items} équip. · ${stats.vitalite} PV · ${stats.pa} PA · ${stats.pm} PM · ${stats.portee} PO · ${spells} sorts`;
+    el.title = `Classe ${classDef.name} · ${items} équipements · ${stats.vitalite} PV max · ${stats.pa} PA · ${stats.pm} PM · ${stats.portee} PO · ${spells} sorts chargés`;
   }
 
   function configSignature(config) {
