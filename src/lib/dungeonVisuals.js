@@ -21,4 +21,4 @@ export const DROP_IMAGES = {
 };
 
 export const DATA_NOTE =
-  "Les 105 donjons, leurs salles et leurs taux sont fournis dans dungeonsData.js. Les résultats sont recalculés par simulateDungeon() à chaque changement de team ou de runs.";
+  "Les fiches, niveaux et portraits viennent de DofusDB. Les tables de drops disponibles sont recalculées par simulateDungeon() à chaque changement de team ou de runs.";

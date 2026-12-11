@@ -1,0 +1,152 @@
+{
+  "name": "DofusDungeon",
+  "type": "object",
+  "properties": {
+    "dungeon_id": {
+      "type": "number",
+      "description": "Identifiant officiel du donjon DofusDB (negatif pour les fiches legacy absentes de DofusDB)"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Slug unique utilise par les liens et les tables de drops existantes"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nom officiel name.fr du donjon"
+    },
+    "min_level": {
+      "type": "number",
+      "default": 0,
+      "description": "Niveau minimum officiel"
+    },
+    "optimal_level": {
+      "type": "number",
+      "default": 0,
+      "description": "Niveau optimal officiel (utilise pour la tranche et l'affichage)"
+    },
+    "level_bracket": {
+      "type": "string",
+      "enum": [
+        "1-50",
+        "51-100",
+        "101-150",
+        "151-199",
+        "200+"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple",
+        "yellow",
+        "red"
+      ],
+      "default": "1-50",
+      "description": "Tranche de niveau affichee"
+    },
+    "subarea_id": {
+      "type": "number",
+      "default": 0
+    },
+    "subarea_name": {
+      "type": "string",
+      "description": "Nom officiel de la sous-zone"
+    },
+    "boss_id": {
+      "type": "number",
+      "default": 0,
+      "description": "Identifiant DofusDB du gardien principal (0 pour une expedition sans gardien)"
+    },
+    "boss_name": {
+      "type": "string",
+      "description": "Nom officiel du gardien principal, ou Expedition"
+    },
+    "boss_image_url": {
+      "type": "string",
+      "description": "URL DofusDB exacte du portrait affiche"
+    },
+    "monster_ids": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "default": [],
+      "description": "Monstres officiels du donjon"
+    },
+    "boss_drops": {
+      "type": "array",
+      "default": [],
+      "description": "Drops officiels du gardien DofusDB pour les fiches sans table locale",
+      "items": {
+        "type": "object",
+        "properties": {
+          "object_id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "img": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "number"
+          },
+          "rarity": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "is_expedition": {
+      "type": "boolean",
+      "default": false,
+      "description": "Variante Expedition DofusDB sans gardien"
+    },
+    "is_legacy": {
+      "type": "boolean",
+      "default": false,
+      "description": "Fiche conservee absente de DofusDB"
+    },
+    "has_drop_data": {
+      "type": "boolean",
+      "default": false,
+      "description": "Une table de drops locale existe pour ce slug"
+    },
+    "source": {
+      "type": "string",
+      "default": "dofusdb",
+      "description": "Origine de la fiche et du portrait"
+    },
+    "synced_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "dungeon_id",
+    "slug",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

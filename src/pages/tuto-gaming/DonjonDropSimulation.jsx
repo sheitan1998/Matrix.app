@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { dungeonsData, simulateDungeon } from "@/lib/dungeonsData";
+import useDofusDungeons from "@/hooks/useDofusDungeons";
 import DungeonCatalogue from "@/components/tuto-gaming/donjon-drop/DungeonCatalogue";
 import DungeonDetail from "@/components/tuto-gaming/donjon-drop/DungeonDetail";
 
@@ -30,53 +30,55 @@ export default function DonjonDropSimulation() {
     ...DEFAULT_SETTINGS,
     members: createMembers(),
   });
-  const [bossVisuals, setBossVisuals] = useState({});
+  const { data: officialDungeons = [], isLoading, isError } = useDofusDungeons();
+  const [deepLinkDone, setDeepLinkDone] = useState(false);
+
+  const dungeons = useMemo(() => {
+    const staticById = new Map(DUNGEONS_DATA.map((dungeon) => [dungeon.id, dungeon]));
+
+    return officialDungeons.map((record) => {
+      const base = staticById.get(record.slug);
+      if (!base) {
+        return {
+          ...record,
+          id: record.slug,
+          rooms: [],
+          roomsCount: 0,
+          hasDropData: false,
+        };
+      }
+
+      return {
+        ...base,
+        ...record,
+        id: record.slug,
+        name: record.name || base.name,
+        boss: record.bossName || base.boss,
+        bossName: record.bossName || base.boss,
+        image: record.image || base.image,
+        level: record.level || base.level,
+        levelBracket: record.levelBracket || base.levelBracket,
+        zone: record.zone || base.zone,
+        rooms: base.rooms || [],
+        roomsCount: base.roomsCount || 0,
+        hasDropData: record.hasDropData || Boolean(base.rooms?.length),
+      };
+    });
+  }, [officialDungeons]);
 
   useEffect(() => {
-    let active = true;
+    if (deepLinkDone || isLoading || !dungeons.length) return;
 
-    async function loadBossVisuals() {
-      try {
-        const readItems = (value) => (Array.isArray(value) ? value : value?.items || []);
-        let page = await base44.entities.DungeonBossVisual.list({ limit: 50 });
-        const records = [...readItems(page)];
-        while (!Array.isArray(page) && page?.has_more && page?.next_cursor) {
-          page = await base44.entities.DungeonBossVisual.list({
-            limit: 50,
-            cursor: page.next_cursor,
-          });
-          records.push(...readItems(page));
-        }
-        if (!active) return;
-        setBossVisuals(
-          Object.fromEntries(records.map((record) => [record.dungeon_id, record]))
-        );
-      } catch {
-        if (active) setBossVisuals({});
+    const slug = new URLSearchParams(window.location.search).get("dungeon");
+    if (slug) {
+      const target = dungeons.find((dungeon) => dungeon.slug === slug || dungeon.id === slug);
+      if (target) {
+        setSelectedDungeonId(target.id);
+        setView("detail");
       }
     }
-
-    loadBossVisuals();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const dungeons = useMemo(
-    () =>
-      DUNGEONS_DATA.map((dungeon) => {
-        const visual = bossVisuals[dungeon.id];
-        if (!visual) return dungeon;
-        return {
-          ...dungeon,
-          image: visual.image_url || dungeon.image,
-          bossName: visual.boss_name || dungeon.boss,
-          monsterId: visual.monster_id || dungeon.monsterId,
-          dofusDungeonId: visual.dofus_dungeon_id || dungeon.dofusDungeonId,
-        };
-      }),
-    [bossVisuals]
-  );
+    setDeepLinkDone(true);
+  }, [dungeons, isLoading, deepLinkDone]);
 
   const selectedDungeon =
     dungeons.find((dungeon) => dungeon.id === selectedDungeonId) || null;
@@ -172,6 +174,8 @@ export default function DonjonDropSimulation() {
             onOpen={openDungeon}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            loading={isLoading}
+            error={isError}
           />
         )}
       </div>

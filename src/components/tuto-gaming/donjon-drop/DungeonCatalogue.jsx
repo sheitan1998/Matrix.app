@@ -1,5 +1,5 @@
 import React from "react";
-import { Search } from "lucide-react";
+import { AlertTriangle, Loader2, Search } from "lucide-react";
 import { LEVEL_BRACKET_OPTIONS } from "@/lib/dungeonVisuals";
 import DungeonCard from "@/components/tuto-gaming/donjon-drop/DungeonCard";
 
@@ -13,6 +13,8 @@ export default function DungeonCatalogue({
   onOpen,
   favorites,
   onToggleFavorite,
+  loading = false,
+  error = false,
 }) {
   const reset = () => {
     onBracketChange("all");
@@ -28,7 +30,7 @@ export default function DungeonCatalogue({
         Combien de runs prévoir ?
       </h1>
       <p className="mt-1 text-[12px] text-[#a89b86]">
-        {total} donjons simulables. Choisis ta cible.
+        {total} fiches référencées. Choisis ta cible.
       </p>
 
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -74,7 +76,21 @@ export default function DungeonCatalogue({
         </div>
       </div>
 
-      {dungeons.length ? (
+      {loading && (
+        <p role="status" className="mt-5 flex items-center gap-2 text-[12px] text-[#a89b86]">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Chargement des donjons DofusDB…
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-5 flex items-center gap-2 text-[12px] text-red-400">
+          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          Impossible de charger le catalogue des donjons.
+        </p>
+      )}
+
+      {!loading && !error && (dungeons.length ? (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {dungeons.map((current) => (
             <DungeonCard
@@ -102,7 +118,7 @@ export default function DungeonCatalogue({
             Réinitialiser les filtres
           </button>
         </div>
-      )}
+      ))}
     </div>
   );
 }

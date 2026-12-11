@@ -5,6 +5,7 @@ import { getDungeonResourceCount } from "@/lib/dungeonSimulationView";
 
 export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorite }) {
   const resourceCount = getDungeonResourceCount(dungeon);
+  const hasDrops = dungeon.hasDropData !== false;
 
   return (
     <article
@@ -39,26 +40,30 @@ export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorit
         </p>
         <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#8d806c]">
           <MoreHorizontal className="h-3.5 w-3.5 text-[#c9a24a]" aria-hidden="true" />
-          {resourceCount} ressource{resourceCount > 1 ? "s" : ""}
+          {hasDrops
+            ? `${resourceCount} ressource${resourceCount > 1 ? "s" : ""}`
+            : "Fiche officielle DofusDB"}
         </p>
 
         <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
           <button
             type="button"
             onClick={() => onOpen(dungeon, "simulate")}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#e8a020] px-2 text-[11px] font-black text-[#1a1206] transition-colors hover:bg-[#f0b44a]"
+            className={`flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#e8a020] px-2 text-[11px] font-black text-[#1a1206] transition-colors hover:bg-[#f0b44a] ${hasDrops ? "" : "col-span-2"}`}
           >
             <Dices className="h-3.5 w-3.5" aria-hidden="true" />
-            Simuler
+            {hasDrops ? "Simuler" : "Voir la fiche"}
           </button>
-          <button
-            type="button"
-            onClick={() => onOpen(dungeon, "farm")}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#4a3a1a] px-2 text-[11px] font-semibold text-[#d8c9b0] transition-colors hover:border-[#5a431c] hover:bg-[#1b1409]"
-          >
-            <Pickaxe className="h-3.5 w-3.5" aria-hidden="true" />
-            Farmer
-          </button>
+          {hasDrops && (
+            <button
+              type="button"
+              onClick={() => onOpen(dungeon, "farm")}
+              className="flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#4a3a1a] px-2 text-[11px] font-semibold text-[#d8c9b0] transition-colors hover:border-[#5a431c] hover:bg-[#1b1409]"
+            >
+              <Pickaxe className="h-3.5 w-3.5" aria-hidden="true" />
+              Farmer
+            </button>
+          )}
         </div>
       </div>
     </article>
