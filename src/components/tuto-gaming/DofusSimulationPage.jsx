@@ -121,6 +121,8 @@ export default function DofusSimulationPage({ onExit }) {
     breedId: breed?.id ?? null,
     breedName: breed?.name || '',
     level: SIMULATOR_LEVEL,
+    spriteUrl: breed?.artworkDataUrl || null,
+    spriteCrop: breed?.variants?.find((value) => value.id === avatar.variant)?.crop || 'left',
     totals,
     spells,
     items: Object.entries(equipment).map(([slot, item]) => ({
@@ -129,7 +131,7 @@ export default function DofusSimulationPage({ onExit }) {
       name: item?.name || '',
       img: item?.img || null,
     })),
-  }), [breed, totals, equipment, spells]);
+  }), [breed, avatar, totals, equipment, spells]);
   const combatConfigRef = useRef(combatConfig);
   combatConfigRef.current = combatConfig;
 
@@ -189,7 +191,7 @@ export default function DofusSimulationPage({ onExit }) {
       <div className="fixed inset-0 z-[60] bg-[#07050c]" data-theme-modal>
         <iframe
           ref={iframeRef}
-          src="/dofus-simulator.html?v=4"
+          src="/dofus-simulator.html?v=5"
           title="Simulateur tactique Dofus"
           className="h-full w-full border-0"
           onLoad={sendSimulatorConfig}

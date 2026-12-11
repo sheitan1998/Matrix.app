@@ -74,6 +74,7 @@
   const SWAP_IDS = new Set([8]);
   const ADVANCE_IDS = new Set([1042]);
   const SHIELD_IDS = new Set([1020]);
+  const SUMMON_IDS = new Set([181, 405, 2796]);
   const VITALITY_PERCENT_IDS = new Set([1078]);
   const STAT_EFFECTS = {
     111: { stat: 'pa', label: 'PA' },
@@ -155,6 +156,14 @@
     if (SWAP_IDS.has(id)) return { ...base, type: 'swap' };
     if (ADVANCE_IDS.has(id)) return { ...base, type: 'advance', amount: effectAmount(effect) };
     if (SHIELD_IDS.has(id)) return { ...base, type: 'shield', amount: Math.max(1, effectAmount(effect)) };
+    if (SUMMON_IDS.has(id) || /invoque|invocation/i.test(String(effect?.description || ''))) {
+      return {
+        ...base,
+        type: 'summon',
+        amount: 1,
+        summonName: /arbre/i.test(String(effect?.description || '')) ? 'Arbre' : null,
+      };
+    }
     if (VITALITY_PERCENT_IDS.has(id)) return { ...base, type: 'buff', stat: 'vitalitePercent', label: 'Vitalité', amount: effectAmount(effect) };
     const stat = STAT_EFFECTS[id];
     if (stat) {
@@ -393,6 +402,10 @@
       const classDef = cdef(classId);
       const configured = window.__matrixDofusStats;
       const stats = configured ? { ...classDef.baseStats, ...configured } : { ...classDef.baseStats };
+      const breedId = BREED_IDS[classDef.id];
+      const spriteUrl = window.__matrixDofusSprite || (breedId
+        ? `https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/unity/breeds/assets/breeds/sprite${breedId}.png`
+        : null);
       return makeEntity('player', {
         id: 'player',
         name: classDef.name,
@@ -400,6 +413,8 @@
         col,
         row,
         color: classDef.color,
+        spriteUrl,
+        spriteCrop: window.__matrixDofusSpriteCrop || 'left',
         stats,
       });
     };
@@ -485,6 +500,8 @@
     return JSON.stringify({
       breedId: config?.breedId,
       level: config?.level,
+      hasSprite: Boolean(config?.spriteUrl),
+      spriteCrop: config?.spriteCrop || null,
       totals: config?.totals || {},
       items: (config?.items || []).map((item) => [item?.slot, item?.id]),
       spells: (config?.spells || []).map((spell) => spell?.id),
@@ -497,6 +514,8 @@
     if (signature === lastConfigKey) return;
     lastConfigKey = signature;
     const id = classIdFromConfig(config);
+    window.__matrixDofusSprite = config.spriteUrl || null;
+    window.__matrixDofusSpriteCrop = config.spriteCrop || 'left';
     window.__matrixDofusStats = buildConfiguredStats(config, id);
     window.__matrixDofusItems = Array.isArray(config.items) ? config.items : [];
     classId = id;
