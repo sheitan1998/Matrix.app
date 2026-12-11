@@ -228,6 +228,7 @@ const AuthenticatedApp = () => {
           <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
           <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
           <Route path="/dofus/donjon-drop" element={<DonjonDropSimulation />} />
+          <Route path="/dofus/donjon-drop/:slug/simuler" element={<DonjonDropSimulation />} />
           <Route path="/dofus/donjon-drop/:slug" element={<DonjonDropSimulation />} />
           <Route path="/dofus/simulateur" element={<Navigate to="/dofus?tab=simulation" replace />} />
           <Route path="/rocket-league" element={<RocketLeague />} />

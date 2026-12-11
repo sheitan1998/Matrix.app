@@ -287,6 +287,12 @@ function resolveDynamic(parts) {
   }
   if (parts[0] === "dofus" && parts[1] === "donjon-drop" && parts[2]) {
     const name = titleize(parts[2]);
+    if (parts[3] === "simuler") {
+      return {
+        title: `Simulateur de drops — ${name} | Matrix Hub`,
+        description: `Simulez les drops du donjon ${name} sur Matrix Hub : prospection, runs, ressources DofusDB et probabilités par salle.`,
+      };
+    }
     return {
       title: `${name} — drops et simulateur Dofus | Matrix Hub`,
       description: `Fiche du donjon ${name} sur Matrix Hub : gardien officiel, ressources DofusDB, taux de drop et simulateur de runs personnalisé.`,

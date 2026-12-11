@@ -3,7 +3,7 @@ import DungeonHeader from "@/components/tuto-gaming/donjon-drop/DungeonHeader";
 import TeamPanel from "@/components/tuto-gaming/donjon-drop/TeamPanel";
 import DropResults from "@/components/tuto-gaming/donjon-drop/DropResults";
 
-export default function DungeonDetail({
+export default function DungeonSimulation({
   dungeon,
   settings,
   simulation,
@@ -11,7 +11,7 @@ export default function DungeonDetail({
   onSettingsChange,
   onBack,
 }) {
-  const simulate = () => {
+  const scrollToResults = () => {
     document.getElementById("drop-results")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -20,7 +20,7 @@ export default function DungeonDetail({
 
   return (
     <div>
-      <DungeonHeader dungeon={dungeon} onBack={onBack} onSimulate={simulate} />
+      <DungeonHeader dungeon={dungeon} onBack={onBack} onSimulate={scrollToResults} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <TeamPanel
           settings={settings}

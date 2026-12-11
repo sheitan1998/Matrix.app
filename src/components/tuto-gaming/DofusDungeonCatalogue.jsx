@@ -36,7 +36,7 @@ export default function DofusDungeonCatalogue() {
         </p>
         <h2 className="mt-1 text-2xl font-black">Tous les donjons Dofus</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {data.length} fiches, dont {data.filter((dungeon) => !dungeon.isLegacy).length} officielles DofusDB et {data.filter((dungeon) => dungeon.isLegacy).length} legacy conservées, avec leur portrait officiel et, quand il existe, leur gardien. Chaque fiche ouvre son simulateur dédié.
+          {data.length} fiches, dont {data.filter((dungeon) => !dungeon.isLegacy).length} officielles DofusDB et {data.filter((dungeon) => dungeon.isLegacy).length} legacy conservées, avec leur portrait officiel et, quand il existe, leur gardien. Chaque carte ouvre sa fiche dédiée ; le bouton Simuler lance le simulateur de ce donjon.
         </p>
 
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">

@@ -38,9 +38,11 @@ export default function DungeonArtwork({ dungeon, className = "" }) {
           style={{ filter: "drop-shadow(0 0 18px rgba(240,180,74,0.28))" }}
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[#7f735f]">
+        <div
+          className="flex h-full w-full items-center justify-center text-[#7f735f]"
+          aria-label={`Portrait de ${bossName} indisponible`}
+        >
           <ImageOff className="h-8 w-8" aria-hidden="true" />
-          <span className="text-[9px] font-semibold">Visuel officiel indisponible</span>
         </div>
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14100a] via-[#14100a]/10 to-transparent" />

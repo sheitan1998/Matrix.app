@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { dungeonsData, simulateDungeon } from "@/lib/dungeonsData";
 import useDofusDungeons from "@/hooks/useDofusDungeons";
-import DungeonCatalogue from "@/components/tuto-gaming/donjon-drop/DungeonCatalogue";
-import DungeonDetail from "@/components/tuto-gaming/donjon-drop/DungeonDetail";
+import DofusDungeonCatalogue from "@/components/tuto-gaming/DofusDungeonCatalogue";
+import DungeonFiche from "@/components/tuto-gaming/donjon-drop/DungeonFiche";
+import DungeonSimulation from "@/components/tuto-gaming/donjon-drop/DungeonSimulation";
 
 const DUNGEONS_DATA = dungeonsData.dungeons;
 const DEFAULT_SETTINGS = dungeonsData.meta.defaultSettings;
@@ -24,8 +25,6 @@ export default function DonjonDropSimulation() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [search, setSearch] = useState("");
-  const [bracket, setBracket] = useState("all");
   const [settings, setSettings] = useState({
     ...DEFAULT_SETTINGS,
     members: createMembers(),
@@ -94,10 +93,10 @@ export default function DonjonDropSimulation() {
         return {
           ...record,
           id: record.slug,
-          image: record.bossImageUrl || "",
+          image: record.image || "",
           rooms: generatedRooms,
           roomsCount: generatedRooms.length,
-          hasDropData: generatedRooms.length > 0,
+          hasDropData: generatedRooms.length > 0 || record.isLegacy,
         };
       }
 
@@ -131,7 +130,7 @@ export default function DonjonDropSimulation() {
         name: record.name || base.name,
         boss: record.bossName || base.boss,
         bossName: record.bossName || base.boss,
-        image: record.bossImageUrl || base.image,
+        image: record.image || base.image,
         level: record.level || base.level,
         levelBracket: record.levelBracket || base.levelBracket,
         zone: record.zone || base.zone,
@@ -151,11 +150,12 @@ export default function DonjonDropSimulation() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [slug]);
+  }, [location.pathname]);
 
   const selectedDungeon = slug
     ? dungeons.find((dungeon) => dungeon.slug === slug) || null
     : null;
+  const isSimulation = location.pathname.replace(/\/+$/, "").endsWith("/simuler");
 
   const simulation = useMemo(() => {
     if (!selectedDungeon) return null;
@@ -190,31 +190,14 @@ export default function DonjonDropSimulation() {
 
   const effectivePp = simulation?.effectivePp ?? settings.prospecting;
 
-  const filteredDungeons = useMemo(() => {
-    const query = normalize(search.trim());
-    return dungeons.filter((dungeon) => {
-      const bracketMatch = bracket === "all" || dungeon.levelBracket === bracket;
-      const searchMatch =
-        !query ||
-        normalize(dungeon.name).includes(query) ||
-        normalize(dungeon.bossName || dungeon.boss).includes(query);
-      return bracketMatch && searchMatch;
-    }).sort(
-      (left, right) =>
-        left.level - right.level || left.name.localeCompare(right.name, "fr")
-    );
-  }, [bracket, search, dungeons]);
-
-  const openDungeon = useCallback(
-    (dungeon) => {
-      navigate(`/dofus/donjon-drop/${encodeURIComponent(dungeon.slug)}`);
-    },
-    [navigate]
-  );
-
   const backToCatalogue = useCallback(() => {
     navigate("/dofus/donjon-drop");
   }, [navigate]);
+
+  const openSimulation = useCallback(() => {
+    if (!selectedDungeon) return;
+    navigate(`/dofus/donjon-drop/${encodeURIComponent(selectedDungeon.slug)}/simuler`);
+  }, [navigate, selectedDungeon]);
 
   return (
     <main
@@ -226,14 +209,42 @@ export default function DonjonDropSimulation() {
         color: "#f3ead8",
       }}
     >
-      <div className="mx-auto max-w-5xl px-4 py-6 pb-24 sm:px-6 sm:pb-6 lg:px-8">
-        {slug ? (
-          isLoading ? (
-            <p role="status" className="py-16 text-center text-[12px] text-[#a89b86]">
-              Chargement de la fiche du donjon…
+      <div
+        className={`mx-auto px-4 py-6 pb-24 sm:px-6 sm:pb-6 lg:px-8 ${
+          slug ? "max-w-5xl" : "max-w-7xl"
+        }`}
+      >
+        {!slug ? (
+          <div>
+            <h1 className="mb-4 text-[32px] font-black leading-tight text-[#f5efe3] sm:text-[36px]">
+              Drops de donjon
+            </h1>
+            <DofusDungeonCatalogue />
+          </div>
+        ) : isLoading ? (
+          <p role="status" className="py-16 text-center text-[12px] text-[#a89b86]">
+            Chargement de la fiche du donjon…
+          </p>
+        ) : isError ? (
+          <div
+            className="rounded-xl border px-6 py-12 text-center"
+            style={{ backgroundColor: "#14100a", borderColor: "#2a2216" }}
+          >
+            <h1 className="text-lg font-black text-[#f5efe3]">Donjons indisponibles</h1>
+            <p className="mt-2 text-[12px] text-[#a89b86]">
+              Impossible de charger les données des donjons.
             </p>
-          ) : selectedDungeon && simulation ? (
-            <DungeonDetail
+            <button
+              type="button"
+              onClick={backToCatalogue}
+              className="mt-4 h-9 rounded-md bg-[#e8a020] px-4 text-[11px] font-black text-[#1a1206]"
+            >
+              Retour aux donjons
+            </button>
+          </div>
+        ) : selectedDungeon && simulation ? (
+          isSimulation ? (
+            <DungeonSimulation
               dungeon={selectedDungeon}
               settings={settings}
               simulation={simulation}
@@ -242,35 +253,29 @@ export default function DonjonDropSimulation() {
               onBack={backToCatalogue}
             />
           ) : (
-            <div
-              className="rounded-xl border px-6 py-12 text-center"
-              style={{ backgroundColor: "#14100a", borderColor: "#2a2216" }}
-            >
-              <h1 className="text-lg font-black text-[#f5efe3]">Donjon introuvable</h1>
-              <p className="mt-2 text-[12px] text-[#a89b86]">
-                Aucune fiche ne correspond à « {slug} ».
-              </p>
-              <button
-                type="button"
-                onClick={backToCatalogue}
-                className="mt-4 h-9 rounded-md bg-[#e8a020] px-4 text-[11px] font-black text-[#1a1206]"
-              >
-                Retour aux donjons
-              </button>
-            </div>
+            <DungeonFiche
+              dungeon={selectedDungeon}
+              onBack={backToCatalogue}
+              onSimulate={openSimulation}
+            />
           )
         ) : (
-          <DungeonCatalogue
-            dungeons={filteredDungeons}
-            total={dungeons.length}
-            bracket={bracket}
-            onBracketChange={setBracket}
-            search={search}
-            onSearchChange={setSearch}
-            onOpen={openDungeon}
-            loading={isLoading}
-            error={isError}
-          />
+          <div
+            className="rounded-xl border px-6 py-12 text-center"
+            style={{ backgroundColor: "#14100a", borderColor: "#2a2216" }}
+          >
+            <h1 className="text-lg font-black text-[#f5efe3]">Donjon introuvable</h1>
+            <p className="mt-2 text-[12px] text-[#a89b86]">
+              Aucune fiche ne correspond à « {slug} ».
+            </p>
+            <button
+              type="button"
+              onClick={backToCatalogue}
+              className="mt-4 h-9 rounded-md bg-[#e8a020] px-4 text-[11px] font-black text-[#1a1206]"
+            >
+              Retour aux donjons
+            </button>
+          </div>
         )}
       </div>
     </main>
