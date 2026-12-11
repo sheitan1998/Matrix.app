@@ -54,6 +54,11 @@ const ROUTES = {
     description:
       "Index complet des quêtes Dofus classées par succès : niveaux, prérequis, récompenses et solutions pas à pas pour chaque quête du jeu.",
   },
+  "/dofus/donjon-drop": {
+    title: "Dofus : simulateur de drop en donjon — PP, runs et chances | Matrix Hub",
+    description:
+      "Simulez vos chances de drop dans les donjons Dofus : prospection, bonus, nombre de runs, seuils minPp et probabilités par monstre et par boss.",
+  },
   "/rocket-league": {
     title: "Rocket League : boutique, presets et statistiques | Matrix Hub",
     description:
