@@ -42,7 +42,7 @@
 
   function parseDamage(effect) {
     const description = String(effect?.description || '');
-    if (!/dommage/i.test(description) || /soin|rend|vol de vie|critique|état|pa\b|pm\b/i.test(description)) {
+    if (!/dommage/i.test(description) || /soign|soin|rend|vol de vie|critique|état|pa\b|pm\b|augmente|réduit|diminue|bonus|malus|gagne|perd|subis|inflig[ée]s\b|final|poussée|renvoi|arme|de sort/i.test(description)) {
       return null;
     }
     const range = description.match(/(\d+)\s*(?:à|a|-)\s*(\d+)/i);
@@ -66,7 +66,10 @@
     const levels = (spell?.levels || []).filter(
       (level) => Number.isFinite(Number(level?.apCost)) && Number.isFinite(Number(level?.range)),
     );
-    if (!levels.length) return null;
+    if (!levels.length) {
+      console.warn('[Simulateur Dofus] Sort sans niveau exploitable, repli local :', spell?.name);
+      return null;
+    }
 
     const level = levels[levels.length - 1];
     const effects = [...(level.effects || []), ...(level.criticalEffects || [])];
@@ -82,15 +85,12 @@
       .filter(Boolean)
       .sort((left, right) => right.damage[0] + right.damage[1] - (left.damage[0] + left.damage[1]));
 
-    if (!candidates.length) return null;
-    const best = candidates[0];
     const rawMinRange = Math.max(0, Number(level.minRange) || 0);
     const rawMaxRange = Math.max(rawMinRange, Number(level.range) || rawMinRange);
-    if (rawMaxRange <= 0) return null;
-    const minRange = Math.max(1, rawMinRange);
-    const maxRange = rawMaxRange;
-
-    const element = best.element;
+    const minRange = Math.max(0, rawMinRange);
+    const maxRange = Math.max(minRange, rawMaxRange);
+    const best = candidates[0] || null;
+    const element = best ? best.element : 'neutre';
     const elementIcon = typeof _EL !== 'undefined' && _EL[element] ? _EL[element] : null;
     const icon = spell.img
       ? `<img class="elico" alt="" src="${spell.img}">`
@@ -111,9 +111,10 @@
       aoeShape: 'single',
       aoeRadius: 0,
       element,
-      baseDamage: best.damage,
+      baseDamage: best ? best.damage : [0, 0],
       vfxType: VFX[element] || 'explosion',
       icon,
+      support: !best,
     };
   }
 
@@ -123,9 +124,20 @@
       const mapped = mapSpell(spell);
       if (!mapped) continue;
       const previous = byName.get(mapped.name);
-      const mappedScore = mapped.baseDamage[0] + mapped.baseDamage[1];
-      const previousScore = previous ? previous.baseDamage[0] + previous.baseDamage[1] : -1;
+      const mappedScore = mapped.support ? -1 : mapped.baseDamage[0] + mapped.baseDamage[1];
+      const previousScore = previous ? (previous.support ? -1 : previous.baseDamage[0] + previous.baseDamage[1]) : -2;
       if (!previous || mappedScore > previousScore) byName.set(mapped.name, mapped);
+    }
+    return [...byName.values()]
+      .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name, 'fr'));
+  }
+
+  function mergeWithLocalSpells(id, mapped) {
+    const classDef = CATALOG.classes.find((entry) => entry.id === id);
+    const byName = new Map((mapped || []).map((spell) => [spell.name, spell]));
+    for (const spell of classDef?.spells || []) {
+      const current = byName.get(spell.name);
+      if (!current || (current.support && !spell.support)) byName.set(spell.name, { ...spell, fallback: true });
     }
     return [...byName.values()]
       .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name, 'fr'));
@@ -148,9 +160,10 @@
       if (!mapped.length) throw new Error('Aucun sort de dégâts exploitable');
       const classDef = CATALOG.classes.find((entry) => entry.id === id);
       if (!classDef) return;
-      classDef.spells = mapped;
+      classDef.spells = mergeWithLocalSpells(id, mapped);
       hydrated.add(id);
       if (typeof player === 'function' && player()?.classId === id) {
+        if (window.__matrixDofusStats) setConfigDebug(id);
         if (typeof armed !== 'undefined') armed = null;
         hud.equippedSpellIds = [];
         hud.selectedSpellId = null;
@@ -201,18 +214,21 @@
     const base = cdef(id).baseStats || {};
     const totals = config?.totals || {};
     const flatDamage = statNumber(totals.damage);
+    const addedPa = statNumber(totals.pa, 6) - 6;
+    const addedPm = statNumber(totals.pm, 3) - 3;
     return {
       ...base,
       vitalite: Math.max(1, statNumber(base.vitalite) + statNumber(totals.vitality)),
-      pa: Math.max(1, statNumber(totals.pa, statNumber(base.pa, 6))),
-      pm: Math.max(0, statNumber(totals.pm, statNumber(base.pm, 3))),
-      portee: Math.max(0, statNumber(totals.range)),
-      critique: Math.max(0, statNumber(totals.critical)),
-      puissance: statNumber(totals.power),
-      force: statNumber(totals.strength),
-      intelligence: statNumber(totals.intelligence),
-      chance: statNumber(totals.chance),
-      agilite: statNumber(totals.agility),
+      pa: Math.max(1, statNumber(base.pa, 6) + addedPa),
+      pm: Math.max(0, statNumber(base.pm, 3) + addedPm),
+      portee: Math.max(0, statNumber(base.portee) + statNumber(totals.range)),
+      critique: Math.max(0, statNumber(base.critique) + statNumber(totals.critical)),
+      puissance: Math.max(0, statNumber(base.puissance) + statNumber(totals.power)),
+      sagesse: Math.max(0, statNumber(base.sagesse) + statNumber(totals.wisdom)),
+      force: Math.max(0, statNumber(base.force) + statNumber(totals.strength)),
+      intelligence: Math.max(0, statNumber(base.intelligence) + statNumber(totals.intelligence)),
+      chance: Math.max(0, statNumber(base.chance) + statNumber(totals.chance)),
+      agilite: Math.max(0, statNumber(base.agilite) + statNumber(totals.agility)),
       initiative: Math.max(0, 500 + statNumber(totals.initiative)),
       invocation: Math.max(0, statNumber(totals.summons)),
       dmgNeutre: flatDamage + statNumber(totals.neutralDamage),
@@ -326,8 +342,41 @@
     window.__matrixInitPatched = true;
   }
 
+  function setConfigDebug(id) {
+    if (!window.__matrixDofusStats) return;
+    const classDef = cdef(id);
+    const stats = window.__matrixDofusStats;
+    const items = Array.isArray(window.__matrixDofusItems) ? window.__matrixDofusItems.filter(Boolean).length : 0;
+    const spells = classDef?.spells?.length || 0;
+    const summary = { classe: classDef.name, equipements: items, pv: stats.vitalite, pa: stats.pa, pm: stats.pm, sorts: spells };
+    window.__matrixDofusDebug = summary;
+    console.info('[Simulateur Dofus] Liaison configurée', summary);
+    let el = document.getElementById('matrix-dofus-debug');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'matrix-dofus-debug';
+      document.body.appendChild(el);
+    }
+    el.style.cssText = 'position:fixed;top:52px;left:16px;z-index:45;max-width:calc(100vw - 32px);padding:5px 10px;border:1px solid rgba(217,119,6,.65);border-radius:8px;background:rgba(24,24,27,.94);color:#f4f4f5;font:11px/1.5 system-ui,sans-serif;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+    el.textContent = `⚙ ${classDef.name} · ${items} équip. · ${stats.vitalite} PV · ${stats.pa} PA · ${stats.pm} PM · ${spells} sorts`;
+    el.title = `Classe ${classDef.name} · ${items} équipements · ${stats.vitalite} PV max · ${stats.pa} PA · ${stats.pm} PM · ${spells} sorts chargés`;
+  }
+
+  function configSignature(config) {
+    return JSON.stringify({
+      breedId: config?.breedId,
+      level: config?.level,
+      totals: config?.totals || {},
+      items: (config?.items || []).map((item) => [item?.slot, item?.id]),
+      spells: (config?.spells || []).map((spell) => spell?.id),
+    });
+  }
+
   function applyConfig(config) {
     if (!config || typeof config !== 'object' || typeof hud === 'undefined' || !hud) return;
+    const signature = configSignature(config);
+    if (signature === lastConfigKey) return;
+    lastConfigKey = signature;
     const id = classIdFromConfig(config);
     window.__matrixDofusStats = buildConfiguredStats(config, id);
     window.__matrixDofusItems = Array.isArray(config.items) ? config.items : [];
@@ -335,7 +384,7 @@
     const configuredSpells = mapSpells(config.spells);
     const classDef = CATALOG.classes.find((entry) => entry.id === id);
     if (classDef && configuredSpells.length) {
-      classDef.spells = configuredSpells;
+      classDef.spells = mergeWithLocalSpells(id, configuredSpells);
       hydrated.add(id);
     }
     patchPlayer();
@@ -346,10 +395,13 @@
     hud.selectedSpellId = null;
     hud.equippedSpellIds = [];
     hydrateClass(id);
+    setConfigDebug(id);
     refresh();
   }
 
   let pendingConfig = null;
+  let readyPosted = false;
+  let lastConfigKey = null;
 
   function install() {
     if (typeof hud === 'undefined' || !hud || typeof changeClass !== 'function') return false;
@@ -368,6 +420,10 @@
       const config = pendingConfig;
       pendingConfig = null;
       applyConfig(config);
+    }
+    if (!readyPosted && window.parent && window.parent !== window) {
+      readyPosted = true;
+      window.parent.postMessage({ type: 'matrix:dofus-ready' }, window.location.origin);
     }
     return true;
   }

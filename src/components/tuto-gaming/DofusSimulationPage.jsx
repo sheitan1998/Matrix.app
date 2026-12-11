@@ -74,10 +74,10 @@ export default function DofusSimulationPage({ onExit }) {
   });
 
   const breeds = classesQuery.data?.breeds || [];
-  const breed = breeds.find((value) => value.id === avatar.breedId) || breeds[0] || null;
+  const breed = breeds.find((value) => Number(value.id) === Number(avatar.breedId)) || breeds[0] || null;
 
   useEffect(() => {
-    if (breed && !breeds.some((value) => value.id === avatar.breedId)) {
+    if (breed && !breeds.some((value) => Number(value.id) === Number(avatar.breedId))) {
       setAvatar({ breedId: breed.id, variant: breed.variants?.[0]?.id || 'male' });
     }
   }, [breed, breeds, avatar.breedId]);
@@ -130,21 +130,32 @@ export default function DofusSimulationPage({ onExit }) {
       img: item?.img || null,
     })),
   }), [breed, totals, equipment, spells]);
+  const combatConfigRef = useRef(combatConfig);
+  combatConfigRef.current = combatConfig;
 
   useEffect(() => {
     function handleMessage(event) {
       if (event.origin !== window.location.origin) return;
       if (event.source !== iframeRef.current?.contentWindow) return;
-      if (event.data?.type !== 'matrix:dofus-return') return;
-      setPhase('setup');
-      setMessage('');
+      if (event.data?.type === 'matrix:dofus-return') {
+        setPhase('setup');
+        setMessage('');
+        return;
+      }
+      if (event.data?.type === 'matrix:dofus-ready') sendSimulatorConfig();
     }
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
+  useEffect(() => {
+    if (phase !== 'simulator') return undefined;
+    const timer = window.setTimeout(sendSimulatorConfig, 400);
+    return () => window.clearTimeout(timer);
+  }, [phase, combatConfig]);
+
   function changeBreed(id) {
-    const next = breeds.find((value) => value.id === Number(id));
+    const next = breeds.find((value) => Number(value.id) === Number(id));
     if (next) setAvatar({ breedId: next.id, variant: next.variants?.[0]?.id || 'male' });
     setMessage('');
   }
@@ -164,9 +175,9 @@ export default function DofusSimulationPage({ onExit }) {
 
   function sendSimulatorConfig() {
     const frame = iframeRef.current;
-    if (!frame?.contentWindow) return;
+    if (!frame?.contentWindow || !combatConfigRef.current) return;
     frame.contentWindow.postMessage(
-      { type: 'matrix:dofus-config', config: combatConfig },
+      { type: 'matrix:dofus-config', config: combatConfigRef.current },
       window.location.origin
     );
   }

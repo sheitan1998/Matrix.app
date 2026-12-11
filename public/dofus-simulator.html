@@ -602,10 +602,12 @@ function describeSpell(s){
   const po=s.minRange===s.maxRange?String(s.maxRange):s.minRange+'-'+s.maxRange;
   const zone=SPELL_ZONES[s.aoeShape]+(s.aoeRadius?' '+s.aoeRadius:'');
   const cond=[s.lineOnly?'en ligne':'',s.requiresLoS?'LdV':''].filter(Boolean).join(', ');
+  const damage=s.support?'Soutien':s.element.toUpperCase()+' · '+s.baseDamage[0]+'-'+s.baseDamage[1];
+  const fallback=s.fallback?' · repli local':'';
   return{name:s.name,
     line1:s.apCost+' PA · PO '+po+(s.modifiableRange?'':' (fixe)')+' · '+zone,
-    line2:s.element.toUpperCase()+' · '+s.baseDamage[0]+'-'+s.baseDamage[1]+(cond?' · '+cond:''),
-    title:s.name+' — '+s.apCost+' PA, PO '+po+', '+zone+', '+s.element+' '+s.baseDamage[0]+'-'+s.baseDamage[1]+(cond?' ('+cond+')':'')};
+    line2:damage+fallback+(cond?' · '+cond:''),
+    title:s.name+' — '+s.apCost+' PA, PO '+po+', '+zone+', '+damage+fallback+(cond?' ('+cond+')':'')};
 }
 CATALOG.classes.forEach(c=>{c.spells=(c.spells||[]).filter(s=>{const b=validateSpell(s);if(b.length)console.warn('Sort ignoré',c.id,s&&s.id,b.join(', '));return !b.length})});
 // grid.js — Conversion Grille <-> Isométrique, Obstacles, Portée & Ligne de Vue
@@ -804,6 +806,9 @@ function getAffectedCells(spell, casterCell, targetCell, grid) {
 
 function calculateSpellDamage(spell, casterStats = {}, targetStats = {}, distance = 1) {
   const [minD, maxD] = spell.baseDamage || [10, 15];
+  if (!spell.baseDamage || (Number(minD) <= 0 && Number(maxD) <= 0)) {
+    return { amount: 0, isCrit: false, element: spell.element || 'neutre', support: true };
+  }
   const baseRoll = Math.floor(Math.random() * (maxD - minD + 1)) + minD;
 
   const elementMap = {
@@ -1593,6 +1598,7 @@ class TacticalHudController {
             <div class="tac-stat-row"><span>💥 Critique</span><strong>${s.critique}</strong></div>
             <div class="tac-stat-row"><span>💠 PM</span><strong>${entity.mp}</strong></div>
             <div class="tac-stat-row"><span>⚡ Puissance</span><strong>${s.puissance}</strong></div>
+            <div class="tac-stat-row"><span>📖 Sagesse</span><strong>${s.sagesse || 0}</strong></div>
             <div class="tac-stat-row"><span>🎯 Portée</span><strong>${s.portee}</strong></div>
             <div class="tac-stat-row"><span>🐾 Invocation</span><strong>${s.invocation}</strong></div>
             <div class="tac-stat-row"><span>🦶 Tacle</span><strong>${s.tacle}</strong></div>
@@ -1839,7 +1845,8 @@ function cancelSpell(){armed=null;if(hud)hud.selectedSpellId=null;refresh()}
 function cast(target){const p=player(),sp=armed,chk=canCastSpell(sp,p,target,p.ap,grid,new Set(),p.stats.portee||0);if(!chk.ok){log(sp.name+' : '+chk.reason+'.');refresh();return}
   p.ap-=sp.apCost;busy=true;const hit=getAffectedCells(sp,p,target,grid);log(p.name+' lance '+sp.name+'.');armed=null;hud.selectedSpellId=null;
   p.triggerCast(target,grid,()=>{hit.forEach(c=>{vfx.spawn({type:sp.vfxType,col:c.col,row:c.row,screenPos:grid.gridToScreen(c.col,c.row),color:ELEMENT_COLOR[sp.element]});
-      const e=at(c.col,c.row,p);if(!e)return;const r=calculateSpellDamage(sp,p.stats,e.stats,grid.manhattanDistance(p,e));e.applyDamage(r.amount);
+      const e=at(c.col,c.row,p);if(!e)return;const r=calculateSpellDamage(sp,p.stats,e.stats,grid.manhattanDistance(p,e));if(r.amount<=0){log(p.name+' lance '+sp.name+' (sort de soutien).','system');return}
+      e.applyDamage(r.amount);
       e.receiveHit('-'+r.amount+(r.isCrit?' !':''),ELEMENT_COLOR[sp.element]);dmgT.recordHit({turn:mgr.turnNumber,casterName:p.name,targetName:e.name,spellName:sp.name,amount:r.amount,element:sp.element,isCrit:r.isCrit});
       log(e.name+' perd '+r.amount+' PV'+(r.isCrit?' (critique)':'')+'.','damage');if(!e.alive)log(e.name+' est K.O.')});
     setTimeout(()=>{busy=false;checkEnd();refresh()},300);refresh()});refresh()}

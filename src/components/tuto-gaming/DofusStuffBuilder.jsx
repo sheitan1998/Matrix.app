@@ -35,8 +35,8 @@ export default function DofusStuffBuilder({ initialBuild = null, initialName = '
   const bonusesQuery=useQuery({queryKey:['stuff-set-bonuses',ids.join(',')],enabled:ids.length>0,retry:false,staleTime:3600000,queryFn:async()=>{const {data}=await base44.functions.invoke('dofusApi',{action:'getSetBonuses',ids,lang:'fr'});return data;}});
   const classesQuery=useQuery({queryKey:['dofus-classes'],staleTime:24*60*60*1000,retry:false,queryFn:async()=>{const {data}=await base44.functions.invoke('dofusApi',{action:'getBreeds',lang:'fr'});if(data.error)throw new Error(data.error);return data;}});
   const breeds=classesQuery.data?.breeds||[];
-  const breed=breeds.find(value=>value.id===avatar.breedId)||breeds[0]||null;
-  function changeBreed(id){const next=breeds.find(value=>value.id===Number(id));if(next)setAvatar({breedId:next.id,variant:next.variants?.[0]?.id||'male'});}
+  const breed=breeds.find(value=>Number(value.id)===Number(avatar.breedId))||breeds[0]||null;
+  function changeBreed(id){const next=breeds.find(value=>Number(value.id)===Number(id));if(next)setAvatar({breedId:next.id,variant:next.variants?.[0]?.id||'male'});}
   const artworkQuery=useQuery({queryKey:['dofus-breed-artwork',breed?.id],enabled:!!breed?.id,staleTime:24*60*60*1000,retry:false,queryFn:async()=>{const {data}=await base44.functions.invoke('dofusApi',{action:'getBreedArtwork',breedId:breed.id});if(data.error)throw new Error(data.error);return data;}});
   useEffect(()=>{if(breed&&!avatar.breedId)setAvatar({breedId:breed.id,variant:breed.variants?.[0]?.id||'male'});},[breed,avatar.breedId]);
   const totals=useMemo(()=>totalStuffStats(equipment,bonusesQuery.data?.sets||[],characteristics),[equipment,bonusesQuery.data,characteristics]);
