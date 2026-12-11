@@ -3,7 +3,7 @@ import { Dices, MoreHorizontal, Pickaxe, Star } from "lucide-react";
 import DungeonArtwork from "@/components/tuto-gaming/donjon-drop/DungeonArtwork";
 import { getDungeonResourceCount } from "@/lib/dungeonSimulationView";
 
-export default function DungeonCard({ dungeon, index, onOpen, favorite, onToggleFavorite }) {
+export default function DungeonCard({ dungeon, onOpen, favorite, onToggleFavorite }) {
   const resourceCount = getDungeonResourceCount(dungeon);
 
   return (
@@ -12,7 +12,7 @@ export default function DungeonCard({ dungeon, index, onOpen, favorite, onToggle
       style={{ backgroundColor: "#14100a", borderColor: "#2a2216" }}
     >
       <div className="relative shrink-0">
-        <DungeonArtwork dungeon={dungeon} className="h-[168px] w-full" artIndex={index} />
+        <DungeonArtwork dungeon={dungeon} className="h-[168px] w-full" />
         <span
           className="absolute left-3 top-3 z-20 rounded-md border px-2 py-1 text-[10px] font-black text-[#f0b44a]"
           style={{ backgroundColor: "rgba(11,8,5,0.9)", borderColor: "#5a431c" }}
@@ -35,7 +35,7 @@ export default function DungeonCard({ dungeon, index, onOpen, favorite, onToggle
           {dungeon.name}
         </h2>
         <p className="mt-1 line-clamp-1 text-[11px] text-[#a89b86]">
-          Boss : <span className="text-[#d8c9b0]">{dungeon.boss}</span>
+          Boss : <span className="text-[#d8c9b0]">{dungeon.bossName || dungeon.boss}</span>
         </p>
         <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#8d806c]">
           <MoreHorizontal className="h-3.5 w-3.5 text-[#c9a24a]" aria-hidden="true" />

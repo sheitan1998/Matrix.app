@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { base44 } from "@/api/base44Client";
 import { dungeonsData, simulateDungeon } from "@/lib/dungeonsData";
 import DungeonCatalogue from "@/components/tuto-gaming/donjon-drop/DungeonCatalogue";
 import DungeonDetail from "@/components/tuto-gaming/donjon-drop/DungeonDetail";
@@ -29,9 +30,56 @@ export default function DonjonDropSimulation() {
     ...DEFAULT_SETTINGS,
     members: createMembers(),
   });
+  const [bossVisuals, setBossVisuals] = useState({});
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadBossVisuals() {
+      try {
+        const readItems = (value) => (Array.isArray(value) ? value : value?.items || []);
+        let page = await base44.entities.DungeonBossVisual.list({ limit: 50 });
+        const records = [...readItems(page)];
+        while (!Array.isArray(page) && page?.has_more && page?.next_cursor) {
+          page = await base44.entities.DungeonBossVisual.list({
+            limit: 50,
+            cursor: page.next_cursor,
+          });
+          records.push(...readItems(page));
+        }
+        if (!active) return;
+        setBossVisuals(
+          Object.fromEntries(records.map((record) => [record.dungeon_id, record]))
+        );
+      } catch {
+        if (active) setBossVisuals({});
+      }
+    }
+
+    loadBossVisuals();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dungeons = useMemo(
+    () =>
+      DUNGEONS_DATA.map((dungeon) => {
+        const visual = bossVisuals[dungeon.id];
+        if (!visual) return dungeon;
+        return {
+          ...dungeon,
+          image: visual.image_url || dungeon.image,
+          bossName: visual.boss_name || dungeon.boss,
+          monsterId: visual.monster_id || dungeon.monsterId,
+          dofusDungeonId: visual.dofus_dungeon_id || dungeon.dofusDungeonId,
+        };
+      }),
+    [bossVisuals]
+  );
 
   const selectedDungeon =
-    DUNGEONS_DATA.find((dungeon) => dungeon.id === selectedDungeonId) || null;
+    dungeons.find((dungeon) => dungeon.id === selectedDungeonId) || null;
 
   const simulation = useMemo(() => {
     if (!selectedDungeon) return null;
@@ -53,18 +101,18 @@ export default function DonjonDropSimulation() {
 
   const filteredDungeons = useMemo(() => {
     const query = normalize(search.trim());
-    return DUNGEONS_DATA.filter((dungeon) => {
+    return dungeons.filter((dungeon) => {
       const bracketMatch = bracket === "all" || dungeon.levelBracket === bracket;
       const searchMatch =
         !query ||
         normalize(dungeon.name).includes(query) ||
-        normalize(dungeon.boss).includes(query);
+        normalize(dungeon.bossName || dungeon.boss).includes(query);
       return bracketMatch && searchMatch;
     }).sort(
       (left, right) =>
         left.level - right.level || left.name.localeCompare(right.name, "fr")
     );
-  }, [bracket, search]);
+  }, [bracket, search, dungeons]);
 
   const openDungeon = useCallback((dungeon, mode = "simulate") => {
     setSelectedDungeonId(dungeon.id);
@@ -116,7 +164,7 @@ export default function DonjonDropSimulation() {
         ) : (
           <DungeonCatalogue
             dungeons={filteredDungeons}
-            total={DUNGEONS_DATA.length}
+            total={dungeons.length}
             bracket={bracket}
             onBracketChange={setBracket}
             search={search}

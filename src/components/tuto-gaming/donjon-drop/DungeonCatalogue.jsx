@@ -76,11 +76,10 @@ export default function DungeonCatalogue({
 
       {dungeons.length ? (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {dungeons.map((current, index) => (
+          {dungeons.map((current) => (
             <DungeonCard
               key={current.id}
               dungeon={current}
-              index={index}
               onOpen={onOpen}
               favorite={favorites.has(current.id)}
               onToggleFavorite={onToggleFavorite}

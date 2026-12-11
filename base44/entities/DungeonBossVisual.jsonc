@@ -1,0 +1,74 @@
+{
+  "name": "DungeonBossVisual",
+  "type": "object",
+  "properties": {
+    "dungeon_id": {
+      "type": "string",
+      "description": "Identifiant de la fiche donjon MATRIX"
+    },
+    "dungeon_name": {
+      "type": "string",
+      "description": "Nom du donjon dans l'application"
+    },
+    "dofus_dungeon_id": {
+      "type": "number",
+      "default": 0,
+      "description": "Identifiant officiel du donjon DofusDB"
+    },
+    "monster_id": {
+      "type": "number",
+      "default": 0,
+      "description": "Identifiant DofusDB du gardien du donjon"
+    },
+    "boss_name": {
+      "type": "string",
+      "description": "Nom officiel du gardien renvoye par DofusDB"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL officielle du visuel du gardien DofusDB"
+    },
+    "gfx_id": {
+      "type": "number",
+      "default": 0,
+      "description": "Identifiant graphique DofusDB du gardien"
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Correspondance confirmee par le couple donjon / boss DofusDB"
+    },
+    "source": {
+      "type": "string",
+      "default": "dofusdb",
+      "description": "Origine de la correspondance"
+    },
+    "synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de la derniere synchronisation"
+    }
+  },
+  "required": [
+    "dungeon_id",
+    "dungeon_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

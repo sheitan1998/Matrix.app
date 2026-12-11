@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { ImageOff } from "lucide-react";
-import { DUNGEON_BRACKET_IMAGES } from "@/lib/dungeonVisuals";
 
 const BRACKET_ART = {
   "1-50": { from: "#3a2a10", to: "#120d06" },
@@ -10,26 +9,11 @@ const BRACKET_ART = {
   "200+": { from: "#3a1414", to: "#140606" },
 };
 
-function pickBracketImage(dungeon, artIndex) {
-  const pool = DUNGEON_BRACKET_IMAGES[dungeon?.levelBracket];
-  const images = Array.isArray(pool) ? pool : pool ? [pool] : [];
-  if (!images.length) return null;
-
-  if (Number.isInteger(artIndex)) {
-    return images[artIndex % images.length];
-  }
-
-  const hash = [...String(dungeon?.id || dungeon?.name || "")].reduce(
-    (total, char) => total + char.charCodeAt(0),
-    0
-  );
-  return images[hash % images.length];
-}
-
-export default function DungeonArtwork({ dungeon, className = "", artIndex }) {
+export default function DungeonArtwork({ dungeon, className = "" }) {
   const [failed, setFailed] = useState(false);
   const art = BRACKET_ART[dungeon?.levelBracket] || BRACKET_ART["1-50"];
-  const image = dungeon?.image || pickBracketImage(dungeon, artIndex);
+  const image = dungeon?.image || null;
+  const bossName = dungeon?.bossName || dungeon?.boss || "Boss";
 
   return (
     <div
@@ -38,21 +22,25 @@ export default function DungeonArtwork({ dungeon, className = "", artIndex }) {
         background: `radial-gradient(circle at 50% 35%, ${art.from} 0%, ${art.to} 72%)`,
       }}
     >
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e8a020]/15 blur-2xl"
+        aria-hidden="true"
+      />
       {image && !failed ? (
         <img
           src={image}
-          alt={`${dungeon.name} — ${dungeon.zone || "donjon Dofus"}`}
+          alt={`${bossName} — ${dungeon.name}`}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-contain p-3 drop-shadow-[0_0_18px_rgba(240,180,74,0.28)]"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[#7f735f]">
           <ImageOff className="h-8 w-8" aria-hidden="true" />
-          <span className="text-[9px] font-semibold">Artwork indisponible</span>
+          <span className="text-[9px] font-semibold">Visuel officiel indisponible</span>
         </div>
       )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14100a] via-[#14100a]/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14100a] via-[#14100a]/10 to-transparent" />
     </div>
   );
 }
