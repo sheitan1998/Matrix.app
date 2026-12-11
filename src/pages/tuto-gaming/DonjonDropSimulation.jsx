@@ -38,15 +38,36 @@ export default function DonjonDropSimulation() {
 
     return officialDungeons.map((record) => {
       const base = staticById.get(record.slug);
+      const generatedRooms = (record.bossDrops || []).length
+        ? [
+            {
+              name: "Salle du boss",
+              isBossRoom: true,
+              drops: record.bossDrops.map((drop) => ({
+                itemId: String(drop.object_id),
+                name: drop.name,
+                rarity: drop.rarity || "Commun",
+                baseRatePercent: Number(drop.rate) || 0,
+                avgPerRoom: Math.max(0.01, (Number(drop.rate) || 0) / 100),
+                affectedByPp: drop.rarity !== "Rare" && drop.rarity !== "Légendaire",
+                img: drop.img || "",
+              })),
+            },
+          ]
+        : [];
+
       if (!base) {
         return {
           ...record,
           id: record.slug,
-          rooms: [],
-          roomsCount: 0,
-          hasDropData: false,
+          image: record.bossImageUrl || "",
+          rooms: generatedRooms,
+          roomsCount: generatedRooms.length,
+          hasDropData: generatedRooms.length > 0,
         };
       }
+
+      const rooms = base.rooms?.length ? base.rooms : generatedRooms;
 
       return {
         ...base,
@@ -55,13 +76,13 @@ export default function DonjonDropSimulation() {
         name: record.name || base.name,
         boss: record.bossName || base.boss,
         bossName: record.bossName || base.boss,
-        image: record.image || base.image,
+        image: record.bossImageUrl || base.image,
         level: record.level || base.level,
         levelBracket: record.levelBracket || base.levelBracket,
         zone: record.zone || base.zone,
-        rooms: base.rooms || [],
-        roomsCount: base.roomsCount || 0,
-        hasDropData: record.hasDropData || Boolean(base.rooms?.length),
+        rooms,
+        roomsCount: rooms.length,
+        hasDropData: record.hasDropData || rooms.length > 0,
       };
     });
   }, [officialDungeons]);

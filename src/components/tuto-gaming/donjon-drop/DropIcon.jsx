@@ -60,7 +60,7 @@ function pickIcon(name) {
 export default function DropIcon({ drop, size = 28 }) {
   const [failed, setFailed] = useState(false);
   const style = RARITY_STYLES[drop?.rarity] || DEFAULT_RARITY;
-  const image = DROP_IMAGES[drop?.itemId];
+  const image = drop?.img || DROP_IMAGES[drop?.itemId];
   const Icon = pickIcon(drop?.name);
 
   return (
