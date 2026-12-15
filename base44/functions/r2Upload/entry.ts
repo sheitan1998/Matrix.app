@@ -25,6 +25,7 @@ const USER_FOLDERS = new Set(['gallery', 'listings', 'visuals', 'icons', 'thumbs
 const ANNOUNCEMENT_FOLDER_RE = /^announcements\/best-(server|creator)\/(logos|banners|gallery)$/;
 const SAFE_FOLDER_RE = /^[a-z0-9/_-]{1,80}$/i;
 const IMAGE_MIME_RE = /^image\/(png|jpe?g|gif|webp|avif)$/i;
+const MAX_UPLOAD_MB = 8;
 
 function extensionOf(filename: string) {
   const clean = String(filename || '').trim().toLowerCase();
@@ -56,21 +57,19 @@ export default async function (req) {
       if (body.contentType && !IMAGE_MIME_RE.test(String(body.contentType))) {
         return Response.json({ error: 'Type MIME non autorisé' }, { status: 400 });
       }
-      const maxMb = Number(secrets.get('R2_MAX_UPLOAD_MB')) || 8;
-      if (!Number.isFinite(size) || size <= 0 || size > maxMb * 1024 * 1024) {
-        return Response.json({ error: `Fichier trop volumineux (max ${maxMb} Mo)` }, { status: 413 });
+      if (!Number.isFinite(size) || size <= 0 || size > MAX_UPLOAD_MB * 1024 * 1024) {
+        return Response.json({ error: `Fichier trop volumineux (max ${MAX_UPLOAD_MB} Mo)` }, { status: 413 });
       }
     }
     const signSize = Number.isFinite(size) && size > 0;
 
-    const accountId = secrets.get('R2_ACCOUNT_ID') || '';
-    const endpoint = (secrets.get('R2_ENDPOINT') || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')).replace(/\/+$/, '');
-    const bucket = secrets.get('R2_BUCKET_NAME') || secrets.get('R2_BUCKET') || '';
+    const endpoint = (secrets.get('R2_ENDPOINT') || '').replace(/\/+$/, '');
+    const bucket = secrets.get('R2_BUCKET') || '';
     const publicBase = (secrets.get('R2_PUBLIC_URL') || '').replace(/\/+$/, '');
     const accessKeyId = secrets.get('R2_ACCESS_KEY_ID') || '';
     const secretKey = secrets.get('R2_SECRET_ACCESS_KEY') || '';
     if (!endpoint || !bucket || !publicBase || !accessKeyId || !secretKey) {
-      return Response.json({ error: 'Configuration R2 incomplète' }, { status: 500 });
+      return Response.json({ error: 'Configuration de stockage incomplète' }, { status: 500 });
     }
 
     const key = `${dir}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
@@ -116,6 +115,9 @@ export default async function (req) {
 
     return Response.json({ uploadUrl, publicUrl, key, expiresIn: expires });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('[r2Upload] unexpected error', {
+      name: error instanceof Error ? error.name : 'UnknownError',
+    });
+    return Response.json({ error: 'Erreur interne lors de la préparation de l’upload' }, { status: 500 });
   }
 }
