@@ -7,7 +7,21 @@
       "description": "ID de l'annonce associee"
     },
     "author_email": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "data.author_email": "{{user.email}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "author_name": {
       "type": "string"
