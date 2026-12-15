@@ -24,25 +24,6 @@ const PROVIDERS: Record<string, ProviderConfig> = {
       prompt: 'consent',
     },
   },
-  microsoft: {
-    authorizationUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
-    tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    clientIdEnv: 'MICROSOFT_CLIENT_ID',
-    clientSecretEnv: 'MICROSOFT_CLIENT_SECRET',
-    redirectUriEnv: 'MICROSOFT_REDIRECT_URI',
-    scopes: ['openid', 'profile', 'email', 'offline_access', 'User.Read'],
-    authorizationParams: {
-      prompt: 'select_account',
-    },
-  },
-  facebook: {
-    authorizationUrl: 'https://www.facebook.com/v23.0/dialog/oauth',
-    tokenUrl: 'https://graph.facebook.com/v23.0/oauth/access_token',
-    clientIdEnv: 'FACEBOOK_CLIENT_ID',
-    clientSecretEnv: 'FACEBOOK_CLIENT_SECRET',
-    redirectUriEnv: 'FACEBOOK_REDIRECT_URI',
-    scopes: ['email', 'public_profile'],
-  },
   apple: {
     authorizationUrl: 'https://appleid.apple.com/auth/authorize',
     tokenUrl: 'https://appleid.apple.com/auth/token',
@@ -80,7 +61,7 @@ function trimToEmpty(value: unknown): string {
 }
 
 function getServerSecret(name: string): string {
-  return trimToEmpty(secrets.get(name) || process.env[name]);
+  return trimToEmpty(secrets.get(name));
 }
 
 function requireServerSecret(name: string, minLength = 1): string {
@@ -204,18 +185,12 @@ function buildProviderError(
   providerStatus: number,
   providerBody: Record<string, any>
 ) {
-  const providerMessage =
-    trimToEmpty(providerBody.error_description) ||
-    trimToEmpty(providerBody.message) ||
-    trimToEmpty(providerBody.error?.message) ||
-    trimToEmpty(providerBody.error) ||
-    `OAuth provider returned HTTP ${providerStatus}.`;
+  const providerError = trimToEmpty(providerBody.error) || null;
 
   console.error('[oauthExchange] provider token exchange failed', {
     provider,
     providerStatus,
-    providerError: trimToEmpty(providerBody.error) || null,
-    providerMessage,
+    providerError,
   });
 
   return Response.json(
@@ -223,8 +198,7 @@ function buildProviderError(
       error: 'OAuth token exchange failed.',
       provider,
       provider_status: providerStatus,
-      provider_error: trimToEmpty(providerBody.error) || null,
-      provider_message: providerMessage,
+      provider_error: providerError,
     },
     { status: providerStatus >= 500 ? 502 : providerStatus }
   );
@@ -306,12 +280,10 @@ export default async function(req: Request): Promise<Response> {
       data: {
         provider,
         redirect_uri: redirectUri,
-        access_token: providerBody.access_token || null,
-        refresh_token: providerBody.refresh_token || null,
-        id_token: providerBody.id_token || null,
         token_type: providerBody.token_type || null,
         scope: providerBody.scope || null,
         expires_in: providerBody.expires_in ?? null,
+        exchanged: true,
       },
       _source: 'oauth',
     });
@@ -324,11 +296,11 @@ export default async function(req: Request): Promise<Response> {
     }
 
     console.error('[oauthExchange] unexpected error', {
-      message: error instanceof Error ? error.message : 'Unknown error',
+      name: error instanceof Error ? error.name : 'UnknownError',
     });
 
     return Response.json(
-      { error: error instanceof Error ? error.message : 'Unexpected OAuth exchange error.' },
+      { error: 'Unexpected OAuth exchange error.' },
       { status: 500 }
     );
   }
