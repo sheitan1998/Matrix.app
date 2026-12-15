@@ -377,7 +377,7 @@ export default async function(req: Request): Promise<Response> {
               owner_reply: reply,
               owner_reply_at: reply ? new Date().toISOString() : null,
             });
-            return Response.json({ success: true, review: updated });
+            return Response.json({ success: true, review: { ...updated, author_email: undefined } });
           }
 
           const targetType = String(params.targetType || '');

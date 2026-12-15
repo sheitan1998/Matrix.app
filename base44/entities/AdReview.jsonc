@@ -4,7 +4,10 @@
   "properties": {
     "target_type": {
       "type": "string",
-      "enum": ["server", "creator"],
+      "enum": [
+        "server",
+        "creator"
+      ],
       "description": "Type de fiche notee : serveur (ServerAd) ou createur (CreatorChannel)"
     },
     "target_id": {
@@ -13,7 +16,21 @@
     },
     "author_email": {
       "type": "string",
-      "description": "Email MATRIX de l'auteur de l'avis"
+      "description": "Email MATRIX de l'auteur de l'avis",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "data.author_email": "{{user.email}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "author_name": {
       "type": "string"
@@ -42,7 +59,13 @@
       "format": "date-time"
     }
   },
-  "required": ["target_type", "target_id", "author_email", "rating", "content"],
+  "required": [
+    "target_type",
+    "target_id",
+    "author_email",
+    "rating",
+    "content"
+  ],
   "rls": {
     "create": {
       "data.author_email": "{{user.email}}"
