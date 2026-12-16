@@ -71,6 +71,9 @@ test('Dofus Quêtes entry opens the quest listing by achievement and legacy ques
   const navSource=await readFile(new URL('../src/components/tuto-gaming/dofusNavItems.js',import.meta.url),'utf8');
   assert.doesNotMatch(navSource,/label: '(Objets|Outils)'/);
   assert.match(navSource,/to: '\/dofus\/quetes'/);
+  const icons=[...navSource.matchAll(/ICON_DIR\}([\w.]+\.png)/g)].map(m=>m[1]);
+  assert.equal(new Set(icons).size,10);
+  for(const icon of icons)assert.equal(existsSync(new URL('../public/images/icones/'+icon,import.meta.url)),true,icon);
   assert.doesNotMatch(source,/DofusAchievements|DofusQuests|xpSources/);
   for(const file of ['DofusQuests','DofusQuestDetail','DofusAchievements','DofusAchievementDetail','DofusXpCalculator','DofusPrerequisiteTree'])assert.equal(existsSync(new URL('../src/components/tuto-gaming/'+file+'.jsx',import.meta.url)),false,file);
 });
