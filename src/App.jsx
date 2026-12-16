@@ -113,6 +113,7 @@ const Dofus = lazy(() => import('@/pages/tuto-gaming/Dofus'));
 const DofusQuestListingPage = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingPage'));
 const DofusQuestListingDetail = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingDetail'));
 const DofusItemDetail = lazy(() => import('@/pages/tuto-gaming/DofusItemDetail'));
+const DofusSectionPage = lazy(() => import('@/pages/tuto-gaming/DofusSectionPage'));
 const DonjonDropSimulation = lazy(() => import('@/pages/tuto-gaming/DonjonDropSimulation'));
 const GTA6 = lazy(() => import('@/pages/tuto-gaming/GTA6'));
 const Rust = lazy(() => import('@/pages/tuto-gaming/Rust'));
@@ -225,6 +226,9 @@ const AuthenticatedApp = () => {
           <Route path="/dofus/quetes/:slug" element={<DofusQuestListingDetail />} />
           <Route path="/dofus/quete/:slug" element={<DofusQuestListingDetail />} />
           <Route path="/dofus/succes/:slug" element={<DofusQuestListingDetail />} />
+          <Route path="/dofus/succes" element={<DofusSectionPage section="achievements" />} />
+          <Route path="/dofus/challenges" element={<DofusSectionPage section="challenges" />} />
+          <Route path="/dofus/havresac" element={<DofusSectionPage section="havenbag" />} />
           <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
           <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
           <Route path="/dofus/donjon-drop" element={<DonjonDropSimulation />} />

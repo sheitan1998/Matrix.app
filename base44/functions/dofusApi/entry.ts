@@ -733,6 +733,36 @@ export default async function(req) {
       return dataResponse(result);
     }
 
+    if(action==='getChallenges'){
+      const {limit,page,params,search}=progressionListParams(body,lang,'id');
+      const cacheKey=`challenges:v1:${lang}:${page}:${limit}:${search}`;
+      const cached=getCached(cacheKey);
+      if(cached)return dataResponse(cached);
+      const response=await fetchDofusCollection('challenges',params,12000);
+      const challenges=(response.data||[]).map(challenge=>({
+        id:Number(challenge.id),
+        name:challenge.name?.[lang]||challenge.name?.fr||`Challenge ${challenge.id}`,
+        description:challenge.description?.[lang]||challenge.description?.fr||'',
+        img:challenge.img||`https://api.dofusdb.fr/img/challenges/${challenge.id}.png`,
+      }));
+      const result={challenges,total:Number(response.total)||0,page,hasMore:(page-1)*limit+challenges.length<Number(response.total||0),source:'DofusDB'};
+      setCached(cacheKey,result);
+      return dataResponse(result);
+    }
+
+    if(action==='getHavenbagThemes'){
+      const term=String(body.search||'').trim().toLowerCase().slice(0,80);
+      const cacheKey=`havenbag-themes:v1:${lang}`;
+      let themes=getCached(cacheKey);
+      if(!themes){
+        const rows=await fetchAllDofus('havenbag-themes',{'$sort[id]':'1'},12000);
+        themes=rows.map(theme=>({id:Number(theme.id),name:theme.name?.[lang]||theme.name?.fr||`Thème ${theme.id}`,mapId:Number(theme.mapId)||null}));
+        setCached(cacheKey,themes);
+      }
+      const filtered=term?themes.filter(theme=>theme.name.toLowerCase().includes(term)):themes;
+      return dataResponse({themes:filtered,total:filtered.length,source:'DofusDB'});
+    }
+
     return Response.json({ error: 'Action inconnue' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

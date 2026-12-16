@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import GameSeoBlock from "@/components/seo/GameSeoBlock";
 import { ArrowLeft, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import DofusFilters from '@/components/tuto-gaming/DofusFilters';
@@ -15,6 +15,7 @@ import DofusAlmanax from '@/components/tuto-gaming/DofusAlmanax';
 import DofusMap from '@/components/tuto-gaming/DofusMap';
 import DofusDungeonCatalogue from '@/components/tuto-gaming/DofusDungeonCatalogue';
 import DofusTopNav from '@/components/tuto-gaming/DofusTopNav';
+import { DOFUS_EXTRA_LINKS, parseDofusSearch } from '@/components/tuto-gaming/dofusNavItems';
 import { decodeBuild } from '@/components/tuto-gaming/dofusBuildShare';
 
 export default function Dofus() {
@@ -52,13 +53,18 @@ export default function Dofus() {
     }
   }, [sharedBuild]);
   const { data, isFetching } = useDofusCatalogue(query);
-  const handleNavSelect = (item) => {
-    setTab(item.tab);
-    if (item.category) setQuery((previous) => ({ ...previous, category: item.category, typeIds: [], page: 1 }));
-  };
-  return <main className="min-h-screen bg-background text-foreground px-4 pb-6"><DofusTopNav tab={tab} category={query.category} onSelect={handleNavSelect} /><div className="max-w-7xl mx-auto pt-6">
+  const location = useLocation();
+  useEffect(() => {
+    if (sharedBuild) return;
+    const { tab: urlTab, category } = parseDofusSearch(location.search);
+    if (!urlTab) return;
+    setTab(urlTab);
+    if (category) setQuery((previous) => (previous.category === category ? previous : { ...previous, category, typeIds: [], page: 1 }));
+  }, [location.search, sharedBuild]);
+  return <main className="min-h-screen bg-background text-foreground px-4 pb-6"><DofusTopNav tab={tab} category={query.category} /><div className="max-w-7xl mx-auto pt-6">
     <Link to="/tuto-gaming" className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-5"><ArrowLeft className="w-4 h-4" />Retour au Hub</Link>
     <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, donjons, builder de stuff, simulation Poutch, classes et sorts. </p>
+        <p className="mb-6 flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Autres outils :</span>{DOFUS_EXTRA_LINKS.map((link) => <Link key={link.to} to={link.to} className="rounded-lg border px-3 py-1 hover:bg-muted">{link.label}</Link>)}</p>
     {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-label="Contenu Dofus"><DofusStuffBuilder initialName={sharedName} /></div>}
     {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-label="Contenu Dofus"><DofusSimulationPage onExit={() => setTab('catalogue')} /></div>}
     {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-label="Contenu Dofus"><DofusClasses /></div>}

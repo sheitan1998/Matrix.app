@@ -54,6 +54,21 @@ const ROUTES = {
     description:
       "Index complet des quêtes Dofus classées par succès : niveaux, prérequis, récompenses et solutions pas à pas pour chaque quête du jeu.",
   },
+  "/dofus/succes": {
+    title: "Dofus : liste des succès et points | Matrix Hub",
+    description:
+      "Parcourez les succès Dofus : points, niveaux et descriptions issus de DofusDB, avec recherche par nom.",
+  },
+  "/dofus/challenges": {
+    title: "Dofus : liste des challenges de combat | Matrix Hub",
+    description:
+      "Tous les challenges de combat Dofus avec leur description, issus de DofusDB, et une recherche par nom.",
+  },
+  "/dofus/havresac": {
+    title: "Dofus : thèmes de havresac | Matrix Hub",
+    description:
+      "Les thèmes de havresac Dofus disponibles, issus de DofusDB, avec recherche par nom.",
+  },
   "/dofus/donjon-drop": {
     title: "Dofus : simulateur de drop en donjon — PP, runs et chances | Matrix Hub",
     description:
