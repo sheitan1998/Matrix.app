@@ -77,3 +77,13 @@ test('Dofus Quêtes entry opens the quest listing by achievement and legacy ques
   assert.doesNotMatch(source,/DofusAchievements|DofusQuests|xpSources/);
   for(const file of ['DofusQuests','DofusQuestDetail','DofusAchievements','DofusAchievementDetail','DofusXpCalculator','DofusPrerequisiteTree'])assert.equal(existsSync(new URL('../src/components/tuto-gaming/'+file+'.jsx',import.meta.url)),false,file);
 });
+
+test('Dofus nav icons keep the required order and every link resolves to a real route',async()=>{
+  const {DOFUS_NAV_ITEMS}=await import('../src/components/tuto-gaming/dofusNavItems.js');
+  assert.deepEqual(DOFUS_NAV_ITEMS.map(i=>i.label),['Donjons','Panoplies','Classes et sorts','Quêtes','Monstres','Carte','Succès','Équipements','Challenges','Havresac']);
+  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+  for(const item of DOFUS_NAV_ITEMS){
+    const path=item.to.split('?')[0];
+    assert.match(app,new RegExp(`path="${path}"`),item.id);
+  }
+});

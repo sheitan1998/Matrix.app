@@ -1,8 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { DOFUS_NAV_ITEMS, isNavItemActive } from './dofusNavItems';
+import { Link, useLocation } from 'react-router-dom';
+import { DOFUS_NAV_ITEMS, activeIdFromPath, isNavItemActive } from './dofusNavItems';
 
-export default function DofusTopNav({ tab, category, onSelect }) {
+export default function DofusTopNav({ tab, category }) {
+  const { pathname } = useLocation();
+  const activeId = tab ? null : activeIdFromPath(pathname);
   return (
     <nav
       aria-label="Navigation Dofus"
@@ -10,7 +12,7 @@ export default function DofusTopNav({ tab, category, onSelect }) {
     >
       <ul className="mx-auto flex max-w-7xl items-stretch gap-1 overflow-x-auto px-2 sm:px-4 md:justify-center md:overflow-visible">
         {DOFUS_NAV_ITEMS.map((item) => {
-          const active = isNavItemActive(item, tab, category);
+          const active = isNavItemActive(item, tab, category, activeId);
           const className = `group relative flex h-16 w-14 shrink-0 items-center justify-center transition-colors sm:h-[4.5rem] sm:w-[4.5rem] ${active ? 'bg-primary/10' : 'hover:bg-foreground/5'}`;
           const content = (
             <>
@@ -37,11 +39,7 @@ export default function DofusTopNav({ tab, category, onSelect }) {
           );
           return (
             <li key={item.id} className="shrink-0">
-              {item.to ? (
-                <Link to={item.to} aria-label={`${item.label} : ${item.description}`} className={className}>{content}</Link>
-              ) : (
-                <button type="button" aria-label={`${item.label} : ${item.description}`} aria-current={active ? 'page' : undefined} onClick={() => onSelect(item)} className={className}>{content}</button>
-              )}
+              <Link to={item.to} aria-label={`${item.label} : ${item.description}`} aria-current={active ? 'page' : undefined} className={className}>{content}</Link>
             </li>
           );
         })}

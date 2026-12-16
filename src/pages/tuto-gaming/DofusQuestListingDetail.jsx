@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DofusTopNav from '@/components/tuto-gaming/DofusTopNav';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { ALL_LISTED_QUESTS, CHILD_GROUP_PREFIX, QUEST_LISTING_BASE, SUCCESS_BASE, findListedQuest, isSuccessSlug, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
@@ -107,7 +108,7 @@ export default function DofusQuestListingDetail() {
   const index = siblings.findIndex((other) => other.slug === quest.slug);
   const prev = siblings[index - 1];
   const next = siblings[index + 1];
-  return <main className="min-h-screen bg-background text-foreground px-4 py-6"><div className="max-w-4xl mx-auto">
+  return <main className="min-h-screen bg-background text-foreground px-4 pb-6"><DofusTopNav /><div className="max-w-4xl mx-auto pt-6">
     <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground mb-5">
       <Link to="/tuto-gaming" className="hover:underline">Tuto Gaming</Link><ChevronRight className="w-3 h-3" />
       <Link to="/dofus" className="hover:underline">Dofus</Link><ChevronRight className="w-3 h-3" />
