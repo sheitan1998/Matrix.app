@@ -67,10 +67,10 @@ test('map helpers transform coordinates, filter resources, cluster density and r
 
 test('Dofus Quêtes entry opens the quest listing by achievement and legacy quest UI is gone',async()=>{
   const source=await readFile(new URL('../src/pages/tuto-gaming/Dofus.jsx',import.meta.url),'utf8');
-  assert.match(source,/\['map', 'Carte'\]\];/);
-  assert.match(source,/role="tablist"/);
-  assert.match(source,/ArrowLeft', 'ArrowRight', 'Home', 'End/);
-  assert.match(source,/<Link to="\/dofus\/quetes"[^>]*>Quêtes<\/Link>/);
+  assert.match(source,/<DofusTopNav /);
+  const navSource=await readFile(new URL('../src/components/tuto-gaming/dofusNavItems.js',import.meta.url),'utf8');
+  assert.doesNotMatch(navSource,/label: '(Objets|Outils)'/);
+  assert.match(navSource,/to: '\/dofus\/quetes'/);
   assert.doesNotMatch(source,/DofusAchievements|DofusQuests|xpSources/);
   for(const file of ['DofusQuests','DofusQuestDetail','DofusAchievements','DofusAchievementDetail','DofusXpCalculator','DofusPrerequisiteTree'])assert.equal(existsSync(new URL('../src/components/tuto-gaming/'+file+'.jsx',import.meta.url)),false,file);
 });

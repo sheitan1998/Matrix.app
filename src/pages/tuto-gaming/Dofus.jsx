@@ -14,9 +14,9 @@ import DofusClasses from '@/components/tuto-gaming/DofusClasses';
 import DofusAlmanax from '@/components/tuto-gaming/DofusAlmanax';
 import DofusMap from '@/components/tuto-gaming/DofusMap';
 import DofusDungeonCatalogue from '@/components/tuto-gaming/DofusDungeonCatalogue';
+import DofusTopNav from '@/components/tuto-gaming/DofusTopNav';
 import { decodeBuild } from '@/components/tuto-gaming/dofusBuildShare';
 
-const DOFUS_TABS = [['catalogue', 'Encyclopédie'], ['builder', 'Créateur de Stuff / Preset'], ['classes', 'Classes et sorts'], ['almanax', 'Almanax'], ['map', 'Carte'], ['dungeons', 'Donjons'], ['simulation', 'Simulation']];
 export default function Dofus() {
   const [query, setQuery] = useState({ category: 'all', typeIds: [], search: '', minLevel: 0, maxLevel: 0, page: 1, limit: 50 });
   const [selectedItem, setSelectedItem] = useState(null);
@@ -52,26 +52,20 @@ export default function Dofus() {
     }
   }, [sharedBuild]);
   const { data, isFetching } = useDofusCatalogue(query);
-  const handleTabKeyDown = (event) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const currentIndex = DOFUS_TABS.findIndex(([id]) => id === tab);
-    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? DOFUS_TABS.length - 1 : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + DOFUS_TABS.length) % DOFUS_TABS.length;
-    const nextId = DOFUS_TABS[nextIndex][0];
-    setTab(nextId);
-    event.currentTarget.parentElement?.querySelector(`[data-tab="${nextId}"]`)?.focus();
+  const handleNavSelect = (item) => {
+    setTab(item.tab);
+    if (item.category) setQuery((previous) => ({ ...previous, category: item.category, typeIds: [], page: 1 }));
   };
-  return <main className="min-h-screen bg-background text-foreground px-4 py-6"><div className="max-w-7xl mx-auto">
+  return <main className="min-h-screen bg-background text-foreground px-4 pb-6"><DofusTopNav tab={tab} category={query.category} onSelect={handleNavSelect} /><div className="max-w-7xl mx-auto pt-6">
     <Link to="/tuto-gaming" className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-5"><ArrowLeft className="w-4 h-4" />Retour au Hub</Link>
     <h1 className="text-3xl font-bold mb-2">Univers Dofus</h1><p className="text-sm text-muted-foreground mb-6">Catalogue, donjons, builder de stuff, simulation Poutch, classes et sorts. </p>
-    <nav aria-label="Modules Dofus" role="tablist" className="flex gap-2 mb-6 overflow-x-auto pb-2">{DOFUS_TABS.map(([id, label]) => <button type="button" role="tab" id={`dofus-tab-${id}`} aria-selected={tab === id} aria-controls={`dofus-panel-${id}`} tabIndex={tab === id ? 0 : -1} data-tab={id} key={id} onKeyDown={handleTabKeyDown} onClick={() => setTab(id)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{label}</button>)}<Link to="/dofus/quetes" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-secondary-foreground">Quêtes</Link><Link to="/dofus/donjon-drop" className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors">Donjon Drop Simulation</Link></nav>
-    {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-labelledby="dofus-tab-builder"><DofusStuffBuilder initialName={sharedName} /></div>}
-    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-labelledby="dofus-tab-simulation"><DofusSimulationPage onExit={() => setTab('catalogue')} /></div>}
-    {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-labelledby="dofus-tab-classes"><DofusClasses /></div>}
-    {tab === 'almanax' && <div role="tabpanel" id="dofus-panel-almanax" aria-labelledby="dofus-tab-almanax"><DofusAlmanax /></div>}
-    {tab === 'map' && <div role="tabpanel" id="dofus-panel-map" aria-labelledby="dofus-tab-map"><DofusMap /></div>}
-    {tab === 'dungeons' && <div role="tabpanel" id="dofus-panel-dungeons" aria-labelledby="dofus-tab-dungeons"><DofusDungeonCatalogue /></div>}
-    <section role="tabpanel" id="dofus-panel-catalogue" aria-labelledby="dofus-tab-catalogue" hidden={tab !== 'catalogue'}>
+    {tab === 'builder' && <div role="tabpanel" id="dofus-panel-builder" aria-label="Contenu Dofus"><DofusStuffBuilder initialName={sharedName} /></div>}
+    {tab === 'simulation' && <div role="tabpanel" id="dofus-panel-simulation" aria-label="Contenu Dofus"><DofusSimulationPage onExit={() => setTab('catalogue')} /></div>}
+    {tab === 'classes' && <div role="tabpanel" id="dofus-panel-classes" aria-label="Contenu Dofus"><DofusClasses /></div>}
+    {tab === 'almanax' && <div role="tabpanel" id="dofus-panel-almanax" aria-label="Contenu Dofus"><DofusAlmanax /></div>}
+    {tab === 'map' && <div role="tabpanel" id="dofus-panel-map" aria-label="Contenu Dofus"><DofusMap /></div>}
+    {tab === 'dungeons' && <div role="tabpanel" id="dofus-panel-dungeons" aria-label="Contenu Dofus"><DofusDungeonCatalogue /></div>}
+    <section role="tabpanel" id="dofus-panel-catalogue" aria-label="Contenu Dofus" hidden={tab !== 'catalogue'}>
     <DofusFilters query={query} onChange={setQuery} />
     {data.source === 'reference' && <p role="status" className="mb-4 text-sm text-muted-foreground">Catalogue de référence sauvegardé : statistiques et recettes consultables immédiatement.{data.message ? ' DofusDB est temporairement indisponible.' : ''}</p>}
     {isFetching && <p className="flex items-center gap-2 mb-4 text-xs text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" />Actualisation DofusDB en cours...</p>}
