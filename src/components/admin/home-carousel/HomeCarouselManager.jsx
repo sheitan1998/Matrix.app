@@ -82,6 +82,7 @@ export default function HomeCarouselManager() {
       const payload = {
         universe: selectedUniverse,
         autoplay: Boolean(draft.autoplay),
+        hide_text: Boolean(draft.hide_text),
         duration_seconds: Math.min(
           30,
           Math.max(3, Number(draft.duration_seconds) || defaultCarouselDuration(selectedUniverse))
@@ -207,7 +208,7 @@ export default function HomeCarouselManager() {
           <h2 className="text-sm font-black text-white uppercase tracking-tight">Médias d'accueil / Carrousels</h2>
         </div>
         <p className="text-[10px] text-white/40 leading-relaxed">
-          Gère les visuels de fond de chaque module de la page d'accueil. Les changements sont visibles dès la prochaine ouverture de l'accueil.
+          Gère les visuels de fond et le texte superposé de chaque module de la page d'accueil. Les changements sont visibles dès la prochaine ouverture de l'accueil.
         </p>
       </div>
 
@@ -265,6 +266,7 @@ export default function HomeCarouselManager() {
       <CarouselUniverseConfig
         config={config}
         defaultDuration={defaultCarouselDuration(selectedUniverse)}
+        defaultHideText={selectedUniverse === "youtube" || selectedUniverse === "twitch"}
         onSave={handleConfigSave}
         saving={savingConfig}
       />

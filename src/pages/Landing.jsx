@@ -21,16 +21,58 @@ const LOGO_BASE = "https://base44.app/api/apps/69e14a987a927963a9924d5a/files/mp
 // Dernières fiches chargées, réutilisées immédiatement au retour sur l'accueil.
 let landingLatestCache = { server: undefined, creator: undefined };
 
-const YOUTUBE_CARD = { path: "/stream", label: "YouTube", desc: "Vidéos, lives, shorts. Crée ta chaîne et partage ton contenu.", iconUrl: "/media/tuto-gaming/c4e71cf23_yt_icon_red_digital.png", color: "#FF0000" };
-const TWITCH_CARD = { path: "/twitch", label: "Twitch", desc: "Streams en direct, clips, discussions et rencontres.", color: "#9146FF", Icon: Twitch };
-const NEXUS_GAME_CARD = { path: "/nexus-game", label: "Nexus Game", desc: "Roulette, machines à sous, blackjack et plus encore.", color: "#F59E0B", bannerUrl: "/media/home/card-nexus-game.png" };
-const TUTO_GAMING_CARD = { path: "/tuto-gaming", label: "Tuto Gaming Entraide", desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.", color: "#BF5AF2", bannerUrl: "/media/home/card-tuto-gaming.png" };
+const YOUTUBE_CARD = {
+  path: "/stream",
+  label: "YouTube",
+  desc: "Vidéos, lives, shorts. Crée ta chaîne et partage ton contenu.",
+  ariaLabel: "YouTube — Vidéos, lives, shorts",
+  mediaAlt: "YouTube — Vidéos, lives, shorts",
+  iconUrl: "/media/tuto-gaming/c4e71cf23_yt_icon_red_digital.png",
+  color: "#FF0000",
+};
+const TWITCH_CARD = {
+  path: "/twitch",
+  label: "Twitch",
+  desc: "Streams en direct, clips, discussions et rencontres.",
+  ariaLabel: "Twitch — Streams en direct, clips, discussions",
+  mediaAlt: "Twitch — Streams en direct, clips, discussions",
+  color: "#9146FF",
+  Icon: Twitch,
+};
+const NEXUS_GAME_CARD = {
+  path: "/nexus-game",
+  label: "Nexus Game",
+  desc: "Roulette, machines à sous, blackjack et plus encore.",
+  ariaLabel: "Nexus Game — Jeux de casino",
+  mediaAlt: "Nexus Game — Roulette, machines à sous, blackjack",
+  color: "#F59E0B",
+  bannerUrl: "/media/home/card-nexus-game.png",
+};
+const TUTO_GAMING_CARD = {
+  path: "/tuto-gaming",
+  label: "Tuto Gaming Entraide",
+  desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.",
+  ariaLabel: "Tuto Gaming Entraide — Guides et astuces",
+  mediaAlt: "Tuto Gaming Entraide — Guides et astuces de jeux",
+  color: "#BF5AF2",
+  bannerUrl: "/media/home/card-tuto-gaming.png",
+};
 const BEST_SERVEUR_CARD = { path: "/best-serveurs", label: "Best Serveur", desc: "Trouve des joueurs, recrute ou explore des serveurs de jeu.", color: "#8a4fff", logoUrl: `${LOGO_BASE}994590848_a2c9d5d40_BadgenonfuturisteBestServeur.png` };
 const BEST_CREATOR_CARD = { path: "/best-creator", label: "Best Creator", desc: "Explore et vote pour les meilleurs créateurs de contenu.", color: "#a855f7", Icon: Sparkles };
-const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", bannerUrl: "/media/home/card-nexus.png", bannerPosition: "50% 18%" };
+const NEXUS_CARD = {
+  path: "/nexus",
+  label: "Nexus",
+  desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.",
+  ariaLabel: "Nexus — Discussions et salons vocaux",
+  mediaAlt: "Nexus — Salons vocaux et discussions",
+  color: "#3B82F6",
+  bannerUrl: "/media/home/card-nexus.png",
+  bannerPosition: "50% 18%",
+};
 
 function BestModule({ path, label, image, color, loading, latestName, latestTo, latestLogo, latestBanner, emptyText, carousel }) {
   const [hovered, setHovered] = useState(false);
+  const hideText = carousel?.config?.hide_text === true;
   return (
     <div
       className="module-neon group rounded-2xl overflow-hidden flex flex-col"
@@ -50,6 +92,7 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
           overlay={<div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />}
         />
       </Link>
+      {!hideText && (
       <div className="p-3 min-h-[64px]">
         <p className="text-[10px] font-black uppercase tracking-wider text-foreground/60 mb-1.5">Dernier inscrit</p>
         {loading ?
@@ -77,17 +120,25 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
           </Link> :
         <p className="text-xs text-foreground/60">{emptyText}</p>
         }
-      </div>
+      </div>)}
     </div>);
 }
 
 export default function Landing() {  const nav = useNavigate();
   const { isModuleVisible } = useHomePreferences();
   const { mediaByUniverse, configByUniverse } = useHomeCarousel();
-  const carouselFor = (key) => ({
-    media: mediaByUniverse[key] || [],
-    config: configByUniverse[key] || { autoplay: true, duration_seconds: defaultCarouselDuration(key) },
-  });
+  const carouselFor = (key) => {
+    const config = configByUniverse[key];
+    const defaultHideText = key === "youtube" || key === "twitch";
+    return {
+      media: mediaByUniverse[key] || [],
+      config: {
+        autoplay: config?.autoplay !== false,
+        duration_seconds: Number(config?.duration_seconds) || defaultCarouselDuration(key),
+        hide_text: config?.hide_text ?? defaultHideText,
+      },
+    };
+  };
   const [latestServer, setLatestServer] = useState(landingLatestCache.server);
   const [latestCreator, setLatestCreator] = useState(landingLatestCache.creator);
   const [user, setUser] = useState(null);
@@ -124,6 +175,7 @@ export default function Landing() {  const nav = useNavigate();
   const showBestServer = isModuleVisible("best_server");
   const showBestAside = showBestCreator || showBestServer;
   const heroCarousel = carouselFor("hero");
+  const hideHeroText = heroCarousel.config?.hide_text === true;
 
   return (
     <div className="min-h-screen relative overflow-y-auto overflow-x-hidden flex bg-transparent">
@@ -178,6 +230,8 @@ export default function Landing() {  const nav = useNavigate();
               <h1 className="text-xl sm:text-3xl font-black leading-tight text-white" style={{ color: "#fff", textShadow: "0 2px 10px rgba(0,0,0,0.8)" }}>
                 Tout ton univers gaming et streaming au même endroit
               </h1>
+              {!hideHeroText && (
+                <>
               <p className="mt-2 text-sm text-white/85" style={{ color: "rgba(255,255,255,0.85)", textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}>
                 Streams, serveurs, guides et mini-jeux : explore tout Matrix en un clic.
               </p>
@@ -186,6 +240,8 @@ export default function Landing() {  const nav = useNavigate();
                 style={{ color: "#fff", background: "linear-gradient(135deg,#8a4fff,#a855f7)", boxShadow: "0 0 12px rgba(168,85,247,0.45)" }}>
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Explorer Matrix
               </span>
+                </>
+              )}
               </div>
             </section>
 

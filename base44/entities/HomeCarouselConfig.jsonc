@@ -31,6 +31,11 @@
       "default": true,
       "description": "Activer le defilement automatique du carrousel"
     },
+    "hide_text": {
+      "type": "boolean",
+      "default": false,
+      "description": "Masquer le texte visible (image seule) ; active par defaut sur YouTube et Twitch"
+    },
     "duration_seconds": {
       "type": "number",
       "default": 8,
