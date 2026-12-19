@@ -94,7 +94,7 @@ export default function LandingFooter() {
             transition={{ delay: 0.4 + i * 0.1, duration: 0.4 }}
             className="flex items-center gap-2">
             
-              <point.icon className="w-4 h-4" style={{ color: "#a855f7" }} />
+              <point.icon className="w-4 h-4 hidden" style={{ color: "#a855f7" }} />
               <span className="text-xs lg:text-sm text-white/70 font-medium">{point.text}</span>
             </motion.div>
           )}
