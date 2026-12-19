@@ -4,14 +4,16 @@ import { ArrowRight } from "lucide-react";
 import ModuleCarousel from "@/components/landing/ModuleCarousel";
 
 const OVERLAY_GRADIENT =
-  "linear-gradient(to top, rgba(6, 6, 12, 0.88), rgba(6, 6, 12, 0.35) 55%, transparent)";
+  "linear-gradient(to top, rgba(6, 6, 12, 0.92), rgba(6, 6, 12, 0.45) 55%, transparent)";
 
-export default function PlatformCard({ item, compact = false, stretch = false, onClick, carousel }) {
+export default function PlatformCard({ item, compact = false, onClick, carousel }) {
   const Icon = item.Icon;
   const color = item.color;
   const box = compact ? "w-10 h-10" : "w-11 h-11";
   const media = carousel?.media || [];
-  const hideText = carousel?.config?.hide_text === true;
+  const hideText =
+    carousel?.config?.hide_text === true ||
+    (item.hideTextByDefault === true && carousel?.config?.hide_text !== false);
   const [hovered, setHovered] = useState(false);
 
   const handleClick = (event) => {
@@ -48,7 +50,7 @@ export default function PlatformCard({ item, compact = false, stretch = false, o
       onClick={handleClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`platform-card module-neon relative block w-full rounded-2xl overflow-hidden text-left group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${compact ? "min-h-[180px]" : "min-h-[200px]"} ${stretch ? "h-full" : ""}`}
+      className={`platform-card module-neon relative block w-full rounded-2xl overflow-hidden text-left group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${item.heightClass || "h-48"}`}
       style={{ background: "hsl(var(--card))" }}
     >
       <ModuleCarousel
@@ -112,7 +114,7 @@ export default function PlatformCard({ item, compact = false, stretch = false, o
               </div>
             ))}
           <div className="flex-1 min-w-0">
-            <div className={`${compact ? "text-sm" : "text-base"} font-black`} style={{ color: "#fff" }}>{item.label}</div>
+            <div className={`${compact ? "text-sm" : "text-base"} font-black truncate`} style={{ color: "#fff" }}>{item.label}</div>
             <p className="text-xs leading-snug line-clamp-2" style={{ color: "rgba(255,255,255,0.8)" }}>{item.desc}</p>
           </div>
           <ArrowRight

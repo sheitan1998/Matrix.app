@@ -27,6 +27,8 @@ const YOUTUBE_CARD = {
   desc: "Vidéos, lives, shorts. Crée ta chaîne et partage ton contenu.",
   ariaLabel: "YouTube — Vidéos, lives, shorts",
   mediaAlt: "YouTube — Vidéos, lives, shorts",
+  heightClass: "h-16",
+  hideTextByDefault: true,
   iconUrl: "/media/tuto-gaming/c4e71cf23_yt_icon_red_digital.png",
   color: "#FF0000",
 };
@@ -36,6 +38,8 @@ const TWITCH_CARD = {
   desc: "Streams en direct, clips, discussions et rencontres.",
   ariaLabel: "Twitch — Streams en direct, clips, discussions",
   mediaAlt: "Twitch — Streams en direct, clips, discussions",
+  heightClass: "h-16",
+  hideTextByDefault: true,
   color: "#9146FF",
   Icon: Twitch,
 };
@@ -45,6 +49,7 @@ const NEXUS_GAME_CARD = {
   desc: "Roulette, machines à sous, blackjack et plus encore.",
   ariaLabel: "Nexus Game — Jeux de casino",
   mediaAlt: "Nexus Game — Roulette, machines à sous, blackjack",
+  heightClass: "h-48",
   color: "#F59E0B",
   bannerUrl: "/media/home/card-nexus-game.png",
 };
@@ -54,6 +59,7 @@ const TUTO_GAMING_CARD = {
   desc: "Guides, astuces, entraide et base de connaissances pour tous les jeux.",
   ariaLabel: "Tuto Gaming Entraide — Guides et astuces",
   mediaAlt: "Tuto Gaming Entraide — Guides et astuces de jeux",
+  heightClass: "h-48",
   color: "#BF5AF2",
   bannerUrl: "/media/home/card-tuto-gaming.png",
 };
@@ -65,6 +71,7 @@ const NEXUS_CARD = {
   desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.",
   ariaLabel: "Nexus — Discussions et salons vocaux",
   mediaAlt: "Nexus — Salons vocaux et discussions",
+  heightClass: "h-36",
   color: "#3B82F6",
   bannerUrl: "/media/home/card-nexus.png",
   bannerPosition: "50% 18%",
@@ -247,10 +254,10 @@ export default function Landing() {  const nav = useNavigate();
 
             {/* Platform cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-3">
-              {isModuleVisible("nexus_youtube") && <PlatformCard item={YOUTUBE_CARD} carousel={carouselFor("youtube")} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />}
-              {isModuleVisible("twitch") && <PlatformCard item={TWITCH_CARD} carousel={carouselFor("twitch")} compact stretch onClick={() => nav(TWITCH_CARD.path)} />}
-              {isModuleVisible("nexus_game") && <PlatformCard item={NEXUS_GAME_CARD} carousel={carouselFor("nexus_game")} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />}
-              {isModuleVisible("tuto_gaming") && <PlatformCard item={TUTO_GAMING_CARD} carousel={carouselFor("tuto_gaming")} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />}
+              {isModuleVisible("nexus_youtube") && <PlatformCard item={YOUTUBE_CARD} carousel={carouselFor("youtube")} compact onClick={() => nav(YOUTUBE_CARD.path)} />}
+              {isModuleVisible("twitch") && <PlatformCard item={TWITCH_CARD} carousel={carouselFor("twitch")} compact onClick={() => nav(TWITCH_CARD.path)} />}
+              {isModuleVisible("nexus_game") && <PlatformCard item={NEXUS_GAME_CARD} carousel={carouselFor("nexus_game")} compact onClick={() => nav(NEXUS_GAME_CARD.path)} />}
+              {isModuleVisible("tuto_gaming") && <PlatformCard item={TUTO_GAMING_CARD} carousel={carouselFor("tuto_gaming")} compact onClick={() => nav(TUTO_GAMING_CARD.path)} />}
               {isModuleVisible("nexus") && (
                 <div className="sm:col-span-2">
                   <PlatformCard item={NEXUS_CARD} carousel={carouselFor("nexus")} compact onClick={() => nav(NEXUS_CARD.path)} />
