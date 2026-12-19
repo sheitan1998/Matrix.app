@@ -1,0 +1,66 @@
+{
+  "name": "HomeCarouselConfig",
+  "type": "object",
+  "properties": {
+    "universe": {
+      "type": "string",
+      "enum": [
+        "hero",
+        "youtube",
+        "twitch",
+        "nexus_game",
+        "tuto_gaming",
+        "nexus",
+        "best_creator",
+        "best_server"
+      ],
+      "enumColors": [
+        "purple",
+        "red",
+        "purple",
+        "yellow",
+        "purple",
+        "blue",
+        "purple",
+        "purple"
+      ],
+      "description": "Univers d'accueil concerne"
+    },
+    "autoplay": {
+      "type": "boolean",
+      "default": true,
+      "description": "Activer le defilement automatique du carrousel"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "default": 8,
+      "description": "Duree d'affichage d'un media en secondes"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Derniere sauvegarde des reglages"
+    }
+  },
+  "required": [
+    "universe"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

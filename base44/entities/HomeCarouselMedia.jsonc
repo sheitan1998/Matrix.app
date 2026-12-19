@@ -1,0 +1,117 @@
+{
+  "name": "HomeCarouselMedia",
+  "type": "object",
+  "properties": {
+    "universe": {
+      "type": "string",
+      "enum": [
+        "hero",
+        "youtube",
+        "twitch",
+        "nexus_game",
+        "tuto_gaming",
+        "nexus",
+        "best_creator",
+        "best_server"
+      ],
+      "enumColors": [
+        "purple",
+        "red",
+        "purple",
+        "yellow",
+        "purple",
+        "blue",
+        "purple",
+        "purple"
+      ],
+      "description": "Univers d'accueil auquel appartient ce media"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "image",
+        "video"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "image",
+      "description": "Type de media affiche dans le carrousel"
+    },
+    "url": {
+      "type": "string",
+      "description": "URL publique du media (stockage R2 existant)"
+    },
+    "storage_key": {
+      "type": "string",
+      "description": "Cle de stockage R2 du media"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Afficher ce media sur la page d'accueil"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Ordre d'affichage dans le carrousel"
+    },
+    "position_x": {
+      "type": "number",
+      "default": 50,
+      "description": "Cadrage horizontal en pourcentage"
+    },
+    "position_y": {
+      "type": "number",
+      "default": 50,
+      "description": "Cadrage vertical en pourcentage"
+    },
+    "fit": {
+      "type": "string",
+      "enum": [
+        "cover",
+        "contain"
+      ],
+      "enumColors": [
+        "green",
+        "blue"
+      ],
+      "default": "cover",
+      "description": "Mode d'ajustement du media"
+    },
+    "zoom": {
+      "type": "number",
+      "default": 100,
+      "description": "Zoom du media en pourcentage"
+    },
+    "ken_burns": {
+      "type": "boolean",
+      "default": true,
+      "description": "Activer le lent zoom/pan Ken Burns sur les images"
+    }
+  },
+  "required": [
+    "universe",
+    "type",
+    "url"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

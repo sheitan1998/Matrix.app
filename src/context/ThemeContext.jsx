@@ -66,6 +66,9 @@ const DEFAULT_PREFS = {
   bgSlotIndex: -1,
   bgBlur: 0,
   panelOpacity: 0.8,
+  moduleNeonEnabled: true,
+  moduleNeonColor: "#a855f7",
+  moduleNeonIntensity: 55,
 };
 
 function hexToRgb(hex) {
@@ -184,6 +187,61 @@ export function applyTheme(prefs) {
   root.style.setProperty("background-color", pageColor, "important");
   root.style.setProperty("background-image", "none", "important");
   const scheme = mode === "light" || (mode === "custom" && lightCustom) ? "light" : "dark";
+  const moduleColor = /^#?[0-9a-f]{6}$/i.test(prefs.moduleNeonColor || "")
+    ? `#${(prefs.moduleNeonColor || "").replace("#", "")}`
+    : DEFAULT_PREFS.moduleNeonColor;
+  const { r: moduleR, g: moduleG, b: moduleB } = hexToRgb(moduleColor);
+  const moduleEnabled = prefs.moduleNeonEnabled !== false;
+  const parsedIntensity = Number(prefs.moduleNeonIntensity ?? 55);
+  const moduleIntensity = Number.isFinite(parsedIntensity)
+    ? Math.min(100, Math.max(0, parsedIntensity))
+    : 55;
+  const moduleStrength = moduleEnabled ? moduleIntensity / 100 : 0;
+  const moduleAlpha = (alpha) => `rgba(${moduleR}, ${moduleG}, ${moduleB}, ${alpha})`;
+  const moduleBorder = moduleEnabled
+    ? moduleAlpha((scheme === "light" ? 0.25 : 0.32) + moduleStrength * (scheme === "light" ? 0.3 : 0.45))
+    : scheme === "light"
+      ? "rgba(15, 23, 42, 0.12)"
+      : "rgba(255, 255, 255, 0.08)";
+  const moduleBorderHover = moduleEnabled
+    ? moduleAlpha((scheme === "light" ? 0.4 : 0.55) + moduleStrength * (scheme === "light" ? 0.3 : 0.45))
+    : scheme === "light"
+      ? "rgba(15, 23, 42, 0.2)"
+      : "rgba(255, 255, 255, 0.16)";
+  const moduleGlow = moduleEnabled
+    ? moduleAlpha((scheme === "light" ? 0.08 : 0.22) + moduleStrength * (scheme === "light" ? 0.1 : 0.38))
+    : "transparent";
+  const moduleGlowStrong = moduleEnabled
+    ? moduleAlpha((scheme === "light" ? 0.16 : 0.5) + moduleStrength * (scheme === "light" ? 0.14 : 0.5))
+    : "transparent";
+  const moduleGlowSoft = moduleEnabled
+    ? moduleAlpha((scheme === "light" ? 0.05 : 0.12) + moduleStrength * (scheme === "light" ? 0.06 : 0.22))
+    : "transparent";
+  const moduleGlowInner = moduleEnabled
+    ? moduleAlpha((scheme === "light" ? 0.03 : 0.03) + moduleStrength * (scheme === "light" ? 0.03 : 0.07))
+    : "transparent";
+  const moduleShadow = moduleEnabled
+    ? `0 0 ${12 + moduleStrength * (scheme === "light" ? 14 : 20)}px ${moduleAlpha((scheme === "light" ? 0.04 : 0.16) + moduleStrength * (scheme === "light" ? 0.06 : 0.3))}`
+    : "none";
+  const moduleShadowHover = moduleEnabled
+    ? `0 0 ${18 + moduleStrength * (scheme === "light" ? 16 : 24)}px ${moduleAlpha((scheme === "light" ? 0.08 : 0.24) + moduleStrength * (scheme === "light" ? 0.1 : 0.36))}, 0 0 ${36 + moduleStrength * (scheme === "light" ? 20 : 30)}px ${moduleAlpha((scheme === "light" ? 0.03 : 0.08) + moduleStrength * (scheme === "light" ? 0.05 : 0.12))}`
+    : scheme === "light"
+      ? "0 1px 3px rgba(15, 23, 42, 0.08)"
+      : "0 0 12px rgba(255, 255, 255, 0.05)";
+  applyVars({
+    "--module-neon-enabled": moduleEnabled ? "1" : "0",
+    "--module-neon-color": moduleColor,
+    "--module-neon-rgb": `${moduleR} ${moduleG} ${moduleB}`,
+    "--module-neon-intensity": String(moduleIntensity),
+    "--module-border": moduleBorder,
+    "--module-border-hover": moduleBorderHover,
+    "--module-glow": moduleGlow,
+    "--module-glow-strong": moduleGlowStrong,
+    "--module-glow-soft": moduleGlowSoft,
+    "--module-glow-inner": moduleGlowInner,
+    "--module-shadow": moduleShadow,
+    "--module-shadow-hover": moduleShadowHover,
+  });
   const hasImage = mode === "custom" && !!prefs.bgImageUrl;
   root.style.colorScheme = scheme;
   root.style.setProperty("--matrix-panel-opacity", String(prefs.panelOpacity ?? 0.8));

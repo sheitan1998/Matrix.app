@@ -9,7 +9,10 @@ import FaqPanel from "@/components/landing/FaqPanel";
 import ThemeModal from "@/components/landing/ThemeModal";
 import LandingSEO from "@/components/landing/LandingSEO";
 import PlatformCard from "@/components/landing/PlatformCard";
+import ModuleCarousel from "@/components/landing/ModuleCarousel";
 import useHomePreferences from "@/hooks/useHomePreferences";
+import useHomeCarousel from "@/hooks/useHomeCarousel";
+import { defaultCarouselDuration } from "@/lib/homeCarousel";
 import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
 import { User, Sparkles, Twitch, ArrowRight } from "lucide-react";
 
@@ -26,13 +29,19 @@ const BEST_SERVEUR_CARD = { path: "/best-serveurs", label: "Best Serveur", desc:
 const BEST_CREATOR_CARD = { path: "/best-creator", label: "Best Creator", desc: "Explore et vote pour les meilleurs créateurs de contenu.", color: "#a855f7", Icon: Sparkles };
 const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", bannerUrl: "/media/home/card-nexus.png", bannerPosition: "50% 18%" };
 
-function BestModule({ path, label, image, color, loading, latestName, latestTo, latestLogo, latestBanner, emptyText }) {
+function BestModule({ path, label, image, color, loading, latestName, latestTo, latestLogo, latestBanner, emptyText, carousel }) {
   return (
-    <div
-      className="rounded-2xl overflow-hidden flex flex-col"
-      style={{ background: "hsl(var(--card))", border: `1px solid ${color}88`, boxShadow: `0 0 18px ${color}40` }}>
+    <div className="module-neon group rounded-2xl overflow-hidden flex flex-col" style={{ background: "hsl(var(--card))" }}>
       <Link to={path} aria-label={label} className="block relative aspect-[3/1] bg-black overflow-hidden">
-        <img src={image} alt={label} loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105" />
+        <ModuleCarousel
+          media={carousel?.media}
+          config={carousel?.config}
+          alt={label}
+          fallback={
+            <img src={image} alt={label} loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105" />
+          }
+          overlay={<div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />}
+        />
       </Link>
       <div className="p-3 min-h-[64px]">
         <p className="text-[10px] font-black uppercase tracking-wider text-foreground/60 mb-1.5">Dernier inscrit</p>
@@ -56,7 +65,7 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
             <img src={latestLogo} alt="" loading="eager" onError={(e) => { e.currentTarget.style.display = "none"; }} className="w-full h-full object-cover" /> :
             latestName.charAt(0).toUpperCase()}
             </div>
-            <span className={`relative flex-1 truncate text-sm font-black ${latestBanner ? "text-white" : "text-foreground"}`}>{latestName}</span>
+            <span className={`relative flex-1 truncate text-sm font-black ${latestBanner ? "text-white" : "text-foreground"}`} style={latestBanner ? { color: "#fff" } : undefined}>{latestName}</span>
             <ArrowRight className="relative w-4 h-4 shrink-0" style={{ color: latestBanner ? "#fff" : color }} aria-hidden="true" />
           </Link> :
         <p className="text-xs text-foreground/60">{emptyText}</p>
@@ -67,6 +76,11 @@ function BestModule({ path, label, image, color, loading, latestName, latestTo, 
 
 export default function Landing() {  const nav = useNavigate();
   const { isModuleVisible } = useHomePreferences();
+  const { mediaByUniverse, configByUniverse } = useHomeCarousel();
+  const carouselFor = (key) => ({
+    media: mediaByUniverse[key] || [],
+    config: configByUniverse[key] || { autoplay: true, duration_seconds: defaultCarouselDuration(key) },
+  });
   const [latestServer, setLatestServer] = useState(landingLatestCache.server);
   const [latestCreator, setLatestCreator] = useState(landingLatestCache.creator);
   const [user, setUser] = useState(null);
@@ -102,6 +116,7 @@ export default function Landing() {  const nav = useNavigate();
   const showBestCreator = isModuleVisible("best_creator");
   const showBestServer = isModuleVisible("best_server");
   const showBestAside = showBestCreator || showBestServer;
+  const heroCarousel = carouselFor("hero");
 
   return (
     <div className="min-h-screen relative overflow-y-auto overflow-x-hidden flex bg-transparent">
@@ -142,20 +157,26 @@ export default function Landing() {  const nav = useNavigate();
           <div className="min-w-0">
             {/* Compact hero */}
             <section
-              className="relative w-full mb-6 rounded-2xl p-5 sm:p-8 overflow-hidden min-h-[200px] sm:min-h-[240px] flex flex-col justify-center"
-              style={{ background: "#0a050f", border: "1px solid rgba(168,85,247,0.45)", boxShadow: "0 0 18px rgba(168,85,247,0.22)" }}>
-              <img src="/media/home/hero-gaming-room.png" alt="" aria-hidden="true" loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center" />
-              <div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.92) 0%, rgba(10,5,15,0.72) 55%, rgba(10,5,15,0.4) 100%)" }} />
-              <div className="relative max-w-xl">
-              <h1 className="text-xl sm:text-3xl font-black leading-tight text-white" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.8)" }}>
+              className="module-neon group relative w-full mb-6 rounded-2xl p-5 sm:p-8 overflow-hidden min-h-[200px] sm:min-h-[240px] flex flex-col justify-center"
+              style={{ background: "#0a050f" }}>
+              <ModuleCarousel
+                media={heroCarousel.media}
+                config={heroCarousel.config}
+                alt=""
+                priority
+                fallback={<img src="/media/home/hero-gaming-room.png" alt="" aria-hidden="true" loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center" />}
+                overlay={<div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,5,15,0.92) 0%, rgba(10,5,15,0.72) 55%, rgba(10,5,15,0.4) 100%)" }} />}
+              />
+              <div className="relative z-10 max-w-xl pointer-events-none">
+              <h1 className="text-xl sm:text-3xl font-black leading-tight text-white" style={{ color: "#fff", textShadow: "0 2px 10px rgba(0,0,0,0.8)" }}>
                 Tout ton univers gaming et streaming au même endroit
               </h1>
-              <p className="mt-2 text-sm text-white/85" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}>
+              <p className="mt-2 text-sm text-white/85" style={{ color: "rgba(255,255,255,0.85)", textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}>
                 Streams, serveurs, guides et mini-jeux : explore tout Matrix en un clic.
               </p>
               <span
                 className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold text-white select-none cursor-default"
-                style={{ background: "linear-gradient(135deg,#8a4fff,#a855f7)", boxShadow: "0 0 12px rgba(168,85,247,0.45)" }}>
+                style={{ color: "#fff", background: "linear-gradient(135deg,#8a4fff,#a855f7)", boxShadow: "0 0 12px rgba(168,85,247,0.45)" }}>
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Explorer Matrix
               </span>
               </div>
@@ -163,13 +184,13 @@ export default function Landing() {  const nav = useNavigate();
 
             {/* Platform cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-3">
-              {isModuleVisible("nexus_youtube") && <PlatformCard item={YOUTUBE_CARD} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />}
-              {isModuleVisible("twitch") && <PlatformCard item={TWITCH_CARD} compact stretch onClick={() => nav(TWITCH_CARD.path)} />}
-              {isModuleVisible("nexus_game") && <PlatformCard item={NEXUS_GAME_CARD} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />}
-              {isModuleVisible("tuto_gaming") && <PlatformCard item={TUTO_GAMING_CARD} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />}
+              {isModuleVisible("nexus_youtube") && <PlatformCard item={YOUTUBE_CARD} carousel={carouselFor("youtube")} compact stretch onClick={() => nav(YOUTUBE_CARD.path)} />}
+              {isModuleVisible("twitch") && <PlatformCard item={TWITCH_CARD} carousel={carouselFor("twitch")} compact stretch onClick={() => nav(TWITCH_CARD.path)} />}
+              {isModuleVisible("nexus_game") && <PlatformCard item={NEXUS_GAME_CARD} carousel={carouselFor("nexus_game")} compact stretch onClick={() => nav(NEXUS_GAME_CARD.path)} />}
+              {isModuleVisible("tuto_gaming") && <PlatformCard item={TUTO_GAMING_CARD} carousel={carouselFor("tuto_gaming")} compact stretch onClick={() => nav(TUTO_GAMING_CARD.path)} />}
               {isModuleVisible("nexus") && (
                 <div className="sm:col-span-2">
-                  <PlatformCard item={NEXUS_CARD} compact onClick={() => nav(NEXUS_CARD.path)} />
+                  <PlatformCard item={NEXUS_CARD} carousel={carouselFor("nexus")} compact onClick={() => nav(NEXUS_CARD.path)} />
                 </div>
               )}
             </div>
@@ -189,6 +210,7 @@ export default function Landing() {  const nav = useNavigate();
                   latestTo={latestCreator ? `/createur/${latestCreator.slug || latestCreator.id}` : null}
                   latestLogo={latestCreator ? resolveCreatorVisuals(latestCreator).avatar_url : null}
                   latestBanner={latestCreator ? resolveCreatorVisuals(latestCreator).banner_url : null}
+                  carousel={carouselFor("best_creator")}
                   emptyText="Aucun créateur inscrit pour le moment." />
               )}
               {showBestServer && (
@@ -202,6 +224,7 @@ export default function Landing() {  const nav = useNavigate();
                   latestTo={latestServer ? `/servers/${latestServer.slug || latestServer.id}` : null}
                   latestLogo={latestServer?.logo_url || latestServer?.profile_image || latestServer?.server_icon}
                   latestBanner={latestServer?.banner_url || latestServer?.cover_image}
+                  carousel={carouselFor("best_server")}
                   emptyText="Aucun serveur inscrit pour le moment." />
               )}
             </aside>

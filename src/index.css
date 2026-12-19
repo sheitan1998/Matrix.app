@@ -239,36 +239,27 @@ body {
 /* --- Effets néon : cartes de plateformes (accueil) ---
    Chaque carte fournit ses couleurs via --pc-* (voir Landing.jsx). */
 .platform-card {
-  border-color: var(--pc-border);
-  box-shadow:
-    0 0 16px var(--pc-glow-soft),
-    inset 0 0 26px var(--pc-glow-inner);
+  border: 1px solid var(--module-border, rgba(255, 255, 255, 0.08));
+  box-shadow: var(--module-shadow, none);
   transition: box-shadow 250ms ease, border-color 250ms ease;
 }
 
 .platform-card:hover {
-  border-color: var(--pc-border-hover);
-  box-shadow:
-    0 0 26px var(--pc-glow),
-    0 0 60px var(--pc-glow-soft),
-    inset 0 0 32px var(--pc-glow-inner);
+  border-color: var(--module-border-hover, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--module-shadow-hover, 0 0 12px rgba(255, 255, 255, 0.06));
 }
 
 .platform-card h3 {
-  text-shadow: 0 0 10px var(--pc-glow-soft), 0 0 22px var(--pc-glow-soft);
+  text-shadow: 0 0 10px var(--module-glow-soft, transparent), 0 0 22px var(--module-glow-soft, transparent);
   transition: text-shadow 250ms ease;
 }
 
 .platform-card:hover h3 {
-  text-shadow: 0 0 6px var(--pc-glow-strong), 0 0 18px var(--pc-glow), 0 0 34px var(--pc-glow-soft);
+  text-shadow: 0 0 6px var(--module-glow-strong, transparent), 0 0 18px var(--module-glow, transparent), 0 0 34px var(--module-glow-soft, transparent);
 }
 
 .platform-card p {
   transition: color 250ms ease;
-}
-
-.platform-card:hover p {
-  color: hsl(var(--foreground) / 0.8);
 }
 
 @keyframes live-pulse {
@@ -917,4 +908,41 @@ iframe[id^="yt-player-"] {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* Contrôle des néons des modules d'accueil (onglet Thème). */
+.module-neon {
+  border: 1px solid var(--module-border, rgba(255, 255, 255, 0.08));
+  box-shadow: var(--module-shadow, none);
+  transition: box-shadow 250ms ease, border-color 250ms ease;
+}
+
+.module-neon:hover {
+  border-color: var(--module-border-hover, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--module-shadow-hover, 0 0 12px rgba(255, 255, 255, 0.06));
+}
+
+/* Effet Ken Burns très lent sur les médias fixes. */
+.carousel-ken-burns {
+  transform-origin: center;
+  will-change: transform;
+  animation: carousel-ken-burns 18s ease-in-out infinite alternate;
+}
+
+@keyframes carousel-ken-burns {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(-1%, -1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .module-neon {
+    transition: none;
+  }
+  .carousel-ken-burns {
+    animation: none;
+  }
 }

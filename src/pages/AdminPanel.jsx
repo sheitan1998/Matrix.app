@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, ArrowUpRight, Bot, Shield, Users, Ticket, AlertTriangle, FileCode, ShoppingBag, Store, BarChart3, Download, Megaphone, Dices, Gamepad2, Flag, Sticker, Star, Server, CreditCard, Boxes } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bot, Shield, Users, Ticket, AlertTriangle, FileCode, ShoppingBag, Store, BarChart3, Download, Megaphone, Dices, Gamepad2, Flag, Sticker, Star, Server, CreditCard, Boxes, Image as ImageIcon } from "lucide-react";
 import HeaderActions from "@/components/layout/HeaderActions";
 import AdminUserList from "@/components/admin/AdminUserList";
 import AdminTicketList from "@/components/admin/AdminTicketList";
@@ -23,6 +23,7 @@ import ServerCategoryManager from "@/components/admin/ServerCategoryManager";
 import AdminDirectoryManager from "@/components/admin/AdminDirectoryManager";
 import NexusServerManager from "@/components/admin/NexusServerManager";
 import FortniteAdmin from "@/components/admin/FortniteAdmin";
+import HomeCarouselManager from "@/components/admin/home-carousel/HomeCarouselManager";
 
 export default function AdminPanel() {
   const nav = useNavigate();
@@ -104,6 +105,7 @@ export default function AdminPanel() {
     { id: "downloads", label: "Téléchargements", icon: Download },
     { id: "dashboard", label: "Statistiques", icon: BarChart3 },
     { id: "pages", label: "Pages Dynamiques", icon: FileCode },
+    { id: "home-carousel", label: "Médias d'accueil", icon: ImageIcon, section: "Contenu" },
     { id: "moderation", label: "Modération", icon: Flag, section: "Modération & Sécurité" },
     { id: "stickers", label: "Stickers", icon: Sticker },
     { id: "affiliates", label: "Affiliés & Partenaires", icon: Star, section: "Créateurs" },
@@ -199,6 +201,7 @@ export default function AdminPanel() {
         {tab === "casino" && <CasinoManager />}
         {tab === "tuto" && <TutoGamingManager />}
         {tab === "pages" && <DynamicPageManager />}
+        {tab === "home-carousel" && <HomeCarouselManager />}
         {tab === "shop" && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-white/10 p-5" style={{ background: "rgba(15,10,25,0.6)" }}>

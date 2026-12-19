@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import CheckoutModal from "@/components/CheckoutModal";
 import AuthModal from "@/components/landing/AuthModal";
+import ModuleNeonControl from "@/components/landing/ModuleNeonControl";
 
 const PRICE_LABEL = "3,00 € — Paiement unique (accès à vie)";
 const MAX_SLOTS = 3;
@@ -243,6 +244,8 @@ export default function ThemeModal({ open, onClose }) {
                   </button>
                 </div>
               </div>
+
+              <ModuleNeonControl prefs={prefs} updatePrefs={updatePrefs} />
 
               {/* Custom theme options */}
               <AnimatePresence>
