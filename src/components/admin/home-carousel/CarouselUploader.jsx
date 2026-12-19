@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { uploadToR2 } from "@/lib/r2Upload";
+import { describeRequestError } from "@/lib/requestError";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const VIDEO_TYPES = ["video/mp4", "video/webm"];
@@ -18,6 +19,10 @@ function classify(file) {
   return null;
 }
 
+function formatSize(bytes) {
+  return `${(Number(bytes || 0) / (1024 * 1024)).toFixed(1)} Mo`;
+}
+
 export default function CarouselUploader({ onUploaded }) {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState("");
@@ -31,12 +36,20 @@ export default function CarouselUploader({ onUploaded }) {
     for (const file of files) {
       const kind = classify(file);
       if (!kind) {
-        toast.error(`${file.name} : format non supporté.`);
+        toast.error(`${file.name} : format non supporté.`, {
+          description: "Formats acceptés : JPG, PNG, WebP, MP4 ou WebM.",
+        });
+        continue;
+      }
+      if (!file.size) {
+        toast.error(`${file.name} : fichier vide.`);
         continue;
       }
       const limit = kind === "video" ? MAX_VIDEO : MAX_IMAGE;
       if (file.size > limit) {
-        toast.error(`${file.name} : fichier trop lourd.`);
+        toast.error(`${file.name} : fichier trop lourd.`, {
+          description: `${formatSize(file.size)} — ${kind === "video" ? "25 Mo" : "8 Mo"} maximum.`,
+        });
         continue;
       }
       accepted.push({ file, kind });
@@ -44,17 +57,25 @@ export default function CarouselUploader({ onUploaded }) {
     if (!accepted.length) return;
 
     setUploading(true);
+    const uploaded = [];
+    const failures = [];
     try {
-      const uploaded = [];
       for (let index = 0; index < accepted.length; index += 1) {
         setProgress(`${index + 1}/${accepted.length}`);
         const { file, kind } = accepted[index];
-        const url = await uploadToR2(file, "home-carousel");
-        uploaded.push({ url, type: kind, name: file.name });
+        try {
+          const url = await uploadToR2(file, "home-carousel");
+          uploaded.push({ url, type: kind, name: file.name });
+        } catch (error) {
+          failures.push(`${file.name} : ${describeRequestError(error, "PUT stockage R2")}`);
+        }
       }
       if (uploaded.length) onUploaded(uploaded);
-    } catch (error) {
-      toast.error(error?.message || "L'import des médias a échoué.");
+      if (failures.length) {
+        toast.error(`${failures.length} fichier(s) non importé(s).`, {
+          description: failures.join(" • "),
+        });
+      }
     } finally {
       setUploading(false);
       setProgress("");
@@ -69,7 +90,7 @@ export default function CarouselUploader({ onUploaded }) {
       <div className="flex-1 min-w-0">
         <p className="text-sm font-black text-white">Ajouter des médias</p>
         <p className="text-[10px] text-white/40 leading-relaxed">
-          JPG, PNG, WebP, MP4 ou WebM. Les vidéos sont lues en muet. 25 Mo max par fichier.
+          JPG, PNG, WebP, MP4 ou WebM. Les vidéos sont lues en muet. Images 8 Mo max, vidéos 25 Mo max.
         </p>
       </div>
       <label

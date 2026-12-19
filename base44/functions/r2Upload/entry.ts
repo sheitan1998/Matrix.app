@@ -25,7 +25,12 @@ const USER_FOLDERS = new Set(['gallery', 'listings', 'visuals', 'icons', 'thumbs
 const ANNOUNCEMENT_FOLDER_RE = /^announcements\/best-(server|creator)\/(logos|banners|gallery)$/;
 const SAFE_FOLDER_RE = /^[a-z0-9/_-]{1,80}$/i;
 const IMAGE_MIME_RE = /^image\/(png|jpe?g|gif|webp|avif)$/i;
+const VIDEO_EXT = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogg']);
+const HOME_IMAGE_MIME_RE = /^image\/(png|jpe?g|webp)$/i;
+const HOME_VIDEO_MIME_RE = /^video\/(mp4|webm)$/i;
 const MAX_UPLOAD_MB = 8;
+const HOME_CAROUSEL_IMAGE_MAX = 8 * 1024 * 1024;
+const HOME_CAROUSEL_VIDEO_MAX = 25 * 1024 * 1024;
 
 function extensionOf(filename: string) {
   const clean = String(filename || '').trim().toLowerCase();
@@ -49,8 +54,31 @@ export default async function (req) {
     const dir = String(folder || 'cosmetics').replace(/^\/+|\/+$/g, '');
     if (!SAFE_FOLDER_RE.test(dir)) return Response.json({ error: 'Dossier invalide' }, { status: 400 });
 
-    // Non-admin users: image-only, whitelisted folders, mandatory size limit (enforced by signing Content-Length).
     const size = Number(body.size);
+
+    // Home carousel media is admin-managed and has explicit, matching limits on the client.
+    if (dir === 'home-carousel') {
+      if (!Number.isFinite(size) || size <= 0) {
+        return Response.json({ error: 'Taille du fichier manquante ou invalide' }, { status: 400 });
+      }
+      const isVideo = VIDEO_EXT.has(ext);
+      const limit = isVideo ? HOME_CAROUSEL_VIDEO_MAX : HOME_CAROUSEL_IMAGE_MAX;
+      if (size > limit) {
+        return Response.json(
+          { error: `Fichier trop volumineux pour le carrousel (max ${isVideo ? '25' : '8'} Mo).` },
+          { status: 413 }
+        );
+      }
+      if (body.contentType) {
+        const mime = String(body.contentType);
+        const validMime = isVideo ? HOME_VIDEO_MIME_RE.test(mime) : HOME_IMAGE_MIME_RE.test(mime);
+        if (!validMime) {
+          return Response.json({ error: 'Type MIME non autorisé pour ce média.' }, { status: 400 });
+        }
+      }
+    }
+
+    // Non-admin users: image-only, whitelisted folders, mandatory size limit (enforced by signing Content-Length).
     if (!isAdmin) {
       if (!USER_FOLDERS.has(dir) && !ANNOUNCEMENT_FOLDER_RE.test(dir)) return Response.json({ error: 'Forbidden' }, { status: 403 });
       if (!IMAGE_EXT.has(ext)) return Response.json({ error: 'Type de fichier non autorisé' }, { status: 400 });

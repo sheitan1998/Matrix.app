@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Image as ImageIcon, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { describeRequestError } from "@/lib/requestError";
 import {
   CAROUSEL_UNIVERSES,
   defaultCarouselDuration,
@@ -16,18 +17,44 @@ export default function HomeCarouselManager() {
   const [configs, setConfigs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingConfig, setSavingConfig] = useState(false);
+  const [loadErrors, setLoadErrors] = useState([]);
 
   const loadData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
+    const failures = [];
     try {
-      const [mediaRes, configRes] = await Promise.all([
+      const [mediaResult, configResult] = await Promise.allSettled([
         base44.entities.HomeCarouselMedia.list({ sort: "sort_order", limit: 500 }),
         base44.entities.HomeCarouselConfig.list({ limit: 100 }),
       ]);
-      setMedia(mediaRes?.items || mediaRes || []);
-      setConfigs(configRes?.items || configRes || []);
-    } catch {
-      toast.error("Impossible de charger les médias d'accueil.");
+
+      if (mediaResult.status === "fulfilled") {
+        const value = mediaResult.value;
+        setMedia(value?.items || value || []);
+      } else {
+        failures.push(describeRequestError(mediaResult.reason, "GET HomeCarouselMedia"));
+      }
+
+      if (configResult.status === "fulfilled") {
+        const value = configResult.value;
+        setConfigs(value?.items || value || []);
+      } else {
+        failures.push(describeRequestError(configResult.reason, "GET HomeCarouselConfig"));
+      }
+
+      setLoadErrors(failures);
+      if (failures.length) {
+        toast.error("Chargement des carrousels incomplet", {
+          description: failures.join(" • "),
+        });
+      }
+    } catch (error) {
+      const detail = describeRequestError(
+        error,
+        "GET HomeCarouselMedia / HomeCarouselConfig"
+      );
+      setLoadErrors([detail]);
+      toast.error("Chargement des carrousels échoué", { description: detail });
     } finally {
       if (!silent) setLoading(false);
     }
@@ -72,8 +99,13 @@ export default function HomeCarouselManager() {
         else await loadData(true);
       }
       toast.success("Réglages du carrousel enregistrés.");
-    } catch {
-      toast.error("Impossible d'enregistrer les réglages.");
+    } catch (error) {
+      toast.error("Impossible d'enregistrer les réglages.", {
+        description: describeRequestError(
+          error,
+          config?.id ? `PATCH HomeCarouselConfig/${config.id}` : "POST HomeCarouselConfig"
+        ),
+      });
     } finally {
       setSavingConfig(false);
     }
@@ -98,8 +130,10 @@ export default function HomeCarouselManager() {
       await base44.entities.HomeCarouselMedia.bulkCreate(records);
       await loadData(true);
       toast.success(`${items.length} média(s) ajouté(s).`);
-    } catch {
-      toast.error("Impossible d'enregistrer les médias importés.");
+    } catch (error) {
+      toast.error("Impossible d'enregistrer les médias importés.", {
+        description: describeRequestError(error, "POST HomeCarouselMedia (bulkCreate)"),
+      });
     }
   };
 
@@ -111,8 +145,10 @@ export default function HomeCarouselManager() {
       );
       toast.success("Média mis à jour.");
       return true;
-    } catch {
-      toast.error("Impossible de mettre à jour ce média.");
+    } catch (error) {
+      toast.error("Impossible de mettre à jour ce média.", {
+        description: describeRequestError(error, `PATCH HomeCarouselMedia/${id}`),
+      });
       return false;
     }
   };
@@ -123,8 +159,10 @@ export default function HomeCarouselManager() {
       await base44.entities.HomeCarouselMedia.delete(id);
       setMedia((prev) => prev.filter((item) => item.id !== id));
       toast.success("Média supprimé.");
-    } catch {
-      toast.error("Impossible de supprimer ce média.");
+    } catch (error) {
+      toast.error("Impossible de supprimer ce média.", {
+        description: describeRequestError(error, `DELETE HomeCarouselMedia/${id}`),
+      });
     }
   };
 
@@ -145,8 +183,10 @@ export default function HomeCarouselManager() {
       await base44.entities.HomeCarouselMedia.bulkUpdate(
         reordered.map((item, nextIndex) => ({ id: item.id, sort_order: nextIndex }))
       );
-    } catch {
-      toast.error("Impossible de réordonner les médias.");
+    } catch (error) {
+      toast.error("Impossible de réordonner les médias.", {
+        description: describeRequestError(error, "PATCH HomeCarouselMedia (bulkUpdate)"),
+      });
       await loadData(true);
     }
   };
@@ -170,6 +210,33 @@ export default function HomeCarouselManager() {
           Gère les visuels de fond de chaque module de la page d'accueil. Les changements sont visibles dès la prochaine ouverture de l'accueil.
         </p>
       </div>
+
+      {loadErrors.length > 0 && (
+        <div
+          className="rounded-2xl border border-red-500/30 p-4"
+          style={{ background: "rgba(127,29,29,0.18)" }}
+        >
+          <p className="text-xs font-black text-red-200">Chargement incomplet</p>
+          <ul className="mt-2 space-y-1">
+            {loadErrors.map((message, index) => (
+              <li
+                key={`${index}-${message}`}
+                className="text-[10px] text-red-200/80 break-words"
+              >
+                {message}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => loadData()}
+            className="mt-3 px-3 py-1.5 rounded-lg text-[10px] font-black text-white"
+            style={{ background: "rgba(239,68,68,0.35)" }}
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {CAROUSEL_UNIVERSES.map((universe) => {
