@@ -71,14 +71,16 @@
       "type": "string",
       "enum": [
         "cover",
-        "contain"
+        "contain",
+        "fill"
       ],
       "enumColors": [
         "green",
-        "blue"
+        "blue",
+        "purple"
       ],
       "default": "cover",
-      "description": "Mode d'ajustement du media"
+      "description": "Mode d'ajustement du media (object-fill par defaut pour les videos)"
     },
     "zoom": {
       "type": "number",

@@ -27,8 +27,14 @@ export function mediaStyle(media) {
   const yValue = Number(media?.position_y ?? 50);
   const positionX = Number.isFinite(xValue) ? Math.min(100, Math.max(0, xValue)) : 50;
   const positionY = Number.isFinite(yValue) ? Math.min(100, Math.max(0, yValue)) : 50;
+  const video = isVideoMedia(media);
+  const fallbackFit = video ? "fill" : "cover";
+  const fit =
+    media?.fit === "fill" || media?.fit === "contain" || media?.fit === "cover"
+      ? media.fit
+      : fallbackFit;
   return {
-    objectFit: media?.fit === "contain" ? "contain" : "cover",
+    objectFit: fit,
     objectPosition: `${positionX}% ${positionY}%`,
     transform: zoom !== 100 ? `scale(${zoom / 100})` : undefined,
     transformOrigin: "center",

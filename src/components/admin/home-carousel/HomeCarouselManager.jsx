@@ -123,7 +123,7 @@ export default function HomeCarouselManager() {
         sort_order: baseOrder + index,
         position_x: 50,
         position_y: 50,
-        fit: "cover",
+        fit: item.type === "video" ? "fill" : "cover",
         zoom: 100,
         ken_burns: item.type === "image",
       }));

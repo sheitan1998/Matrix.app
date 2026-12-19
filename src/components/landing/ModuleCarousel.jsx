@@ -2,16 +2,46 @@ import React, { useEffect, useRef, useState } from "react";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 import { isVideoMedia, mediaStyle } from "@/lib/homeCarousel";
 
-function MediaLayer({ media, active, visible, reduced, alt, priority }) {
+const SHEEN_DURATION_MS = 800;
+const SHEEN_SWAP_MS = 360;
+const VIDEO_FALLBACK_MS = 15000;
+const VIDEO_FAILED_FALLBACK_MS = 3000;
+
+function MediaLayer({
+  media,
+  active,
+  visible,
+  reduced,
+  alt,
+  priority,
+  loop,
+  onVideoPlaying,
+  onVideoEnded,
+  onVideoFailed,
+}) {
   const videoRef = useRef(null);
+  const playbackRef = useRef({ active, visible, reduced });
+  const handlersRef = useRef({});
+  playbackRef.current = { active, visible, reduced };
+  handlersRef.current = { onVideoPlaying, onVideoEnded, onVideoFailed };
   const video = isVideoMedia(media);
   const animated = !video && active && media?.ken_burns !== false && !reduced;
 
   useEffect(() => {
     if (!video || !videoRef.current) return;
     const element = videoRef.current;
+    let cancelled = false;
     if (active && visible && !reduced) {
-      element.play().catch(() => {});
+      try {
+        const playPromise = element.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            if (!cancelled && playbackRef.current.active) handlersRef.current.onVideoFailed?.();
+          });
+        }
+      } catch {
+        if (!cancelled && playbackRef.current.active) handlersRef.current.onVideoFailed?.();
+      }
     } else {
       try {
         element.pause();
@@ -20,6 +50,9 @@ function MediaLayer({ media, active, visible, reduced, alt, priority }) {
         /* le media peut ne pas être prêt */
       }
     }
+    return () => {
+      cancelled = true;
+    };
   }, [active, visible, reduced, video, media?.url]);
 
   const style = mediaStyle(media);
@@ -31,13 +64,25 @@ function MediaLayer({ media, active, visible, reduced, alt, priority }) {
           ref={videoRef}
           src={media.url}
           muted
-          loop
+          loop={loop}
           playsInline
           preload={active && visible ? "metadata" : "none"}
           style={style}
           className="h-full w-full pointer-events-none"
           aria-hidden="true"
           draggable={false}
+          onPlaying={() => {
+            const state = playbackRef.current;
+            if (state.active && state.visible && !state.reduced) {
+              handlersRef.current.onVideoPlaying?.();
+            }
+          }}
+          onEnded={() => {
+            if (playbackRef.current.active) handlersRef.current.onVideoEnded?.();
+          }}
+          onError={() => {
+            if (playbackRef.current.active) handlersRef.current.onVideoFailed?.();
+          }}
         />
       </div>
     );
@@ -77,15 +122,52 @@ export default function ModuleCarousel({
   const [dragging, setDragging] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [videoStatus, setVideoStatus] = useState("idle");
+  const [sheenActive, setSheenActive] = useState(false);
+  const [sheenKey, setSheenKey] = useState(0);
   const rootRef = useRef(null);
   const dragRef = useRef({ active: false, startX: 0, moved: false });
   const suppressClickRef = useRef(false);
+  const indexRef = useRef(0);
+  const pendingTargetRef = useRef(null);
+  const pendingAdvanceRef = useRef(false);
+  const transitionTimerRef = useRef(null);
+  const sheenTimerRef = useRef(null);
+  const nextRef = useRef(null);
   const reduced = usePrefersReducedMotion();
   const itemSignature = items.map((item) => item.id || item.url).join("|");
+  const activeItem = items[index];
+  const activeIsVideo = isVideoMedia(activeItem);
+  const autoplayEnabled = count > 1 && !reduced && config?.autoplay !== false;
+  const blocked = hovered || dragging || !visible || paused;
+  const loopVideos = !(count > 1 && autoplayEnabled);
 
   useEffect(() => {
     setIndex(0);
+    indexRef.current = 0;
+    pendingTargetRef.current = null;
+    pendingAdvanceRef.current = false;
+    setVideoStatus("idle");
+    setSheenActive(false);
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    if (sheenTimerRef.current) {
+      window.clearTimeout(sheenTimerRef.current);
+      sheenTimerRef.current = null;
+    }
   }, [itemSignature]);
+
+  useEffect(() => {
+    indexRef.current = index;
+    setVideoStatus("idle");
+    pendingAdvanceRef.current = false;
+  }, [index]);
+
+  useEffect(() => {
+    if (!visible || reduced) setVideoStatus("idle");
+  }, [visible, reduced]);
 
   useEffect(() => {
     const element = rootRef.current;
@@ -102,24 +184,121 @@ export default function ModuleCarousel({
     return () => observer.disconnect();
   }, [itemSignature]);
 
-  useEffect(() => {
-    if (count < 2 || reduced || config?.autoplay === false || hovered || dragging || !visible || paused) {
-      return undefined;
-    }
-    const duration = Math.max(3, Number(config?.duration_seconds) || 8) * 1000;
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % count),
-      duration
-    );
-    return () => window.clearInterval(timer);
-  }, [count, reduced, config?.autoplay, config?.duration_seconds, hovered, dragging, visible, paused]);
+  useEffect(
+    () => () => {
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      if (sheenTimerRef.current) window.clearTimeout(sheenTimerRef.current);
+    },
+    []
+  );
 
-  const goTo = (nextIndex) => {
-    if (!count) return;
-    setIndex(((nextIndex % count) + count) % count);
+  const commitSlide = (target) => {
+    setIndex(target);
+    indexRef.current = target;
+    setVideoStatus("idle");
   };
-  const next = () => goTo(index + 1);
-  const prev = () => goTo(index - 1);
+
+  const scheduleSlide = (target) => {
+    if (!count) return;
+    const normalized = ((target % count) + count) % count;
+    if (normalized === indexRef.current && pendingTargetRef.current === null) return;
+
+    if (reduced) {
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = null;
+      }
+      if (sheenTimerRef.current) {
+        window.clearTimeout(sheenTimerRef.current);
+        sheenTimerRef.current = null;
+      }
+      pendingTargetRef.current = null;
+      setSheenActive(false);
+      commitSlide(normalized);
+      return;
+    }
+
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    if (sheenTimerRef.current) {
+      window.clearTimeout(sheenTimerRef.current);
+      sheenTimerRef.current = null;
+    }
+
+    pendingTargetRef.current = normalized;
+    setSheenKey((key) => key + 1);
+    setSheenActive(true);
+
+    transitionTimerRef.current = window.setTimeout(() => {
+      commitSlide(normalized);
+      transitionTimerRef.current = null;
+    }, SHEEN_SWAP_MS);
+
+    sheenTimerRef.current = window.setTimeout(() => {
+      setSheenActive(false);
+      pendingTargetRef.current = null;
+      sheenTimerRef.current = null;
+    }, SHEEN_DURATION_MS);
+  };
+
+  const goTo = (nextIndex) => scheduleSlide(nextIndex);
+  const next = () => scheduleSlide((pendingTargetRef.current ?? indexRef.current) + 1);
+  const prev = () => scheduleSlide((pendingTargetRef.current ?? indexRef.current) - 1);
+
+  useEffect(() => {
+    nextRef.current = next;
+  });
+
+  useEffect(() => {
+    if (!autoplayEnabled || blocked || activeIsVideo) return undefined;
+    const duration = Math.max(3, Number(config?.duration_seconds) || 8) * 1000;
+    const timer = window.setTimeout(() => nextRef.current?.(), duration);
+    return () => window.clearTimeout(timer);
+  }, [autoplayEnabled, blocked, activeIsVideo, config?.duration_seconds, index]);
+
+  useEffect(() => {
+    if (!autoplayEnabled || blocked || !activeIsVideo) return undefined;
+    if (videoStatus === "playing") return undefined;
+    const duration = Math.max(3, Number(config?.duration_seconds) || 8) * 1000;
+    const fallbackMs =
+      videoStatus === "failed"
+        ? VIDEO_FAILED_FALLBACK_MS
+        : Math.max(VIDEO_FALLBACK_MS, duration);
+    const timer = window.setTimeout(() => nextRef.current?.(), fallbackMs);
+    return () => window.clearTimeout(timer);
+  }, [autoplayEnabled, blocked, activeIsVideo, videoStatus, config?.duration_seconds, index]);
+
+  const handleVideoPlaying = () => setVideoStatus("playing");
+
+  const handleVideoFailed = () => setVideoStatus("failed");
+
+  const handleVideoEnded = () => {
+    if (!autoplayEnabled || pendingTargetRef.current !== null) return;
+    if (blocked) {
+      pendingAdvanceRef.current = true;
+      return;
+    }
+    next();
+  };
+
+  useEffect(() => {
+    if (!autoplayEnabled) {
+      pendingAdvanceRef.current = false;
+      return;
+    }
+    if (
+      !pendingAdvanceRef.current ||
+      blocked ||
+      pendingTargetRef.current !== null ||
+      sheenActive
+    ) {
+      return;
+    }
+    pendingAdvanceRef.current = false;
+    nextRef.current?.();
+  }, [autoplayEnabled, blocked, sheenActive, index]);
 
   const handlePointerDown = (event) => {
     if (count < 2) return;
@@ -187,7 +366,7 @@ export default function ModuleCarousel({
       ref={rootRef}
       role="group"
       aria-roledescription="carrousel"
-      className={`absolute inset-0 overflow-hidden select-none ${className}`}
+      className={`absolute inset-0 overflow-hidden select-none isolate ${className}`}
       style={{ touchAction: "pan-y", cursor: count > 1 ? (dragging ? "grabbing" : "grab") : "default" }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -209,7 +388,7 @@ export default function ModuleCarousel({
             return (
               <div
                 key={item.id || item.url || itemIndex}
-                className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${active ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-0 transition-opacity duration-700 motion-reduce:duration-200 ${active ? "opacity-100" : "opacity-0"}`}
                 aria-hidden={!active}
               >
                 <MediaLayer
@@ -219,6 +398,10 @@ export default function ModuleCarousel({
                   reduced={reduced}
                   alt={alt}
                   priority={priority}
+                  loop={loopVideos}
+                  onVideoPlaying={handleVideoPlaying}
+                  onVideoEnded={handleVideoEnded}
+                  onVideoFailed={handleVideoFailed}
                 />
               </div>
             );
@@ -230,8 +413,14 @@ export default function ModuleCarousel({
 
       {overlay ? <div className="absolute inset-0 z-10 pointer-events-none">{overlay}</div> : null}
 
+      {!reduced && sheenActive ? (
+        <div key={sheenKey} aria-hidden="true" className="carousel-sheen z-20">
+          <span className="carousel-sheen__beam" />
+        </div>
+      ) : null}
+
       {count > 1 ? (
-        <div className="absolute bottom-2 left-0 right-0 z-20 flex justify-center gap-1.5 opacity-0 transition-opacity duration-200 pointer-events-none group-hover:opacity-100 focus-within:opacity-100 group-hover:pointer-events-auto focus-within:pointer-events-auto">
+        <div className="absolute bottom-2 left-0 right-0 z-30 flex justify-center gap-1.5 opacity-0 transition-opacity duration-200 pointer-events-none group-hover:opacity-100 focus-within:opacity-100 group-hover:pointer-events-auto focus-within:pointer-events-auto">
           {items.map((item, itemIndex) => (
             <button
               key={item.id || item.url || itemIndex}

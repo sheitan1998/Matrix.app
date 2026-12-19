@@ -38,7 +38,7 @@ export default function CarouselMediaCard({
         active: Boolean(draft.active),
         position_x: Number(draft.position_x ?? 50),
         position_y: Number(draft.position_y ?? 50),
-        fit: draft.fit === "contain" ? "contain" : "cover",
+        fit: ["cover", "contain", "fill"].includes(draft.fit) ? draft.fit : video ? "fill" : "cover",
         zoom: Number(draft.zoom ?? 100),
         ken_burns: Boolean(draft.ken_burns),
       });
@@ -205,12 +205,13 @@ export default function CarouselMediaCard({
           <div>
             <label className="text-[10px] font-bold text-white/50 mb-1 block">Ajustement</label>
             <select
-              value={draft.fit === "contain" ? "contain" : "cover"}
+              value={["cover", "contain", "fill"].includes(draft.fit) ? draft.fit : video ? "fill" : "cover"}
               onChange={(event) => patch({ fit: event.target.value })}
               className="w-full px-2.5 py-2 rounded-lg text-xs bg-white/5 border border-white/10 text-white"
             >
-              <option value="cover">Cover</option>
-              <option value="contain">Contain</option>
+              <option value="fill">object-fill (Étirer / Plein cadre sans coupe)</option>
+              <option value="cover">object-cover (Remplir en coupant les bords)</option>
+              <option value="contain">object-contain (Tout visible avec bandes)</option>
             </select>
           </div>
           <div>
