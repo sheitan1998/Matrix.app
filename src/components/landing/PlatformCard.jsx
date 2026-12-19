@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import ModuleCarousel from "@/components/landing/ModuleCarousel";
@@ -9,6 +9,7 @@ export default function PlatformCard({ item, compact = false, stretch = false, l
   const box = compact ? "w-10 h-10" : "w-11 h-11";
   const media = carousel?.media || [];
   const hasBgMedia = !item.bannerUrl && media.length > 0;
+  const [hovered, setHovered] = useState(false);
 
   const handleClick = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -24,6 +25,8 @@ export default function PlatformCard({ item, compact = false, stretch = false, l
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={`platform-card module-neon relative w-full rounded-2xl overflow-hidden text-left group ${item.bannerUrl ? "flex flex-col" : "flex items-center"} ${item.bannerUrl ? "" : compact ? "gap-3 p-3.5 min-h-[78px]" : "gap-4 p-4 min-h-[86px]"} ${stretch ? "h-full" : ""}`}
       style={{ background: "hsl(var(--card))" }}
     >
@@ -36,6 +39,7 @@ export default function PlatformCard({ item, compact = false, stretch = false, l
             config={carousel?.config}
             alt={item.label}
             priority
+            paused={hovered}
             fallback={
               <img
                 src={item.bannerUrl}
@@ -56,6 +60,7 @@ export default function PlatformCard({ item, compact = false, stretch = false, l
           media={media}
           config={carousel?.config}
           alt={item.label}
+          paused={hovered}
           overlay={<div aria-hidden="true" className="absolute inset-0 bg-black/60" />}
         />
       )}

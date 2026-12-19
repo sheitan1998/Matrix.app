@@ -68,7 +68,7 @@ const DEFAULT_PREFS = {
   panelOpacity: 0.8,
   moduleNeonEnabled: true,
   moduleNeonColor: "#a855f7",
-  moduleNeonIntensity: 55,
+  moduleNeonIntensity: 20,
 };
 
 function hexToRgb(hex) {
@@ -192,10 +192,10 @@ export function applyTheme(prefs) {
     : DEFAULT_PREFS.moduleNeonColor;
   const { r: moduleR, g: moduleG, b: moduleB } = hexToRgb(moduleColor);
   const moduleEnabled = prefs.moduleNeonEnabled !== false;
-  const parsedIntensity = Number(prefs.moduleNeonIntensity ?? 55);
+  const parsedIntensity = Number(prefs.moduleNeonIntensity ?? 20);
   const moduleIntensity = Number.isFinite(parsedIntensity)
     ? Math.min(100, Math.max(0, parsedIntensity))
-    : 55;
+    : 20;
   const moduleStrength = moduleEnabled ? moduleIntensity / 100 : 0;
   const moduleAlpha = (alpha) => `rgba(${moduleR}, ${moduleG}, ${moduleB}, ${alpha})`;
   const moduleBorder = moduleEnabled

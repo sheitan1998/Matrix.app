@@ -239,27 +239,36 @@ body {
 /* --- Effets néon : cartes de plateformes (accueil) ---
    Chaque carte fournit ses couleurs via --pc-* (voir Landing.jsx). */
 .platform-card {
-  border: 1px solid var(--module-border, rgba(255, 255, 255, 0.08));
-  box-shadow: var(--module-shadow, none);
+  border-color: var(--pc-border);
+  box-shadow:
+    0 0 16px var(--pc-glow-soft),
+    inset 0 0 26px var(--pc-glow-inner);
   transition: box-shadow 250ms ease, border-color 250ms ease;
 }
 
 .platform-card:hover {
-  border-color: var(--module-border-hover, rgba(255, 255, 255, 0.16));
-  box-shadow: var(--module-shadow-hover, 0 0 12px rgba(255, 255, 255, 0.06));
+  border-color: var(--pc-border-hover);
+  box-shadow:
+    0 0 26px var(--pc-glow),
+    0 0 60px var(--pc-glow-soft),
+    inset 0 0 32px var(--pc-glow-inner);
 }
 
 .platform-card h3 {
-  text-shadow: 0 0 10px var(--module-glow-soft, transparent), 0 0 22px var(--module-glow-soft, transparent);
+  text-shadow: 0 0 10px var(--pc-glow-soft), 0 0 22px var(--pc-glow-soft);
   transition: text-shadow 250ms ease;
 }
 
 .platform-card:hover h3 {
-  text-shadow: 0 0 6px var(--module-glow-strong, transparent), 0 0 18px var(--module-glow, transparent), 0 0 34px var(--module-glow-soft, transparent);
+  text-shadow: 0 0 6px var(--pc-glow-strong), 0 0 18px var(--pc-glow), 0 0 34px var(--pc-glow-soft);
 }
 
 .platform-card p {
   transition: color 250ms ease;
+}
+
+.platform-card:hover p {
+  color: hsl(var(--foreground) / 0.8);
 }
 
 @keyframes live-pulse {

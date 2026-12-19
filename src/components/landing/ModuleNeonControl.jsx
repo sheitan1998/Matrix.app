@@ -13,10 +13,10 @@ const PRESETS = [
 
 function toHex(value) {
   const raw = String(value || "").trim();
-  if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
-  if (/^#[0-9a-f]{3}$/i.test(raw)) {
+  if (/^#?[0-9a-f]{6}$/i.test(raw)) return `#${raw.replace("#", "").toLowerCase()}`;
+  if (/^#?[0-9a-f]{3}$/i.test(raw)) {
     return `#${raw
-      .slice(1)
+      .replace("#", "")
       .split("")
       .map((char) => char + char)
       .join("")}`.toLowerCase();
@@ -32,7 +32,7 @@ function toHex(value) {
 export default function ModuleNeonControl({ prefs, updatePrefs }) {
   const enabled = prefs.moduleNeonEnabled !== false;
   const color = prefs.moduleNeonColor || "#a855f7";
-  const intensity = prefs.moduleNeonIntensity ?? 55;
+  const intensity = prefs.moduleNeonIntensity ?? 20;
   const [text, setText] = useState(color);
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function ModuleNeonControl({ prefs, updatePrefs }) {
         </label>
         <button
           type="button"
-          onClick={() => updatePrefs({ moduleNeonEnabled: true, moduleNeonColor: "#a855f7", moduleNeonIntensity: 55 })}
+          onClick={() => updatePrefs({ moduleNeonEnabled: true, moduleNeonColor: "#a855f7", moduleNeonIntensity: 20 })}
           className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-bold transition hover:bg-foreground/10 tap-sm text-muted-foreground border border-border"
         >
           <RotateCcw className="w-3.5 h-3.5" />

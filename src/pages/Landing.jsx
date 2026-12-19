@@ -30,13 +30,20 @@ const BEST_CREATOR_CARD = { path: "/best-creator", label: "Best Creator", desc: 
 const NEXUS_CARD = { path: "/nexus", label: "Nexus", desc: "Discute, réagis, commente. Rejoins ou crée des salons vocaux.", color: "#3B82F6", bannerUrl: "/media/home/card-nexus.png", bannerPosition: "50% 18%" };
 
 function BestModule({ path, label, image, color, loading, latestName, latestTo, latestLogo, latestBanner, emptyText, carousel }) {
+  const [hovered, setHovered] = useState(false);
   return (
-    <div className="module-neon group rounded-2xl overflow-hidden flex flex-col" style={{ background: "hsl(var(--card))" }}>
+    <div
+      className="module-neon group rounded-2xl overflow-hidden flex flex-col"
+      style={{ background: "hsl(var(--card))" }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <Link to={path} aria-label={label} className="block relative aspect-[3/1] bg-black overflow-hidden">
         <ModuleCarousel
           media={carousel?.media}
           config={carousel?.config}
           alt={label}
+          paused={hovered}
           fallback={
             <img src={image} alt={label} loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105" />
           }

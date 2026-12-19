@@ -21,10 +21,15 @@ export function isVideoMedia(media) {
 }
 
 export function mediaStyle(media) {
-  const zoom = Math.min(200, Math.max(100, Number(media?.zoom) || 100));
+  const zoomValue = Number(media?.zoom ?? 100);
+  const zoom = Number.isFinite(zoomValue) ? Math.min(200, Math.max(100, zoomValue)) : 100;
+  const xValue = Number(media?.position_x ?? 50);
+  const yValue = Number(media?.position_y ?? 50);
+  const positionX = Number.isFinite(xValue) ? Math.min(100, Math.max(0, xValue)) : 50;
+  const positionY = Number.isFinite(yValue) ? Math.min(100, Math.max(0, yValue)) : 50;
   return {
     objectFit: media?.fit === "contain" ? "contain" : "cover",
-    objectPosition: `${Number(media?.position_x ?? 50)}% ${Number(media?.position_y ?? 50)}%`,
+    objectPosition: `${positionX}% ${positionY}%`,
     transform: zoom !== 100 ? `scale(${zoom / 100})` : undefined,
     transformOrigin: "center",
   };

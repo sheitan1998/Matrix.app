@@ -67,6 +67,7 @@ export default function ModuleCarousel({
   alt = "",
   priority = false,
   overlay = null,
+  paused = false,
   className = "",
 }) {
   const items = (Array.isArray(media) ? media : []).filter((item) => item?.url);
@@ -75,7 +76,7 @@ export default function ModuleCarousel({
   const [hovered, setHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [dragX, setDragX] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const rootRef = useRef(null);
   const dragRef = useRef({ active: false, startX: 0, moved: false });
   const suppressClickRef = useRef(false);
@@ -88,7 +89,11 @@ export default function ModuleCarousel({
 
   useEffect(() => {
     const element = rootRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") return undefined;
+    if (!element) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return undefined;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
       { rootMargin: "120px", threshold: 0.1 }
@@ -98,7 +103,7 @@ export default function ModuleCarousel({
   }, [itemSignature]);
 
   useEffect(() => {
-    if (count < 2 || reduced || config?.autoplay === false || hovered || dragging || !visible) {
+    if (count < 2 || reduced || config?.autoplay === false || hovered || dragging || !visible || paused) {
       return undefined;
     }
     const duration = Math.max(3, Number(config?.duration_seconds) || 8) * 1000;
@@ -107,7 +112,7 @@ export default function ModuleCarousel({
       duration
     );
     return () => window.clearInterval(timer);
-  }, [count, reduced, config?.autoplay, config?.duration_seconds, hovered, dragging, visible]);
+  }, [count, reduced, config?.autoplay, config?.duration_seconds, hovered, dragging, visible, paused]);
 
   const goTo = (nextIndex) => {
     if (!count) return;
