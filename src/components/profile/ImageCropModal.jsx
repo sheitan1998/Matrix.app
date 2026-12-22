@@ -76,7 +76,7 @@ export default function ImageCropModal({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [aspect]);
+  }, [aspect, imageUrl]);
 
   const base = useMemo(() => {
     if (!natural.w || !natural.h || !container.w || !container.h) return { w: 0, h: 0 };
@@ -255,8 +255,6 @@ export default function ImageCropModal({
 
   if (!imageUrl) return null;
 
-  const displayW = base.w * scale;
-  const displayH = base.h * scale;
   const zoomPercent = Math.round(scale * 100);
 
   return createPortal(
@@ -308,13 +306,15 @@ export default function ImageCropModal({
             draggable={false}
             className="absolute select-none pointer-events-none"
             style={{
-              width: displayW || "auto",
-              height: displayH || "auto",
+              width: base.w || "auto",
+              height: base.h || "auto",
               maxWidth: "none",
               maxHeight: "none",
               left: "50%",
               top: "50%",
-              transform: `translate(-50%, -50%) translate(${pos.x}px, ${pos.y}px)`,
+              transform: `translate(-50%, -50%) translate(${pos.x}px, ${pos.y}px) scale(${scale})`,
+              transformOrigin: "center center",
+              willChange: "transform",
               transition: "none",
             }}
           />
