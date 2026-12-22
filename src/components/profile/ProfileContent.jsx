@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { formatTrix } from "@/lib/format";
 import { uploadImageWithToast } from "@/lib/imageModeration";
 import { useProgression } from "@/context/ProgressionContext";
+import { useAuth } from "@/lib/AuthContext";
 import FriendsPanel from "@/components/profile/FriendsPanel";
 import CosmeticsPanel from "@/components/profile/CosmeticsPanel";
 import InventoryPanel from "@/components/profile/InventoryPanel";
@@ -39,6 +40,7 @@ const TABS = [
 export default function ProfileContent({ onClose }) {
   const nav = useNavigate();
   const progression = useProgression();
+  const { updateUser } = useAuth();
   const { progress, rank, xpNeeded, xpPercent } = progression || {};
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState("overview");
@@ -49,6 +51,25 @@ export default function ProfileContent({ onClose }) {
   const [editPseudo, setEditPseudo] = useState("");
   const [showSupport, setShowSupport] = useState(false);
   const [cropModal, setCropModal] = useState(null);
+
+  const AVATAR_MIME_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+  const AVATAR_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+  const MAX_AVATAR_SOURCE_MB = 20;
+
+  const handleAvatarFile = (file) => {
+    if (!file) return;
+    const type = String(file.type || "").toLowerCase();
+    const ext = String(file.name || "").split(".").pop()?.toLowerCase() || "";
+    if (!AVATAR_MIME_TYPES.includes(type) && !AVATAR_EXTENSIONS.includes(ext)) {
+      toast.error("Format non supporté. Utilise JPG, PNG ou WEBP.");
+      return;
+    }
+    if (file.size > MAX_AVATAR_SOURCE_MB * 1024 * 1024) {
+      toast.error(`Image trop lourde (max ${MAX_AVATAR_SOURCE_MB} Mo).`);
+      return;
+    }
+    setCropModal({ file, field: "avatar_url" });
+  };
 
   useEffect(() => {
     base44.auth.me().then((me) => {
@@ -123,11 +144,25 @@ export default function ProfileContent({ onClose }) {
     setUploading(field);
     try {
       const { file_url } = await uploadImageWithToast(file);
-      await base44.auth.updateMe({ [field]: file_url });
+      if (!file_url || typeof file_url !== "string") {
+        throw new Error("L'upload n'a pas renvoyé d'URL valide.");
+      }
+      const res = await base44.functions.invoke("updateProfile", { [field]: file_url });
+      const data = res?.data || res;
+      if (data?.error) throw new Error(data.error);
       setUser((u) => ({ ...u, [field]: file_url }));
+      updateUser({ [field]: file_url });
+      window.dispatchEvent(new CustomEvent("matrix-user-updated", { detail: { [field]: file_url } }));
       toast.success(field === "avatar_url" ? "Photo de profil mise à jour" : "Bannière mise à jour");
-    } catch {/* error already toasted by uploadImageWithToast */}
-    setUploading(null);
+      return file_url;
+    } catch (err) {
+      if (err?.name !== "ModerationError") {
+        toast.error(err?.message || "L'enregistrement de l'image a échoué. Réessaie.");
+      }
+      throw err;
+    } finally {
+      setUploading(null);
+    }
   };
 
   if (!user) {
@@ -217,7 +252,16 @@ export default function ProfileContent({ onClose }) {
               <ProfileAnimationLayer cosmetic={equippedAnimation} size={96} />
               <label className="absolute bottom-0 right-0 z-20 w-7 h-7 rounded-full flex items-center justify-center cursor-pointer" style={{ background: "#6d28d9", border: "2px solid #0a050f" }}>
                 {uploading === "avatar_url" ? <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Camera className="w-3.5 h-3.5 text-white" />}
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && setCropModal({ file: e.target.files[0], field: "avatar_url" })} />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    e.target.value = "";
+                    handleAvatarFile(file);
+                  }}
+                />
               </label>
               {equippedBadge &&
               <div className="absolute -top-1 -left-1 z-20 text-xl" title={equippedBadge.item_name}>{equippedBadge.icon || "🏅"}</div>
@@ -418,7 +462,12 @@ export default function ProfileContent({ onClose }) {
       <ImageCropModal
         file={cropModal.file}
         aspect={cropModal.field === "avatar_url" ? 1 : 3}
-        onCrop={(croppedFile) => {uploadImage(croppedFile, cropModal.field);setCropModal(null);}}
+        outputSize={512}
+        fileNamePrefix={`${cropModal.field === "avatar_url" ? "avatar" : "banner"}-${user?.id || user?.email || "user"}`}
+        onCrop={async (croppedFile) => {
+          await uploadImage(croppedFile, cropModal.field);
+          setCropModal(null);
+        }}
         onClose={() => setCropModal(null)} />
 
       }

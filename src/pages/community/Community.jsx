@@ -111,6 +111,15 @@ export default function Community() {
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const onUserUpdated = (event) => {
+      if (!event.detail) return;
+      setUser((current) => (current ? { ...current, ...event.detail } : current));
+    };
+    window.addEventListener("matrix-user-updated", onUserUpdated);
+    return () => window.removeEventListener("matrix-user-updated", onUserUpdated);
+  }, []);
+
   const { data: servers = [] } = useQuery({
     queryKey: ["servers"],
     queryFn: () => base44.entities.Server.list("-created_date", 50)

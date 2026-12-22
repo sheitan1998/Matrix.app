@@ -35,6 +35,14 @@ export default function MembersList({ server, theme, currentUserEmail, onOpenDm 
     return unsubscribe;
   }, [server.id, qc]);
 
+  useEffect(() => {
+    const onUserUpdated = () => {
+      qc.invalidateQueries({ queryKey: ["member-activities"] });
+    };
+    window.addEventListener("matrix-user-updated", onUserUpdated);
+    return () => window.removeEventListener("matrix-user-updated", onUserUpdated);
+  }, [qc]);
+
   const accent = theme?.accent || "hsl(var(--primary))";
 
   // Fetch fresh user data (pseudo, activity, last_seen, avatar) for all members

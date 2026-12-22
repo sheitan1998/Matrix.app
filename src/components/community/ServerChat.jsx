@@ -81,6 +81,14 @@ export default function ServerChat({ server, channel, theme, user, access }) {
     select: (res) => res?.data?.users || [],
   });
 
+  useEffect(() => {
+    const onUserUpdated = () => {
+      qc.invalidateQueries({ queryKey: ["chat-authors"] });
+    };
+    window.addEventListener("matrix-user-updated", onUserUpdated);
+    return () => window.removeEventListener("matrix-user-updated", onUserUpdated);
+  }, [qc]);
+
   // Build email → user data map
   const authorMap = {};
   (authorData || []).forEach((u) => {
