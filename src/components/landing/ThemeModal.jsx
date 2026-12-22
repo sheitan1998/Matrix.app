@@ -38,6 +38,7 @@ const NEON_PRESETS = [
 export default function ThemeModal({ open, onClose }) {
   const { prefs, updatePrefs, hasCustomBg, refreshCustomBg } = useTheme();
   const { user } = useAuth();
+  const sidebarRgb = prefs.sidebar_rgb_enabled === true;
   const [uploadingSlot, setUploadingSlot] = useState(null);
   const [uploadError, setUploadError] = useState("");
   const [showCheckout, setShowCheckout] = useState(false);
@@ -197,25 +198,34 @@ export default function ThemeModal({ open, onClose }) {
 
               {/* Sidebar neon color */}
               <div className="rounded-2xl p-4 border border-border" style={{ background: "hsl(var(--foreground) / 0.03)" }}>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <Sparkles className="w-4 h-4" style={{ color: prefs.neonColor || "#a855f7" }} />
                   <h3 className="text-sm font-bold text-foreground">Couleur des néons du panneau latéral</h3>
+                  {sidebarRgb && (
+                    <span
+                      className="text-[9px] font-black px-1.5 py-0.5 rounded-full"
+                      style={{ background: "rgba(168,85,247,0.15)", color: "#e9d5ff", border: "1px solid rgba(168,85,247,0.35)" }}
+                    >
+                      MODE RGB ACTIF
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-muted-foreground mb-3">
                   Choisis la teinte des lueurs et du menu de gauche.
                 </p>
                 <div className="flex items-center gap-3 flex-wrap">
                   {NEON_PRESETS.map((preset) => {
-                    const isSelected = (prefs.neonColor || "#a855f7").toLowerCase() === preset.color;
+                    const isSelected = !sidebarRgb && (prefs.neonColor || "#a855f7").toLowerCase() === preset.color;
                     return (
                       <button
                         key={preset.color}
                         type="button"
                         title={preset.label}
-                        onClick={() => updatePrefs({ neonColor: preset.color })}
+                        onClick={() => updatePrefs({ sidebar_rgb_enabled: false, neonColor: preset.color })}
                         className="w-9 h-9 rounded-full transition-all hover:scale-110"
                         style={{
                           background: preset.color,
+                          opacity: sidebarRgb ? 0.45 : 1,
                           border: isSelected ? "2px solid #fff" : "2px solid transparent",
                           boxShadow: isSelected ? `0 0 16px ${preset.color}` : `0 0 8px ${preset.color}55`,
                         }}
@@ -225,23 +235,50 @@ export default function ThemeModal({ open, onClose }) {
                   <label
                     className="relative w-9 h-9 rounded-full cursor-pointer flex items-center justify-center"
                     title="Couleur personnalisée"
-                    style={{ background: "conic-gradient(red, orange, yellow, green, cyan, blue, purple, red)", border: "2px solid rgba(255,255,255,0.2)" }}>
+                    style={{ background: "conic-gradient(red, orange, yellow, green, cyan, blue, purple, red)", border: "2px solid rgba(255,255,255,0.2)", opacity: sidebarRgb ? 0.45 : 1 }}>
                     <input
                       type="color"
                       value={prefs.neonColor || "#a855f7"}
-                      onChange={(e) => updatePrefs({ neonColor: e.target.value })}
+                      onChange={(e) => updatePrefs({ sidebar_rgb_enabled: false, neonColor: e.target.value })}
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
                     <Palette className="w-4 h-4 text-white" style={{ filter: "drop-shadow(0 0 2px rgba(0,0,0,0.8))" }} />
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => updatePrefs({ neonColor: "#a855f7" })}
-                    className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-bold transition hover:bg-foreground/10 tap-sm text-muted-foreground border border-border"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Réinitialiser par défaut
-                  </button>
+                  <div className="ml-auto flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-mono" style={{ color: sidebarRgb ? "#e9d5ff" : "hsl(var(--muted-foreground))" }}>
+                      {sidebarRgb ? "RGB DYNAMIQUE" : `HEX ${(prefs.neonColor || "#a855f7").toUpperCase()}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updatePrefs({ sidebar_rgb_enabled: !sidebarRgb })}
+                      aria-pressed={sidebarRgb}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[11px] font-black transition tap-sm"
+                      style={sidebarRgb
+                        ? {
+                            color: "#fff",
+                            border: "1px solid transparent",
+                            background: "linear-gradient(90deg, #ff004c, #ff9a00, #fff200, #00ff6a, #00c8ff, #a855f7, #ff004c)",
+                            backgroundSize: "200% 100%",
+                            boxShadow: "0 0 16px rgba(168,85,247,0.45)",
+                          }
+                        : {
+                            color: "hsl(var(--muted-foreground))",
+                            border: "1px solid hsl(var(--border))",
+                            background: "transparent",
+                          }}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      RGB
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updatePrefs({ neonColor: "#a855f7", sidebar_rgb_enabled: false })}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-bold transition hover:bg-foreground/10 tap-sm text-muted-foreground border border-border"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Réinitialiser par défaut
+                    </button>
+                  </div>
                 </div>
               </div>
 

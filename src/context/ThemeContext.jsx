@@ -69,6 +69,8 @@ const DEFAULT_PREFS = {
   moduleNeonEnabled: true,
   moduleNeonColor: "#a855f7",
   moduleNeonIntensity: 20,
+  sidebar_rgb_enabled: false,
+  modules_rgb_enabled: false,
 };
 
 function hexToRgb(hex) {
@@ -99,6 +101,49 @@ function neonVars(hex) {
     "--app-neon-active-text": `0 0 6px ${a(0.9)}, 0 0 12px ${a(0.5)}`,
     "--app-neon-separator": `linear-gradient(90deg, transparent, ${a(0.4)}, transparent)`,
   };
+}
+
+const SIDEBAR_NEON_RGB_KEYS = [
+  "--sidebar-neon-foreground",
+  "--sidebar-neon-text-foreground",
+  "--sidebar-neon-text-shadow",
+  "--sidebar-neon-icon-filter",
+  "--sidebar-neon-indicator-background",
+  "--sidebar-neon-indicator-border",
+  "--sidebar-neon-indicator-shadow",
+];
+
+/** Neon palette driven by the animated CSS hue (no JS loop). */
+function neonRgbVars() {
+  const hue = "var(--sidebar-rgb-hue)";
+  const a = (alpha) => `hsl(${hue} 100% 60% / ${alpha})`;
+  return {
+    "--app-neon-solid": `hsl(${hue} 100% 60%)`,
+    "--app-neon-bright": `hsl(${hue} 100% 75%)`,
+    "--app-neon-icon": a(0.7),
+    "--app-neon-section": a(0.85),
+    "--app-neon-text-shadow": `0 0 8px ${a(1)}, 0 0 16px ${a(0.8)}, 0 0 32px ${a(0.6)}`,
+    "--app-neon-subtitle-shadow": `0 0 6px ${a(1)}, 0 0 12px ${a(0.7)}`,
+    "--app-neon-icon-glow": `drop-shadow(0 0 4px ${a(1)}) drop-shadow(0 0 8px ${a(0.6)})`,
+    "--app-neon-icon-idle": `drop-shadow(0 0 3px ${a(0.8)}) drop-shadow(0 0 6px ${a(0.4)})`,
+    "--app-neon-active-bg": `linear-gradient(90deg, ${a(0.35)} 0%, ${a(0.12)} 100%)`,
+    "--app-neon-active-border": `2px solid ${a(1)}`,
+    "--app-neon-active-shadow": `0 0 16px ${a(0.4)}, inset 0 0 12px ${a(0.08)}`,
+    "--app-neon-active-text": `0 0 6px ${a(0.9)}, 0 0 12px ${a(0.5)}`,
+    "--app-neon-separator": `linear-gradient(90deg, transparent, ${a(0.4)}, transparent)`,
+    "--sidebar-neon-foreground": `${hue} 100% 75%`,
+    "--sidebar-neon-text-foreground": `${hue} 100% 92%`,
+    "--sidebar-neon-text-shadow": `0 0 10px ${a(0.8)}, 0 0 20px ${a(0.5)}`,
+    "--sidebar-neon-icon-filter": `drop-shadow(0 0 8px ${a(0.7)})`,
+    "--sidebar-neon-indicator-background": `linear-gradient(90deg, ${a(0.35)} 0%, ${a(0.15)} 100%)`,
+    "--sidebar-neon-indicator-border": a(0.85),
+    "--sidebar-neon-indicator-shadow": `0 0 15px ${a(0.4)}`,
+  };
+}
+
+function removeVars(keys) {
+  const root = document.documentElement;
+  keys.forEach((key) => root.style.removeProperty(key));
 }
 
 export function loadPrefs() {
@@ -155,7 +200,13 @@ export function applyTheme(prefs) {
   const lightCustom = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] > 0.179;
   const vars = mode === "light" ? LIGHT_VARS : mode === "dark" ? SOLID_DARK_VARS : mode === "custom" && lightCustom ? LIGHT_VARS : DARK_VARS;
   applyVars(vars);
-  applyVars(neonVars(prefs.neonColor));
+  const sidebarRgb = prefs.sidebar_rgb_enabled === true;
+  if (sidebarRgb) {
+    applyVars(neonRgbVars());
+  } else {
+    removeVars(SIDEBAR_NEON_RGB_KEYS);
+    applyVars(neonVars(prefs.neonColor));
+  }
 
   if (mode === "custom") {
     const customHsl = `${h} ${s}% ${l}%`;
@@ -192,12 +243,15 @@ export function applyTheme(prefs) {
     : DEFAULT_PREFS.moduleNeonColor;
   const { r: moduleR, g: moduleG, b: moduleB } = hexToRgb(moduleColor);
   const moduleEnabled = prefs.moduleNeonEnabled !== false;
+  const modulesRgb = prefs.modules_rgb_enabled === true && moduleEnabled;
   const parsedIntensity = Number(prefs.moduleNeonIntensity ?? 20);
   const moduleIntensity = Number.isFinite(parsedIntensity)
     ? Math.min(100, Math.max(0, parsedIntensity))
     : 20;
   const moduleStrength = moduleEnabled ? moduleIntensity / 100 : 0;
-  const moduleAlpha = (alpha) => `rgba(${moduleR}, ${moduleG}, ${moduleB}, ${alpha})`;
+  const moduleAlpha = (alpha) => modulesRgb
+    ? `hsl(var(--module-rgb-hue) 100% 60% / ${alpha})`
+    : `rgba(${moduleR}, ${moduleG}, ${moduleB}, ${alpha})`;
   const moduleBorder = moduleEnabled
     ? moduleAlpha((scheme === "light" ? 0.25 : 0.32) + moduleStrength * (scheme === "light" ? 0.3 : 0.45))
     : scheme === "light"
@@ -242,6 +296,8 @@ export function applyTheme(prefs) {
     "--module-shadow": moduleShadow,
     "--module-shadow-hover": moduleShadowHover,
   });
+  root.classList.toggle("rgb-sidebar-active", sidebarRgb);
+  root.classList.toggle("rgb-modules-active", modulesRgb);
   const hasImage = mode === "custom" && !!prefs.bgImageUrl;
   root.style.colorScheme = scheme;
   root.style.setProperty("--matrix-panel-opacity", String(prefs.panelOpacity ?? 0.8));
@@ -301,7 +357,11 @@ export function ThemeProvider({ children }) {
       // dessus pour retrouver la mÃªme apparence sur un autre appareil.
       const stored = u?.theme_prefs;
       if (stored && typeof stored === "object") {
-        const merged = { ...loadPrefs(), ...stored };
+        const local = loadPrefs();
+        const merged = { ...local, ...stored };
+        // Le RGB ne doit jamais écraser la couleur fixe locale en cours d'utilisation.
+        if (local.sidebar_rgb_enabled === true) merged.neonColor = local.neonColor;
+        if (local.modules_rgb_enabled === true) merged.moduleNeonColor = local.moduleNeonColor;
         savedRef.current = JSON.stringify(merged);
         setPrefs(merged);
       }
@@ -361,6 +421,9 @@ export function initTheme() {
   applyTheme(loadPrefs());
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
+    const root = document.documentElement;
+    // Ne pas réappliquer un thème extérieur pendant une animation RGB active.
+    if (root.classList.contains("rgb-sidebar-active") || root.classList.contains("rgb-modules-active")) return;
     applyTheme(loadPrefs());
   });
 }

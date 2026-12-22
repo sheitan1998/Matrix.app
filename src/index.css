@@ -487,6 +487,46 @@ body {
 }
 
 /* ------------------------------------------------------------------
+   RGB dynamique — cycle de teinte CSS, sans boucle JS.
+   Les variables --app-neon-* / --module-* utilisent la teinte animée
+   uniquement lorsque la classe correspondante est active.
+   ------------------------------------------------------------------ */
+@property --sidebar-rgb-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 275;
+}
+
+@property --module-rgb-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 275;
+}
+
+@keyframes matrix-rgb-hue {
+  from {
+    --sidebar-rgb-hue: 0;
+    --module-rgb-hue: 0;
+  }
+  to {
+    --sidebar-rgb-hue: 360;
+    --module-rgb-hue: 360;
+  }
+}
+
+html.rgb-sidebar-active,
+html.rgb-modules-active {
+  animation: matrix-rgb-hue 15s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.rgb-sidebar-active,
+  html.rgb-modules-active {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
    Global light scheme (Thème Clair / Personnalisé clair)
    Remaps the hard-coded dark surfaces and white text used across pages
    (utility classes and inline styles) onto the theme variables so every
