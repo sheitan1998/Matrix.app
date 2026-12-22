@@ -112,7 +112,11 @@ export default function ImageCropModal({
   const handlePointerDown = (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      /* capture optionnelle */
+    }
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointersRef.current.size === 1) {
       dragRef.current = { x: event.clientX - pos.x, y: event.clientY - pos.y };
@@ -152,7 +156,11 @@ export default function ImageCropModal({
 
   const endPointer = (event) => {
     pointersRef.current.delete(event.pointerId);
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    } catch {
+      /* capture optionnelle */
+    }
     if (pointersRef.current.size === 0) {
       dragRef.current = null;
       pinchRef.current = null;
