@@ -2,7 +2,15 @@ import React from "react";
 import { X, Trophy } from "lucide-react";
 import ServerVoteRankRow from "./ServerVoteRankRow";
 
-export default function ServerVoteLeaderboardModal({ open, onClose, rows = [], periodLabel, total = 0 }) {
+export default function ServerVoteLeaderboardModal({
+  open,
+  onClose,
+  rows = [],
+  periodLabel,
+  total = 0,
+  title = "Top votants — Semaine",
+  emptyText = "Aucun vote cette semaine",
+}) {
   if (!open) return null;
 
   return (
@@ -12,7 +20,7 @@ export default function ServerVoteLeaderboardModal({ open, onClose, rows = [], p
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Classement complet des votants de la semaine"
+      aria-label={`Classement complet — ${title}`}
     >
       <div
         className="w-full max-w-md max-h-[85vh] rounded-2xl overflow-hidden flex flex-col"
@@ -28,7 +36,7 @@ export default function ServerVoteLeaderboardModal({ open, onClose, rows = [], p
               <Trophy className="w-4 h-4" style={{ color: "#fbbf24" }} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-black uppercase tracking-wider text-white">Top votants — Semaine</h2>
+              <h2 className="text-sm font-black uppercase tracking-wider text-white">{title}</h2>
               <p className="text-[9px] text-white/35 truncate">
                 {periodLabel}
                 {total > 0 ? ` · ${total} votant${total > 1 ? "s" : ""}` : ""}
@@ -50,7 +58,7 @@ export default function ServerVoteLeaderboardModal({ open, onClose, rows = [], p
               <ServerVoteRankRow key={row.rank ?? index} row={row} last={index === rows.length - 1} />
             ))
           ) : (
-            <p className="py-8 text-center text-[10px] text-white/30">Aucun vote cette semaine</p>
+            <p className="py-8 text-center text-[10px] text-white/30">{emptyText}</p>
           )}
         </div>
 

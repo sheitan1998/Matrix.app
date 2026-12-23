@@ -6,6 +6,8 @@ import { computeHmacSha256, sendVoteWebhook } from '../../shared/voteWebhook.ts'
 import { VOTE_COOLDOWN_MS, getLastVote, processAllAutoVotes } from '../../shared/autoVote.ts';
 import { dispatchEvent } from '../../shared/nexusEngine.ts';
 import { validateServerLinks } from '../../shared/serverLinks.ts';
+import { parisPeriodBounds } from '../../shared/votePeriods.ts';
+import { countVotesForTarget } from '../../shared/voteCounts.ts';
 
 // Champs qu'un propriétaire peut renseigner / modifier sur son annonce.
 // (max_players a été retiré du formulaire de publication.)
@@ -32,24 +34,7 @@ const cleanGallery = (raw: any): string[] =>
 
 // SDK 0.8.40 ne fournit pas entity.count : on compte les votes enregistrés
 // en paginant, pour obtenir le total historique complet de la fiche.
-const VOTE_COUNT_PAGE_SIZE = 500;
-const VOTE_COUNT_MAX_PAGES = 200;
 
-async function countAllServerVotes(base44: any, serverId: string): Promise<number> {
-  let total = 0;
-  let cursor: string | undefined;
-  for (let pageIndex = 0; pageIndex < VOTE_COUNT_MAX_PAGES; pageIndex += 1) {
-    const page = await base44.asServiceRole.entities.ServerVote.filter(
-      { server_ad_id: serverId },
-      { limit: VOTE_COUNT_PAGE_SIZE, sort: '-created_date', ...(cursor ? { cursor } : {}) },
-    );
-    const items = page?.items || (Array.isArray(page) ? page : []);
-    total += items.length;
-    if (!page?.has_more || !page?.next_cursor) break;
-    cursor = page.next_cursor;
-  }
-  return total;
-}
 
 // Refuse localhost / private ranges so the status probe cannot be used to scan internal networks.
 const isSafeHost = (host: string): boolean => {
@@ -510,9 +495,17 @@ export default async function(req: Request): Promise<Response> {
         catch { /* not found by ID either */ }
       }
       if (!found) return Response.json({ error: 'Not found' }, { status: 404 });
-      // Total historique réel : tous les votes enregistrés depuis la création
-      // de la fiche, jamais le seul compteur mensuel.
-      const totalVotes = await countAllServerVotes(base44, found.id).catch(() => null);
+      // Total historique réel et votes du mois courant, calculés sur la même
+      // source (ServerVote) et les mêmes bornes Europe/Paris que les classements.
+      const bounds = parisPeriodBounds(new Date());
+      const counts = await countVotesForTarget({
+        base44,
+        entityName: 'ServerVote',
+        targetField: 'server_ad_id',
+        targetId: found.id,
+        monthStartIso: bounds.monthStartIso,
+        monthEndIso: bounds.monthEndIso,
+      }).catch(() => null);
       return Response.json({
         id: found.id,
         title: found.title,
@@ -539,8 +532,8 @@ export default async function(req: Request): Promise<Response> {
         join_support: found.join_support || null,
         gallery_images: cleanGallery(found.gallery_images),
         live_tracking_enabled: !!found.ip,
-        votes: totalVotes === null ? (found.votes || 0) : totalVotes,
-        votes_month: found.votes_month,
+        votes: counts ? counts.total : (found.votes || 0),
+        votes_month: counts ? counts.month : (found.votes_month || 0),
         players_count: found.players_count,
         max_players: found.max_players,
         author_name: found.author_name,

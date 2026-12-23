@@ -9,6 +9,7 @@ import usePageSEO from "@/hooks/usePageSEO";
 import ServerGallery from "@/components/prospecteurs/ServerGallery";
 import ReviewsSection from "@/components/prospecteurs/ReviewsSection";
 import { SITE_URL } from "@/lib/seoRoutes";
+import VoteLeaderboards from "@/components/prospecteurs/VoteLeaderboards";
 
 /**
  * Fiche publique d'une annonce créateur (Best Creator).
@@ -34,10 +35,22 @@ export default function CreatorAdProfile() {
     setNotFound(false);
 
     const load = async () => {
-      const page = await base44.entities.CreatorChannel.filter({ slug }, { limit: 1 });
-      let found = page.items?.[0] || null;
+      let found = null;
+      try {
+        const res = await base44.functions.invoke("creatorSearch", {
+          action: "getCreatorBySlug",
+          slug,
+        });
+        if (res.data?.id) found = res.data;
+      } catch {
+        // Repli sur la lecture publique si la fonction est indisponible.
+      }
       if (!found) {
-        found = await base44.entities.CreatorChannel.get(slug).catch(() => null);
+        const page = await base44.entities.CreatorChannel.filter({ slug }, { limit: 1 });
+        found = page.items?.[0] || null;
+        if (!found) {
+          found = await base44.entities.CreatorChannel.get(slug).catch(() => null);
+        }
       }
       if (!active) return;
       if (!found) {
@@ -126,7 +139,7 @@ export default function CreatorAdProfile() {
 
   const accent = platform?.color || "#a855f7";
   const PlatformIcon = platform?.icon;
-  const isOwner = !!user && user.email === creator.owner_email;
+  const isOwner = creator.is_owner || (!!user && user.email === creator.owner_email);
 
   return (
     <div className="min-h-screen" style={{ background: "#12091c" }}>
@@ -139,7 +152,9 @@ export default function CreatorAdProfile() {
         <div className="h-32 w-full" style={{ background: `linear-gradient(135deg, ${accent}20, rgba(18,9,28,0.8))` }} />
       )}
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-12 relative pb-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+          <div className="min-w-0">
         <div className="flex items-end gap-3 mb-4">
           <div
             className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center text-2xl font-black text-white shrink-0"
@@ -254,6 +269,15 @@ export default function CreatorAdProfile() {
             </ul>
           </section>
         )}
+          </div>
+          <aside className="min-w-0 w-full lg:sticky lg:top-6" aria-label="Classements des votants">
+            <VoteLeaderboards
+              targetId={creator.id}
+              functionName="creatorVoteLeaderboard"
+              payloadKey="creatorId"
+            />
+          </aside>
+        </div>
       </div>
     </div>
   );

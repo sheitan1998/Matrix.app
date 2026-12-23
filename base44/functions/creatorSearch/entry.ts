@@ -2,6 +2,9 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import { resolveChannelMeta } from '../../shared/creatorMeta.ts';
 import { countCycleVotes, evaluateSingleTarget, tierCycle, TIER_THRESHOLDS } from '../../shared/directoryTiers.ts';
+import { parisPeriodBounds } from '../../shared/votePeriods.ts';
+import { rateLimitByIp } from '../../shared/security.ts';
+import { countVotesForTarget } from '../../shared/voteCounts.ts';
 
 // Votes des chaînes Best Creator — mêmes règles que Best Serveur :
 // 2h de cooldown pour chaque utilisateur, 3 chaînes maximum en Vote Auto.
@@ -77,6 +80,8 @@ function firstOf(page: any) {
   return (page?.items || page || [])[0] || null;
 }
 
+
+
 async function lastVote(base44: any, creatorId: string, identity: any) {
   const page = await base44.asServiceRole.entities.CreatorVote.filter(
     { creator_id: creatorId, ...identity },
@@ -143,6 +148,41 @@ export default async function (req: Request): Promise<Response> {
       if (!isValidChannelUrl(url, platform)) return Response.json({ error: 'invalid_url' }, { status: 400 });
       const meta = await resolveChannelMeta(url, platform).catch(() => null);
       return Response.json({ success: !!meta, meta: meta || null });
+    }
+
+    // ---- Fiche publique : cumul historique et votes du mois courant ----
+    if (action === 'getCreatorBySlug') {
+      if (!rateLimitByIp(req, 'creatorProfile', 90, 60_000)) {
+        return Response.json({ error: 'Too many requests' }, { status: 429 });
+      }
+      const slug = String(body?.slug || '').trim();
+      if (!slug || slug.length > 128) {
+        return Response.json({ error: 'Invalid slug' }, { status: 400 });
+      }
+      let page = await base44.asServiceRole.entities.CreatorChannel.filter({ slug }, null, 1);
+      let found = firstOf(page);
+      if (!found) {
+        found = await base44.asServiceRole.entities.CreatorChannel.get(slug).catch(() => null);
+      }
+      if (!found) return Response.json({ error: 'Not found' }, { status: 404 });
+
+      // Même source (CreatorVote) et mêmes bornes Europe/Paris que les classements.
+      const bounds = parisPeriodBounds(new Date());
+      const counts = await countVotesForTarget({
+        base44,
+        entityName: 'CreatorVote',
+        targetField: 'creator_id',
+        targetId: found.id,
+        monthStartIso: bounds.monthStartIso,
+        monthEndIso: bounds.monthEndIso,
+      }).catch(() => null);
+
+      return Response.json({
+        ...found,
+        votes: counts ? counts.total : (found.votes || 0),
+        votes_month: counts ? counts.month : (found.votes_month || 0),
+        is_owner: !!user && user.email === found.owner_email,
+      });
     }
 
     // ---- Publication / édition d'une chaîne (quota 3 par plateforme) ----
@@ -352,14 +392,14 @@ export default async function (req: Request): Promise<Response> {
         for (const c of items) {
           await base44.asServiceRole.entities.CreatorChannel.update(c.id, {
             votes_last_month: c.votes_month || 0,
-            votes: 0,
             votes_month: 0,
             votes_month_key: currentKey,
           });
           reset += 1;
         }
       }
-      // Historique CreatorVote conservé : les cooldowns sont temporels.
+      // Historique CreatorVote conservé : le cumul « votes » n'est jamais remis
+      // à zéro, seuls le compteur mensuel et son archive sont mis à jour.
       return Response.json({ success: true, month: currentKey, reset });
     }
 

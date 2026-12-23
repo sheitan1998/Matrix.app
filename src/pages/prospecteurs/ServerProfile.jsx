@@ -523,7 +523,7 @@ export default function ServerProfile() {
           setServer((prev) => ({
             ...prev,
             votes: (prev.votes || 0) + 1,
-            votes_month: data.votes_month,
+            votes_month: (prev.votes_month || 0) + 1,
             clicks: data.clicks,
             clicks_month: data.clicks_month
           }));
