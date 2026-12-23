@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { KeyRound, Copy, Check, RefreshCw, Code2, ChevronDown, ChevronRight, Webhook, Loader2, Clock, User, Activity, Send, AlertCircle } from "lucide-react";
+import { KeyRound, Copy, Check, RefreshCw, Code2, Webhook, Loader2, Clock, User, Activity, Send, AlertCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import RecentVotesHistory from "@/components/prospecteurs/RecentVotesHistory";
@@ -11,7 +11,6 @@ export default function ServerApiPanel({ server }) {
   const [webhookUrl, setWebhookUrl] = useState(server.webhook_url || "");
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
-  const [openDocs, setOpenDocs] = useState(false);
   const [savingWebhook, setSavingWebhook] = useState(false);
   const [testingWebhook, setTestingWebhook] = useState(false);
   const [testResult, setTestResult] = useState(null);
@@ -203,17 +202,11 @@ export default function ServerApiPanel({ server }) {
       {/* Recent votes history (paginated, permanent) */}
       <RecentVotesHistory serverId={server.id} />
 
-      {/* Documentation toggle */}
-      <button
-        onClick={() => setOpenDocs((v) => !v)}
-        className="w-full flex items-center gap-1.5 text-[10px] font-bold text-white/50 hover:text-white/80 transition tap-sm py-1"
-      >
-        {openDocs ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-        Documentation & intégration
-      </button>
+      <div className="pt-1">
+        <h3 className="text-[11px] font-black uppercase tracking-wider text-white">Documentation et intégration</h3>
+      </div>
 
-      {openDocs && (
-        <div className="mt-2 space-y-3 text-[10px] text-white/60 leading-relaxed">
+      <div className="mt-2 space-y-3 text-[10px] text-white/60 leading-relaxed">
           <div>
             <p className="font-bold text-white/80 mb-1">1. Statistiques en temps réel</p>
             <p className="mb-1">Renvoie les votes du mois, les clics et le rang de votre serveur.</p>
@@ -303,8 +296,7 @@ echo $data["votes_month"]; // votes du mois
           </div>
 
           <p className="text-white/40">Les requêtes sont publiques (aucune authentification utilisateur requise) mais sécurisées par votre clé API. Ne la partagez jamais publiquement.</p>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -146,7 +146,6 @@ export default function ServerVoteLeaderboards({ serverId, refreshKey = 0 }) {
           error={error && !data}
           onRetry={() => load(false)}
           emptyText="Aucun vote ce mois"
-          footer={<p className="text-center text-[9px] text-white/30">Récompenses en fin de mois</p>}
         />
       </div>
 

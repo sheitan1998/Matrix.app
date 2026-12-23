@@ -527,7 +527,7 @@ export default async function(req: Request): Promise<Response> {
       });
     }
 
-    // System action: monthly reset of votes AND boosts (admin or cron only, 1st of each month)
+    // System action: monthly reset of monthly votes and boosts (admin or cron only, 1st of each month)
     if (action === 'resetMonthly') {
       const apiKey = req.headers.get('x-api-key');
       const isAuthorized = (apiKey && apiKey === process.env.CRON_SECRET) || user.role === 'admin';
@@ -543,9 +543,9 @@ export default async function(req: Request): Promise<Response> {
       }
       await base44.asServiceRole.entities.ServerAd.updateMany(
         {},
-        { $set: { votes: 0, votes_month: 0, clicks: 0, clicks_month: 0, boosts: 0, is_boosted: false, boost_until: null } }
+        { $set: { votes_month: 0, clicks: 0, clicks_month: 0, boosts: 0, is_boosted: false, boost_until: null } }
       );
-      // Vote history (ServerVote) is intentionally preserved: only monthly counters/boosts reset.
+      // Vote history (ServerVote) is intentionally preserved: the total votes counter is never reset.
       // Cooldowns are time-based (1h/2h), so no record deletion is needed to allow new votes.
       return Response.json({ success: true });
     }

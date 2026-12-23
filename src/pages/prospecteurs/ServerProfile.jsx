@@ -4,11 +4,11 @@ import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import {
   ArrowLeft, ArrowUp, Flame, Share2, ExternalLink, Globe, Plus,
-  Server as ServerIcon, MessageCircle, Copy, Check, Loader2, Pencil, Trash2, Webhook, BookOpen,
+  Server as ServerIcon, MessageCircle, Copy, Check, Loader2, Pencil, Trash2, BookOpen,
 } from "lucide-react";
 import VoteModal from "@/components/prospecteurs/VoteModal";
-import ServerApiPanel from "@/components/prospecteurs/ServerApiPanel";
-import { serverTags, TAG_CHIP_CLASS, tagChipStyle } from "@/lib/serverTags";
+import ServerTagChip from "@/components/prospecteurs/ServerTagChip";
+import { serverTags } from "@/lib/serverTags";
 import LiveStatusBadge from "@/components/prospecteurs/LiveStatusBadge";
 import ServerGallery from "@/components/prospecteurs/ServerGallery";
 import ReviewsSection from "@/components/prospecteurs/ReviewsSection";
@@ -360,15 +360,6 @@ export default function ServerProfile() {
         </div>
 
         <div className="flex flex-col gap-2 mb-4" data-testid="server-quick-links">
-          {isOwner && (
-            <Link
-              to={`/servers/${shareSlug}/api`}
-              className="h-9 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 tap-sm"
-              style={{ background: "rgba(138,79,255,0.1)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}
-            >
-              <Webhook className="w-3.5 h-3.5" /> API et Webhook
-            </Link>
-          )}
           <Link
             to="/guides-serveurs"
             className="h-9 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 tap-sm"
@@ -436,14 +427,7 @@ export default function ServerProfile() {
                   <span className="text-[10px] text-white/40 shrink-0">Étiquettes</span>
                   <div className="flex flex-wrap justify-end gap-1">
                     {serverTags(server).map((tag) => (
-                      <Link
-                        key={tag}
-                        to={`/best-serveurs?view=list&tag=${encodeURIComponent(tag)}`}
-                        className={TAG_CHIP_CLASS}
-                        style={tagChipStyle(tag)}
-                      >
-                        #{tag}
-                      </Link>
+                      <ServerTagChip key={tag} tag={tag} />
                     ))}
                   </div>
                 </div>
@@ -508,7 +492,6 @@ export default function ServerProfile() {
           </button>
         </div>
 
-        {isOwner && <ServerApiPanel server={server} />}
         </div>
         <aside className="min-w-0 w-full lg:sticky lg:top-6" aria-label="Classements des votants">
           <ServerVoteLeaderboards serverId={server.id} refreshKey={leaderboardRefreshKey} />

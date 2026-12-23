@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { serverCategories, serverGames, serverTypeLabel, serverCategoryLinks } from "@/lib/serverSeo";
 import { serverTags } from "@/lib/serverTags";
+import ServerTagChip from "@/components/prospecteurs/ServerTagChip";
 
 const cardStyle = {
   background: "rgba(18,9,28,0.6)",
@@ -77,14 +78,7 @@ export default function ServerSeoContent({ server, validCategorySlugs }) {
           <h3 className="text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">Étiquettes</h3>
           <div className="flex flex-wrap gap-1.5">
             {tags.map((tag) => (
-              <Link
-                key={tag}
-                to={`/best-serveurs?view=list&tag=${encodeURIComponent(tag)}`}
-                className="text-[10px] font-bold px-2 py-0.5 rounded tap-sm"
-                style={chipStyle}
-              >
-                #{tag}
-              </Link>
+              <ServerTagChip key={tag} tag={tag} />
             ))}
           </div>
         </div>
