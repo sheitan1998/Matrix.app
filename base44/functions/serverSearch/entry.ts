@@ -30,6 +30,27 @@ const cleanGallery = (raw: any): string[] =>
     .filter((u, i, arr) => arr.indexOf(u) === i)
     .slice(0, MAX_GALLERY_IMAGES);
 
+// SDK 0.8.40 ne fournit pas entity.count : on compte les votes enregistrés
+// en paginant, pour obtenir le total historique complet de la fiche.
+const VOTE_COUNT_PAGE_SIZE = 500;
+const VOTE_COUNT_MAX_PAGES = 200;
+
+async function countAllServerVotes(base44: any, serverId: string): Promise<number> {
+  let total = 0;
+  let cursor: string | undefined;
+  for (let pageIndex = 0; pageIndex < VOTE_COUNT_MAX_PAGES; pageIndex += 1) {
+    const page = await base44.asServiceRole.entities.ServerVote.filter(
+      { server_ad_id: serverId },
+      { limit: VOTE_COUNT_PAGE_SIZE, sort: '-created_date', ...(cursor ? { cursor } : {}) },
+    );
+    const items = page?.items || (Array.isArray(page) ? page : []);
+    total += items.length;
+    if (!page?.has_more || !page?.next_cursor) break;
+    cursor = page.next_cursor;
+  }
+  return total;
+}
+
 // Refuse localhost / private ranges so the status probe cannot be used to scan internal networks.
 const isSafeHost = (host: string): boolean => {
   const h = host.trim().toLowerCase();
@@ -489,6 +510,9 @@ export default async function(req: Request): Promise<Response> {
         catch { /* not found by ID either */ }
       }
       if (!found) return Response.json({ error: 'Not found' }, { status: 404 });
+      // Total historique réel : tous les votes enregistrés depuis la création
+      // de la fiche, jamais le seul compteur mensuel.
+      const totalVotes = await countAllServerVotes(base44, found.id).catch(() => null);
       return Response.json({
         id: found.id,
         title: found.title,
@@ -512,9 +536,10 @@ export default async function(req: Request): Promise<Response> {
         categories: found.categories || [],
         category_slugs: found.category_slugs || [],
         tags: found.tags || [],
+        join_support: found.join_support || null,
         gallery_images: cleanGallery(found.gallery_images),
         live_tracking_enabled: !!found.ip,
-        votes: found.votes,
+        votes: totalVotes === null ? (found.votes || 0) : totalVotes,
         votes_month: found.votes_month,
         players_count: found.players_count,
         max_players: found.max_players,

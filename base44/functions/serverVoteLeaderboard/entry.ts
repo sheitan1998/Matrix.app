@@ -57,11 +57,16 @@ export default async function (req) {
         const pseudo = String(vote.voter_pseudo || '').trim();
         const email = String(vote.user_email || '').trim().toLowerCase();
         const ip = String(vote.ip_address || '').trim();
-        const key = email
-          ? `email:${email}`
-          : ip && ip !== 'unknown'
-            ? `ip:${ip}`
-            : `pseudo:${(pseudo || 'anonyme').toLowerCase()}`;
+        // Regroupement strict par pseudo saisi au moment du vote : un même
+        // compte qui vote sous deux pseudos apparaît deux fois. Les votes
+        // sans pseudo restent distingués par compte / IP.
+        const key = pseudo
+          ? `pseudo:${pseudo}`
+          : email
+            ? `email:${email}`
+            : ip && ip !== 'unknown'
+              ? `ip:${ip}`
+              : 'anonymous';
 
         const current = voters.get(key) || {
           key,
@@ -72,9 +77,10 @@ export default async function (req) {
           lastAt: 0,
         };
         current.votes += 1;
-        if (pseudo && at >= current.lastAt) {
-          current.name = pseudo;
+        if (at >= current.lastAt) {
           current.lastAt = at;
+          if (email) current.email = email;
+          if (pseudo) current.name = pseudo;
         }
         voters.set(key, current);
       }
