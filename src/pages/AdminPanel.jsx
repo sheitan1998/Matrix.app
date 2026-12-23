@@ -9,6 +9,7 @@ import DynamicPageManager from "@/components/admin/DynamicPageManager";
 import CosmeticItemForm from "@/components/admin/CosmeticItemForm";
 import CosmeticItemList from "@/components/admin/CosmeticItemList";
 import CosmeticSalesDashboard from "@/components/admin/CosmeticSalesDashboard";
+import SessionStatsPanel from "@/components/admin/SessionStatsPanel";
 import CosmeticOwnershipManager from "@/components/admin/CosmeticOwnershipManager";
 import MatrixShopManager from "@/components/admin/MatrixShopManager";
 import SubscriptionPlansManager from "@/components/admin/SubscriptionPlansManager";
@@ -222,7 +223,12 @@ export default function AdminPanel() {
         )}
         {tab === "matrix-shop" && <MatrixShopManager />}
         {tab === "subscriptions" && <SubscriptionPlansManager />}
-        {tab === "dashboard" && <CosmeticSalesDashboard />}
+        {tab === "dashboard" && (
+          <div className="space-y-4">
+            <CosmeticSalesDashboard />
+            <SessionStatsPanel />
+          </div>
+        )}
         {tab === "downloads" && <GithubDownloadsDashboard />}
         {tab === "broadcast" && <BroadcastPanel />}
         {tab === "moderation" && <ContentModerationPanel />}

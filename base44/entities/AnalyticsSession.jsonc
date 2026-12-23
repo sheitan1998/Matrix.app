@@ -1,0 +1,39 @@
+{
+  "name": "AnalyticsSession",
+  "type": "object",
+  "properties": {
+    "session_key": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Identifiant anonyme de session, jamais expos\u00e9 dans l'interface"
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Route d'entr\u00e9e de la session, sans param\u00e8tre ni identifiant dynamique"
+    },
+    "is_bot": {
+      "type": "boolean",
+      "default": false,
+      "description": "Session identifi\u00e9e comme bot, masqu\u00e9e par d\u00e9faut dans l'admin"
+    }
+  },
+  "required": [
+    "session_key",
+    "path"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
 import { RUNTIME_APP_ORIGIN } from '@/lib/canonicalOrigin';
+import { isBotClient } from '@/lib/botDetection';
 
 const { appId, token, functionsVersion } = appParams;
 
@@ -13,5 +14,6 @@ export const base44 = createClient({
   functionsVersion,
   serverUrl: RUNTIME_APP_ORIGIN,
   requiresAuth: false,
-  appBaseUrl: RUNTIME_APP_ORIGIN
+  appBaseUrl: RUNTIME_APP_ORIGIN,
+  analytics: { enabled: !isBotClient() }
 });

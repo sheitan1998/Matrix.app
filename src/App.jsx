@@ -39,6 +39,7 @@ import { VoiceProvider } from '@/context/VoiceContext';
 import { CallProvider } from '@/context/CallContext';
 import PersistentVoicePanel from '@/components/community/PersistentVoicePanel';
 import { usePresence } from '@/hooks/usePresence';
+import { useSessionTracker } from '@/hooks/useSessionTracker';
 
 // Pages — lazy-loaded (code-split per route for instant initial bundle)
 const Playlists = lazy(() => import('@/pages/Playlists'));
@@ -146,6 +147,7 @@ const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings } = useAuth();
   const [updateInfo, setUpdateInfo] = useState(null);
   usePresence();
+  useSessionTracker();
 
   // Setup automatic update checking
   useEffect(() => {
