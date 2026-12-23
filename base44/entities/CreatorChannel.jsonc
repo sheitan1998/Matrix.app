@@ -48,13 +48,59 @@
     },
     "tags": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "maxItems": 5,
       "description": "\u00c9tiquettes de la cha\u00eene (5 maximum, comme pour les serveurs)"
     },
+    "join_support": {
+      "type": "object",
+      "description": "Contenu personnalis\u00e9 de la section Rejoindre et soutenir (intro, liens, FAQ) saisi par le g\u00e9rant",
+      "properties": {
+        "intro": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "href": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        },
+        "faq": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "answer": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        }
+      }
+    },
     "gallery_images": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "maxItems": 5,
       "default": [],
       "description": "Galerie de 5 images maximum, affich\u00e9e uniquement sur la fiche d\u00e9taill\u00e9e"

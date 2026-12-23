@@ -45,11 +45,9 @@ export function CreatorTopPanel({ title, creators, loading, emptyText }) {
             const platform = CREATOR_PLATFORMS[creator.platform] || CREATOR_PLATFORMS.youtube;
             const visuals = resolveCreatorVisuals(creator);
             return (
-              <a
+              <Link
                 key={creator.id}
-                href={creator.channel_url}
-                target="_blank"
-                rel="noopener noreferrer"
+                to={`/createur/${creator.slug || creator.id}`}
                 className="relative flex items-center gap-2.5 px-3 h-[52px] rounded-lg overflow-hidden transition hover:brightness-110"
                 style={{ background: `linear-gradient(135deg, #1a0a2e, ${platform.color}33)`, border: `1px solid ${platform.color}40` }}
               >
@@ -66,7 +64,7 @@ export function CreatorTopPanel({ title, creators, loading, emptyText }) {
                   <ArrowUp className="w-3.5 h-3.5" />
                   {creator.votes_month || 0}
                 </span>
-              </a>
+              </Link>
             );
           })}
         </div>

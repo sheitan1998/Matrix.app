@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Trophy, ArrowUp } from "lucide-react";
 import { CREATOR_PLATFORMS } from "./CreatorPlatformCards";
 import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
@@ -39,11 +40,9 @@ export default function CreatorRankingBlock({ title, creators, accentColor = "#a
             const PlatformIcon = platform.icon;
             const visuals = resolveCreatorVisuals(creator);
             return (
-              <a
+              <Link
                 key={creator.id}
-                href={creator.channel_url}
-                target="_blank"
-                rel="noopener noreferrer"
+                to={`/createur/${creator.slug || creator.id}`}
                 className="relative flex items-center gap-2.5 px-2.5 h-[60px] rounded-lg overflow-hidden transition hover:brightness-110"
                 style={{
                                   background: `linear-gradient(135deg, #1a0a2e, ${accentColor}33)`,
@@ -96,7 +95,7 @@ export default function CreatorRankingBlock({ title, creators, accentColor = "#a
                   <ArrowUp className="w-3.5 h-3.5" />
                   {creator.votes_month || 0}
                 </span>
-              </a>
+              </Link>
             );
           })}
         </div>

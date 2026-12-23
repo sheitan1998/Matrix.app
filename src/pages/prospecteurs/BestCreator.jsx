@@ -20,6 +20,7 @@ import { SITE_URL } from "@/lib/seoRoutes";
 import AuthModal from "@/components/landing/AuthModal";
 import NumberedPagination from "@/components/NumberedPagination";
 import { setPendingAuthAction, clearPendingAuthAction, consumePendingAuthAction } from "@/lib/pendingAuthAction";
+import { normalizeTag, serverTags } from "@/lib/serverTags";
 
 const PAGE_SIZE = 20;
 const CACHE_TTL_MS = 60_000;
@@ -35,16 +36,20 @@ export default function BestCreator() {
   });
 
   const navigate = useNavigate();
+  const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
   const cachedCreators = useMemo(
     () => (creatorsCache.items && Date.now() - creatorsCache.at < CACHE_TTL_MS ? creatorsCache.items : null),
     []
   );
   const [user, setUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [creators, setCreators] = useState(cachedCreators || []);
   const [loading, setLoading] = useState(!cachedCreators);
   const [page, setPage] = useState(1);
   const [platform, setPlatform] = useState(null);
   const [search, setSearch] = useState("");
+  const [tagFilter, setTagFilter] = useState(normalizeTag(urlParams.get("tag") || ""));
+  const [publishHandled, setPublishHandled] = useState(false);
   const [sortBy, setSortBy] = useState("votes_month");
   const [showForm, setShowForm] = useState(false);
   const [editingChannel, setEditingChannel] = useState(null);
@@ -55,8 +60,11 @@ export default function BestCreator() {
   const creatorsLoaded = useRef(false);
 
   useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => setUser(null));
     let active = true;
+    base44.auth.me()
+      .then((me) => { if (active) setUser(me); })
+      .catch(() => { if (active) setUser(null); })
+      .finally(() => { if (active) setAuthChecked(true); });
     if (!cachedCreators) setLoading(true);
     base44.entities.CreatorChannel
       .list("-votes_month", 200)
@@ -74,8 +82,19 @@ export default function BestCreator() {
     return () => { active = false; };
   }, []);
 
-  // Toute recherche, plateforme ou tri repart de la première page.
-  useEffect(() => { setPage(1); }, [search, platform, sortBy]);
+  // Toute recherche, étiquette, plateforme ou tri repart de la première page.
+  useEffect(() => { setPage(1); }, [search, tagFilter, platform, sortBy]);
+
+  // L'étiquette active est conservée dans l'URL (partage et retour).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (tagFilter) params.set("tag", tagFilter);
+    else params.delete("tag");
+    const next = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+    if (window.location.pathname + window.location.search !== next) {
+      window.history.replaceState({}, "", next);
+    }
+  }, [tagFilter]);
 
   // Le cache mémoire suit les votes et les modifications locales.
   // Il n'est jamais écrasé par un chargement en erreur.
@@ -137,6 +156,10 @@ export default function BestCreator() {
 
   const visible = useMemo(() => {
     let arr = platform ? creators.filter((c) => c.platform === platform) : creators;
+    if (tagFilter) {
+      const q = normalizeTag(tagFilter).toLowerCase();
+      arr = arr.filter((c) => serverTags(c).some((tag) => tag.toLowerCase() === q));
+    }
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       arr = arr.filter((c) =>
@@ -154,7 +177,7 @@ export default function BestCreator() {
       copy.sort((a, b) => score(b) - score(a));
     }
     return copy;
-  }, [creators, platform, search, sortBy]);
+  }, [creators, platform, search, sortBy, tagFilter]);
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -185,12 +208,30 @@ export default function BestCreator() {
     setShowForm(true);
   };
 
+  // Filtre la liste sur une étiquette, comme sur Best Serveur.
+  const openCreatorList = ({ tag = "" } = {}) => {
+    setTagFilter(normalizeTag(tag));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   // Reprend l'action demandée avant la connexion (retour OAuth ou rechargement)
   useEffect(() => {
     if (!user) return;
     setShowAuth(false);
     if (consumePendingAuthAction() === "publish") openCreate();
   }, [user]);
+
+  // Lien direct depuis la fiche créateur : /best-creator?publish=1
+  useEffect(() => {
+    if (publishHandled || urlParams.get("publish") !== "1") return;
+    if (user === null && !authChecked) return;
+    setPublishHandled(true);
+    const params = new URLSearchParams(window.location.search);
+    params.delete("publish");
+    const next = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+    window.history.replaceState({}, "", next);
+    openCreate();
+  }, [user, authChecked, publishHandled]);
 
   const confirmDelete = async () => {
     if (!channelToDelete) return;
@@ -389,6 +430,8 @@ export default function BestCreator() {
                 onSearchChange={setSearch}
                 sortBy={sortBy}
                 onSortChange={setSortBy}
+                activeTag={tagFilter}
+                onClearTag={() => setTagFilter("")}
               />
             </div>
 
@@ -409,14 +452,26 @@ export default function BestCreator() {
               <div className="rounded-xl p-8 text-center" style={{ background: "rgba(18,9,28,0.4)", border: "1px dashed rgba(138,79,255,0.15)" }}>
                 <Youtube className="w-8 h-8 mx-auto mb-2 text-white/15" />
                 <Twitch className="w-8 h-8 mx-auto mb-2 text-white/15" />
-                <p className="text-xs text-white/40 mb-3">Aucune chaîne pour le moment</p>
-                <button
-                  onClick={openCreate}
-                  className="h-9 px-4 rounded-lg text-xs font-bold text-white tap-sm"
-                  style={{ background: "linear-gradient(135deg, #a855f7, #6d28d9)" }}
-                >
-                  Publier la première chaîne
-                </button>
+                <p className="text-xs text-white/40 mb-3">
+                  {search || tagFilter ? "Aucune chaîne ne correspond à cette recherche" : "Aucune chaîne pour le moment"}
+                </p>
+                {search || tagFilter ? (
+                  <button
+                    onClick={() => { setSearch(""); setTagFilter(""); }}
+                    className="h-9 px-4 rounded-lg text-xs font-bold text-white tap-sm"
+                    style={{ background: "rgba(168,85,247,0.18)", border: "1px solid rgba(168,85,247,0.4)" }}
+                  >
+                    Effacer les filtres
+                  </button>
+                ) : (
+                  <button
+                    onClick={openCreate}
+                    className="h-9 px-4 rounded-lg text-xs font-bold text-white tap-sm"
+                    style={{ background: "linear-gradient(135deg, #a855f7, #6d28d9)" }}
+                  >
+                    Publier la première chaîne
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -430,6 +485,7 @@ export default function BestCreator() {
                       onVote={handleVote}
                       onEdit={openEdit}
                       onDelete={setChannelToDelete}
+                      onTagClick={(tag) => openCreatorList({ tag })}
                     />
                   ))}
                 </div>

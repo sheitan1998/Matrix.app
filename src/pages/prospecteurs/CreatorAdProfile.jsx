@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, ArrowUp, BookOpen, ExternalLink, Loader2, Sparkles, Trophy, Webhook } from "lucide-react";
+import { ArrowLeft, ArrowUp, BookOpen, Check, ExternalLink, Loader2, Plus, Share2, Sparkles, Trophy, Webhook } from "lucide-react";
+import { toast } from "sonner";
 import { CREATOR_PLATFORMS } from "@/components/prospecteurs/CreatorPlatformCards";
 import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
 import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
 import usePageSEO from "@/hooks/usePageSEO";
 import ServerGallery from "@/components/prospecteurs/ServerGallery";
 import ReviewsSection from "@/components/prospecteurs/ReviewsSection";
+import ServerTagChip from "@/components/prospecteurs/ServerTagChip";
+import CreatorFaqBlock from "@/components/prospecteurs/CreatorFaqBlock";
+import { serverTags } from "@/lib/serverTags";
 import { SITE_URL } from "@/lib/seoRoutes";
 import VoteLeaderboards from "@/components/prospecteurs/VoteLeaderboards";
 
@@ -22,6 +26,7 @@ export default function CreatorAdProfile() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [user, setUser] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -140,17 +145,39 @@ export default function CreatorAdProfile() {
   const accent = platform?.color || "#a855f7";
   const PlatformIcon = platform?.icon;
   const isOwner = creator.is_owner || (!!user && user.email === creator.owner_email);
+  const creatorTags = serverTags(creator);
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/createur/${creator.slug || creator.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.success("Lien copié !");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Impossible de copier le lien");
+    }
+  };
 
   return (
     <div className="min-h-screen" style={{ background: "#12091c" }}>
-      {visuals.banner_url ? (
-        <div className="relative h-40 sm:h-56 w-full overflow-hidden">
-          <img src={visuals.banner_url} alt={`Bannière de ${creator.name}`} className="w-full h-full object-cover" />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(18,9,28,0.3) 0%, rgba(18,9,28,0.9) 100%)" }} />
-        </div>
-      ) : (
-        <div className="h-32 w-full" style={{ background: `linear-gradient(135deg, ${accent}20, rgba(18,9,28,0.8))` }} />
-      )}
+      <div className="relative">
+        <Link
+          to="/best-creator?publish=1"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 h-9 px-3 rounded-lg text-xs font-black flex items-center gap-1.5 tap-sm"
+          style={{ background: "linear-gradient(135deg, #8a4fff, #5b21b6)", color: "#fff", boxShadow: "0 0 14px rgba(138,79,255,0.45)" }}
+        >
+          <Plus className="w-4 h-4" /> Publier ma chaîne
+        </Link>
+        {visuals.banner_url ? (
+          <div className="relative h-40 sm:h-56 w-full overflow-hidden">
+            <img src={visuals.banner_url} alt={`Bannière de ${creator.name}`} className="w-full h-full object-cover" />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(18,9,28,0.3) 0%, rgba(18,9,28,0.9) 100%)" }} />
+          </div>
+        ) : (
+          <div className="h-32 w-full" style={{ background: `linear-gradient(135deg, ${accent}20, rgba(18,9,28,0.8))` }} />
+        )}
+      </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
@@ -196,6 +223,15 @@ export default function CreatorAdProfile() {
               <ExternalLink className="w-3.5 h-3.5" /> Voir la chaîne {platform?.label}
             </a>
           )}
+          <button
+            type="button"
+            onClick={handleShare}
+            className="h-9 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 transition tap-sm"
+            style={{ background: "rgba(138,79,255,0.1)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{copied ? "Copié" : "Partager"}</span>
+          </button>
         </div>
 
         <div className="flex flex-col gap-2 mb-4" data-testid="creator-quick-links">
@@ -245,6 +281,26 @@ export default function CreatorAdProfile() {
           </p>
         </section>
 
+        <section className="rounded-xl p-4 mb-4" style={{ background: "rgba(18,9,28,0.6)", border: "1px solid rgba(138,79,255,0.15)" }}>
+          <h2 className="text-xs font-black uppercase tracking-wider text-white mb-2">Informations</h2>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-white/40">Plateforme</span>
+              <span className="text-[10px] font-bold text-white">{platform?.label}</span>
+            </div>
+            {creatorTags.length > 0 && (
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[10px] text-white/40 shrink-0">Étiquettes</span>
+                <div className="flex flex-wrap justify-end gap-1">
+                  {creatorTags.map((tag) => (
+                    <ServerTagChip key={tag} tag={tag} to={`/best-creator?tag=${encodeURIComponent(tag)}`} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
         <ServerGallery images={creator.gallery_images} title={creator.name} kind="créateur" />
 
         <ReviewsSection targetType="creator" targetId={creator.id} isOwner={isOwner} user={user} />
@@ -269,6 +325,12 @@ export default function CreatorAdProfile() {
             </ul>
           </section>
         )}
+
+        <CreatorFaqBlock
+          creator={creator}
+          isOwner={isOwner}
+          onSaved={(join_support) => setCreator((prev) => (prev ? { ...prev, join_support } : prev))}
+        />
           </div>
           <aside className="min-w-0 w-full lg:sticky lg:top-6" aria-label="Classements des votants">
             <VoteLeaderboards

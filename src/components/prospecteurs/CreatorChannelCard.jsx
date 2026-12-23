@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUp, ExternalLink, Trophy, Pencil, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowUp, ExternalLink, Eye, Trophy, Pencil, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CreatorVoteModal from "./CreatorVoteModal";
 import SnapchatChannelActions from "./SnapchatChannelActions";
@@ -8,7 +8,7 @@ import { CREATOR_PLATFORMS } from "./CreatorPlatformCards";
 import { resolveCreatorVisuals } from "@/lib/creatorDefaults";
 import { serverTags, TAG_CHIP_CLASS, tagChipStyle } from "@/lib/serverTags";
 
-export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit, onDelete }) {
+export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit, onDelete, onTagClick }) {
   const [voteStatus, setVoteStatus] = useState({ canVote: true, remaining: null });
   const [showVoteModal, setShowVoteModal] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -180,6 +180,14 @@ export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit
           </a>
         )}
 
+        <Link
+          to={`/createur/${creator.slug || creator.id}`}
+          className="relative z-10 mx-3 mt-2 h-8 rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wider transition hover:brightness-110 tap-sm"
+          style={{ background: `${accent}15`, color: accent, border: `1px solid ${accent}45` }}>
+          <Eye className="w-3.5 h-3.5" />
+          Voir l'affiche
+        </Link>
+
         {creator.description &&
         <div className="relative z-10 px-3 pt-2 pb-2">
           <p className={`text-[11px] leading-relaxed text-white/50 ${expanded ? "" : "line-clamp-2"}`}>
@@ -200,7 +208,15 @@ export default function CreatorChannelCard({ creator, rank, user, onVote, onEdit
         {creatorTags.length > 0 &&
         <div className="relative z-10 px-3 pb-2 flex flex-wrap gap-1">
           {creatorTags.map((tag) =>
-          <span key={tag} className={TAG_CHIP_CLASS} style={tagChipStyle(tag)}>#{tag}</span>
+          <button
+            key={tag}
+            type="button"
+            onClick={() => onTagClick?.(tag)}
+            title={`Filtrer les créateurs avec l'étiquette ${tag}`}
+            className={TAG_CHIP_CLASS}
+            style={tagChipStyle(tag)}>
+            #{tag}
+          </button>
           )}
         </div>
         }
