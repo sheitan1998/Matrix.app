@@ -19,6 +19,7 @@ import SeoBreadcrumbs from "@/components/seo/SeoBreadcrumbs";
 import { buildServerSeo, serverCategoryLinks } from "@/lib/serverSeo";
 import ServerSeoContent from "@/components/prospecteurs/ServerSeoContent";
 import ServerFaqBlock from "@/components/prospecteurs/ServerFaqBlock";
+import ServerVoteLeaderboards from "@/components/prospecteurs/ServerVoteLeaderboards";
 
 export default function ServerProfile() {
   const { slug } = useParams();
@@ -33,6 +34,7 @@ export default function ServerProfile() {
   const [copied, setCopied] = useState(false);
   const [showVoteModal, setShowVoteModal] = useState(false);
   const [user, setUser] = useState(null);
+  const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
 
   // SEO : title, description, canonical, Open Graph et JSON-LD uniques,
   // construits uniquement à partir des informations réelles du serveur.
@@ -254,7 +256,9 @@ export default function ServerProfile() {
       )}
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-12 relative pb-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+        <div className="min-w-0">
         {/* Logo + title */}
         <div className="flex items-end gap-3 mb-4">
           <div
@@ -505,6 +509,11 @@ export default function ServerProfile() {
         </div>
 
         {isOwner && <ServerApiPanel server={server} />}
+        </div>
+        <aside className="min-w-0 w-full lg:sticky lg:top-6" aria-label="Classements des votants">
+          <ServerVoteLeaderboards serverId={server.id} refreshKey={leaderboardRefreshKey} />
+        </aside>
+        </div>
       </div>
 
       {showVoteModal && (
@@ -521,6 +530,7 @@ export default function ServerProfile() {
               clicks: data.clicks,
               clicks_month: data.clicks_month,
             }));
+            setLeaderboardRefreshKey((key) => key + 1);
           }}
         />
       )}
