@@ -472,20 +472,20 @@ export default function ServerProfile() {
         {/* Owner actions */}
         {isOwner &&
             <div className="flex items-center gap-2">
-            <Link
-                to="/best-serveurs"
-                className="h-8 px-3 rounded-lg text-[10px] font-bold flex items-center gap-1 tap-sm hidden"
-                style={{ background: "rgba(138,79,255,0.1)", color: "#a855f7", border: "1px solid rgba(138,79,255,0.2)" }}>
-                
-              <Pencil className="w-3 h-3" /> Modifier
-            </Link>
-            <button
-                onClick={handleDelete}
-                className="h-8 px-3 rounded-lg text-[10px] font-bold flex items-center gap-1 tap-sm hidden"
-                style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.2)" }}>
-                
-              <Trash2 className="w-3 h-3" /> Supprimer
-            </button>
+            
+
+
+
+
+
+              
+            
+
+
+
+
+
+              
           </div>
             }
 
