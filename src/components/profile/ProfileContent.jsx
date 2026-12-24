@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -51,6 +51,7 @@ export default function ProfileContent({ onClose }) {
   const [editPseudo, setEditPseudo] = useState("");
   const [showSupport, setShowSupport] = useState(false);
   const [cropModal, setCropModal] = useState(null);
+  const profileViewTrackedRef = useRef(null);
 
   const AVATAR_MIME_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
   const AVATAR_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
@@ -79,10 +80,16 @@ export default function ProfileContent({ onClose }) {
     }).catch(() => {});
   }, []);
 
-  // Track profile view once on mount
+  const trackProfileView = progression?.trackActivity;
+  const profileProgressId = progress?.id;
+
+  // Track profile view once per progress record (guard against context re-renders)
   useEffect(() => {
-    if (progression?.trackActivity) progression.trackActivity("profile_views");
-  }, [progression]);
+    if (!trackProfileView || !profileProgressId) return;
+    if (profileViewTrackedRef.current === profileProgressId) return;
+    profileViewTrackedRef.current = profileProgressId;
+    trackProfileView("profile_views");
+  }, [trackProfileView, profileProgressId]);
 
   const { data: cosmetics = [] } = useQuery({
     queryKey: ["user-cosmetics", user?.email],
