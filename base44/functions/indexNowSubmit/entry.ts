@@ -128,6 +128,9 @@ export default async function (req: Request): Promise<Response> {
     }
 
     const attempted = results.reduce((sum, result) => sum + result.count, 0);
+    const delivered = results
+      .filter((result) => result.ok)
+      .reduce((sum, result) => sum + result.count, 0);
     const skipped = accepted.length - attempted;
     const success =
       results.length > 0 &&
@@ -154,7 +157,9 @@ export default async function (req: Request): Promise<Response> {
         success,
         host: INDEXNOW_HOST,
         keyLocation: INDEXNOW_KEY_LOCATION,
-        submitted: attempted,
+        submitted: delivered,
+        attempted,
+        delivered,
         accepted: accepted.length,
         skipped,
         rejected,

@@ -52,6 +52,12 @@ const NOINDEX_PREFIXES = [
   "/nexus",
   "/api",
   "/functions",
+  "/assets",
+  "/icons",
+  "/images",
+  "/media",
+  "/downloads",
+  "/child-games",
   "/sitemap",
   "/robots.txt",
   "/404",
@@ -198,6 +204,9 @@ export async function filterIndexableUrls(
   const serverSlugs = new Set<string>();
   const creatorSlugs = new Set<string>();
   const pageSlugs = new Set<string>();
+  const gameSlugs = new Set<string>();
+  const nexusGameSlugs = new Set<string>();
+  const categorySlugs = new Set<string>();
   const partsByUrl = new Map<string, string[]>();
   const isRecordId = (value: string) => /^[0-9a-f]{24}$/i.test(value);
 
@@ -209,6 +218,11 @@ export async function filterIndexableUrls(
     if (parts[0] === "servers" && parts.length === 2) serverSlugs.add(parts[1]);
     else if (parts[0] === "createur" && parts.length === 2) creatorSlugs.add(parts[1]);
     else if (parts[0] === "page" && parts.length === 2) pageSlugs.add(parts[1]);
+    else if (parts[0] === "tuto-gaming" && parts.length === 2) gameSlugs.add(parts[1]);
+    else if (parts[0] === "nexus-game" && parts.length === 2) nexusGameSlugs.add(parts[1]);
+    else if (parts[0] === "best-serveurs" && parts[1] === "category" && parts.length === 3) {
+      categorySlugs.add(parts[2]);
+    }
   }
 
   const serverIds = [...serverSlugs].filter(isRecordId);
@@ -222,6 +236,9 @@ export async function filterIndexableUrls(
     creatorsById,
     pagesBySlug,
     pagesById,
+    gamesBySlug,
+    nexusGamesBySlug,
+    categoriesBySlug,
   ] = await Promise.all([
     serverSlugs.size
       ? base44.asServiceRole.entities.ServerAd.filter(
@@ -259,6 +276,24 @@ export async function filterIndexableUrls(
           { limit: 500 }
         )
       : Promise.resolve({ items: [] }),
+    gameSlugs.size
+      ? base44.asServiceRole.entities.Game.filter(
+          { slug: { $in: [...gameSlugs] }, is_active: true },
+          { limit: 500 }
+        )
+      : Promise.resolve({ items: [] }),
+    nexusGameSlugs.size
+      ? base44.asServiceRole.entities.NexusCatalogGame.filter(
+          { slug: { $in: [...nexusGameSlugs] }, is_active: true },
+          { limit: 500 }
+        )
+      : Promise.resolve({ items: [] }),
+    categorySlugs.size
+      ? base44.asServiceRole.entities.ServerCategory.filter(
+          { slug: { $in: [...categorySlugs] }, is_active: true },
+          { limit: 500 }
+        )
+      : Promise.resolve({ items: [] }),
   ]);
 
   const serverMap = new Map<string, any>();
@@ -286,6 +321,44 @@ export async function filterIndexableUrls(
   ]) {
     if (page.slug) pageMap.set(String(page.slug), page);
     if (page.id) pageMap.set(String(page.id), page);
+  }
+
+  const gameMap = new Map<string, any>();
+  for (const game of gamesBySlug?.items || []) {
+    if (game.slug) gameMap.set(String(game.slug), game);
+  }
+
+  const nexusGameMap = new Map<string, any>();
+  for (const game of nexusGamesBySlug?.items || []) {
+    if (game.slug) nexusGameMap.set(String(game.slug), game);
+  }
+
+  const categoryMap = new Map<string, any>();
+  for (const category of categoriesBySlug?.items || []) {
+    if (category.slug) categoryMap.set(String(category.slug), category);
+  }
+
+  // Même règle que le sitemap : une catégorie n'est indexable que si au moins
+  // une fiche serveur éligible l'utilise.
+  const usedCategorySlugs = new Set<string>();
+  const usedCategoryNames = new Set<string>();
+  if (categorySlugs.size) {
+    const serversPage = await base44.asServiceRole.entities.ServerAd.filter(
+      { type: "server" },
+      { limit: 2000 }
+    );
+    for (const server of serversPage?.items || []) {
+      if (!isServerIndexable(server)) continue;
+      for (const slug of [
+        ...(server.category_slugs || []),
+        server.category_slug,
+      ]) {
+        if (slug) usedCategorySlugs.add(String(slug));
+      }
+      for (const name of [...(server.categories || []), server.category]) {
+        if (name) usedCategoryNames.add(String(name));
+      }
+    }
   }
 
   for (const url of urls) {
@@ -320,6 +393,35 @@ export async function filterIndexableUrls(
       const page = pageMap.get(parts[1]);
       if (!page || !isDynamicPageIndexable(page)) {
         rejected.push({ url, reason: "listing_noindex" });
+        continue;
+      }
+    } else if (type === "tuto-gaming" && parts.length === 2) {
+      const game = gameMap.get(parts[1]);
+      if (!game || game.is_active === false) {
+        rejected.push({ url, reason: "game_noindex" });
+        continue;
+      }
+    } else if (type === "nexus-game" && parts.length === 2) {
+      const game = nexusGameMap.get(parts[1]);
+      if (!game || game.is_active === false) {
+        rejected.push({ url, reason: "game_noindex" });
+        continue;
+      }
+    } else if (
+      type === "best-serveurs" &&
+      parts[1] === "category" &&
+      parts.length === 3
+    ) {
+      const category = categoryMap.get(parts[2]);
+      if (!category || category.is_active === false) {
+        rejected.push({ url, reason: "category_noindex" });
+        continue;
+      }
+      if (
+        !usedCategorySlugs.has(parts[2]) &&
+        !usedCategoryNames.has(String(category.name || ""))
+      ) {
+        rejected.push({ url, reason: "category_noindex" });
         continue;
       }
     }
