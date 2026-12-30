@@ -32,7 +32,7 @@ Disallow: /profile
 Disallow: /wallet
 Disallow: /notifications
 Disallow: /affiliate
-Disallow: /boutique-matrix
+# La boutique Matrix est publique : elle reste explorable.
 Disallow: /boutique-nexus
 Disallow: /market
 Disallow: /recherche-joueur
