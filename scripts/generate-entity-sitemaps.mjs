@@ -13,6 +13,8 @@ const KINDS = [
   { kind: "fs-mod", prefix: "sitemap-fs-mods" },
   { kind: "fortnite-cosmetic", prefix: "sitemap-fortnite-cosmetics" },
   { kind: "rl-item", prefix: "sitemap-rocket-league-items" },
+  // Aucune map approuvee pour l'instant : un urlset vide est ecrit pour garder une URL statique stable.
+  { kind: "fortnite-map", prefix: "sitemap-fortnite-maps", allowEmpty: true },
 ];
 
 async function fetchPage(kind, page) {
@@ -32,12 +34,19 @@ async function fetchPage(kind, page) {
   }
 }
 
-for (const { kind, prefix } of KINDS) {
+for (const { kind, prefix, allowEmpty } of KINDS) {
   let file = 0;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const xml = await fetchPage(kind, page);
     const count = (xml.match(/<url>/g) || []).length;
-    if (count === 0) break;
+    if (count === 0) {
+      if (allowEmpty && page === 1) {
+        writeFileSync(new URL(`../public/${prefix}-1.xml`, import.meta.url), xml);
+        console.log(`${prefix}-1.xml : 0 URLs`);
+        file = 1;
+      }
+      break;
+    }
     if (!xml.split("<loc>").slice(1).every((part) => part.startsWith(`${SITE}/`))) throw new Error(`${kind} p${page} : domaine invalide`);
     file += 1;
     writeFileSync(new URL(`../public/${prefix}-${file}.xml`, import.meta.url), xml);
