@@ -15,10 +15,12 @@ test('sitemap.xml : uniquement des URLs https://matrix-hub.app, sans index imbri
   assert.ok(!locs.includes(`${SITE}/functions/sitemapGta6`), 'GTA VI est servi par le sitemap statique');
   assert.ok(!locs.some((loc) => loc.includes('sitemapEntities')), 'sitemapEntities est remplace par des fichiers statiques');
   // Farming Simulator, Fortnite cosmetiques et Rocket League : fichiers statiques (pas de query string).
-  for (const prefix of ['sitemap-fs-mods', 'sitemap-fortnite-cosmetics', 'sitemap-rocket-league-items', 'sitemap-fortnite-maps']) {
-    const files = locs.filter((loc) => loc.startsWith(`${SITE}/${prefix}-`));
-    assert.ok(files.length > 0, prefix);
-    for (const loc of files) assert.ok(read(loc.slice(SITE.length + 1)).includes('<urlset'), loc);
+  for (const prefix of ['sitemap-fs-mods', 'sitemap-fortnite-cosmetics', 'sitemap-rocket-league-items']) {
+    assert.ok(locs.some((loc) => loc.startsWith(`${SITE}/${prefix}-`)), prefix);
+  }
+  // Un sitemap statique vide est rejete par Search Console : ne jamais l'indexer.
+  for (const loc of locs.filter((l) => /^https:\/\/matrix-hub\.app\/sitemap[^?]*\.xml$/.test(l))) {
+    assert.ok(read(loc.slice(SITE.length + 1)).includes('<url>'), `${loc} est vide`);
   }
 });
 
