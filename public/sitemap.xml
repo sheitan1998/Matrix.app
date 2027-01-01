@@ -18,17 +18,27 @@
   <sitemap><loc>https://matrix-hub.app/functions/sitemapGames?page=7</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/functions/sitemapGames?page=8</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/sitemap-gta6.xml</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&amp;page=1</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&amp;page=2</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&amp;page=3</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&amp;page=4</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&amp;page=5</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&amp;page=6</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&amp;page=1</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&amp;page=2</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&amp;page=3</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&amp;page=4</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-1.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-2.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-3.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-4.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-5.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-6.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-7.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-8.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-9.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-10.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-11.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-12.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-13.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-14.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-15.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fs-mods-16.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-cosmetics-1.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-cosmetics-2.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-cosmetics-3.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-cosmetics-4.xml</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-rocket-league-items-1.xml</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-map&amp;page=1</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=rl-item&amp;page=1</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/functions/sitemapDynamic</loc></sitemap>
 </sitemapindex>
