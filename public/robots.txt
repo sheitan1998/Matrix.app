@@ -137,7 +137,6 @@ Sitemap: https://matrix-hub.app/sitemap-dofus-items-3.xml
 Sitemap: https://matrix-hub.app/sitemap-dofus-items-4.xml
 Sitemap: https://matrix-hub.app/sitemap-dofus-items-5.xml
 Sitemap: https://matrix-hub.app/sitemap-gta6.xml
-Sitemap: https://matrix-hub.app/functions/sitemapGta6
 Sitemap: https://matrix-hub.app/functions/sitemapDynamic
 Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&page=1
 Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&page=1
