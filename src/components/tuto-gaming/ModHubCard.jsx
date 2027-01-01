@@ -1,28 +1,26 @@
 import React from 'react';
 import { Star, Tag, User, Cog } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { farmingModPath } from '@/lib/entityRoutes';
 import { base44 } from '@/api/base44Client';
 import FarmingModImage from '@/components/tuto-gaming/FarmingModImage';
-import DownloadModButton from '@/components/tuto-gaming/DownloadModButton';
 import { FARMING_LOCAL_IMAGES } from '@/components/tuto-gaming/farmingLocalImages';
 
-export default function ModHubCard({ mod, onSelect, priority = false }) {
+export default function ModHubCard({ mod, priority = false }) {
   const queryClient = useQueryClient();
   const specs = mod.specs || {};
   const specEntries = Object.entries(specs).slice(0, 3);
 
-  // Prefetch full mod details on hover/focus so the modal opens instantly with
-  // description + gallery — no intermediate loading state.
+  // Préchargement de la fiche dédiée au survol / focus.
   const prefetchDetails = () => {
+    const params = { slug: farmingModPath(mod).split('/').pop() };
     queryClient.prefetchQuery({
-      queryKey: ['farming-mod-detail', mod.id],
-      staleTime: 60 * 60 * 1000,
+      queryKey: ['entity', 'farmingModApi', params],
+      staleTime: 10 * 60 * 1000,
       queryFn: async () => {
-        const { data } = await base44.functions.invoke('farmingModApi', { action: 'getModDetails', modId: mod.id });
+        const { data } = await base44.functions.invoke('farmingModApi', { action: 'getEntity', ...params });
         if (data.error) throw new Error(data.error);
-        // Warm the browser cache for every gallery image so the modal opens instantly.
-        const urls = [...(data.images || []), data.hdImg, data.img].filter(Boolean);
-        urls.forEach((url) => { const img = new Image(); img.src = url; });
         return data;
       },
     });
@@ -30,12 +28,10 @@ export default function ModHubCard({ mod, onSelect, priority = false }) {
 
   return (
     <article className="flex flex-col rounded-xl border bg-card text-card-foreground overflow-hidden hover:border-primary transition-all">
-      <button
-        type="button"
-        onClick={() => onSelect(mod)}
+      <Link to={farmingModPath(mod)}
         onMouseEnter={prefetchDetails}
         onFocus={prefetchDetails}
-        aria-label={`Voir les détails de ${mod.title}`}
+        aria-label={`Voir la fiche de ${mod.title}`}
         className="flex flex-col text-left flex-1"
       >
         <div className="relative w-full aspect-square">
@@ -89,10 +85,7 @@ export default function ModHubCard({ mod, onSelect, priority = false }) {
             </p>
           )}
         </div>
-      </button>
-      <div className="p-2 pt-0">
-        <DownloadModButton mod={mod} />
-      </div>
+      </Link>
     </article>
   );
 }

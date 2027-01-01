@@ -2,9 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCatalogPage } from '../base44/shared/farmingCatalog.ts';
 import { parseModDetails } from '../base44/shared/farmingModDetails.ts';
-import { allowedGiantsUrl, resolveGiantsDownload } from '../base44/shared/giantsMedia.ts';
+import { allowedGiantsUrl } from '../base44/shared/giantsMedia.ts';
 import { farmingPublicMod } from '../base44/shared/farmingDelivery.ts';
-import { farmingDownloadError } from '../base44/shared/farmingDownloadError.ts';
 import {
   cacheFarmingCatalog,
   farmingModShareUrl,
@@ -84,32 +83,13 @@ test('public images use the cached media endpoint and preserve official provenan
   assert.equal(image.origin, 'https://matrix.example');
   assert.equal(image.pathname, '/functions/proxyImage');
   assert.equal(image.searchParams.get('url'), official);
-  assert.equal(mod.downloadEndpoint, 'https://matrix.example/functions/fs25Download');
-});
-
-test('known ZIPs resolve without any archive fetch and reject cross-mod files', async () => {
-  const url = 'https://cdn27.giants-software.com/modHub/storage/00123456/FS25_Test.zip';
-  const file = await resolveGiantsDownload('123456', url);
-  assert.equal(file.url, url);
-  assert.equal(file.filename, 'FS25_Test.zip');
-  await assert.rejects(resolveGiantsDownload('654321', url), /non correspondante/);
-  await assert.rejects(resolveGiantsDownload('123456', 'https://evil.example/FS25_Test.zip'), /non autorisée/);
-});
-
-test('native download errors notify the calling frame without exposing HTML injection', async () => {
-  const error = farmingDownloadError('</script><img src=x>', 502, '1');
-  const html = await error.text();
-  assert.equal(error.status, 502);
-  assert.match(html, /matrix-fs25-download-error/);
-  assert.ok(!html.includes('</script><img src=x>'));
-  const json = farmingDownloadError('Unavailable', 502);
-  assert.deepEqual(await json.json(), { error: 'Unavailable' });
+  assert.equal(mod.downloadEndpoint, undefined);
 });
 
 test('shared farming links are canonical and reject invalid mod IDs', () => {
   assert.equal(isValidFarmingModId('371730'), true);
   assert.equal(isValidFarmingModId('../371730'), false);
-  assert.equal(farmingModShareUrl('371730', 'https://matrix.example/path'), 'https://matrix.example/farming?mod=371730');
+  assert.equal(farmingModShareUrl('371730', 'https://matrix.example/path'), 'https://matrix.example/functions/farmingModShare?id=371730');
   assert.equal(farmingModShareUrl('not-a-mod', 'https://matrix.example'), null);
   assert.equal(farmingSearchWithMod('?source=hub', '371730'), '?source=hub&mod=371730');
   assert.equal(farmingSearchWithoutMod('?source=hub&mod=371730'), '?source=hub');

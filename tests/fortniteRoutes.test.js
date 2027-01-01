@@ -22,12 +22,12 @@ test("normalizes valid Fortnite island codes", () => {
 });
 
 test("builds canonical map links from map codes", () => {
-  assert.equal(fortniteMapPath({ map_code: "1234-5678-9012" }), "/fortnite-maps/1234-5678-9012");
+  assert.equal(fortniteMapPath({ map_code: "1234-5678-9012" }), "/tuto-gaming/fortnite/maps/1234-5678-9012");
   assert.equal(fortniteMapPath({ map_code: "invalid" }), "/fortnite-maps");
 });
 
 test("builds encoded cosmetic links and rejects missing identifiers", () => {
-  assert.equal(fortniteCosmeticPath({ id: "CID 001/A" }), "/fortnite-cosmetics/CID%20001%2FA");
+  assert.equal(fortniteCosmeticPath({ id: "CID 001/A" }), "/tuto-gaming/fortnite/cosmetiques/CID%20001%2FA");
   assert.equal(fortniteCosmeticPath({}), "/fortnite-cosmetics");
 });
 
@@ -120,11 +120,11 @@ test("prefers official HD images and exposes contextual media badges", () => {
 test("builds canonical absolute Fortnite share URLs", () => {
   assert.equal(
     canonicalUrl(fortniteMapPath({ map_code: "1234-5678-9012" }), { origin: "https://matrix.example" }),
-    "https://matrix.example/fortnite-maps/1234-5678-9012",
+    "https://matrix.example/tuto-gaming/fortnite/maps/1234-5678-9012",
   );
   assert.equal(
     canonicalUrl(fortniteCosmeticPath({ id: "CID 001/A" }), { origin: "https://matrix.example" }),
-    "https://matrix.example/fortnite-cosmetics/CID%20001%2FA",
+    "https://matrix.example/tuto-gaming/fortnite/cosmetiques/CID%20001%2FA",
   );
 });
 
@@ -143,7 +143,7 @@ test("copies with the legacy clipboard fallback and reports failures", async () 
 
 test("uses native sharing when available and falls back to the clipboard on failure", async () => {
   const result = await shareOrCopy(
-    { title: "Map", text: "Fortnite", url: "https://matrix.example/fortnite-maps/1234-5678-9012" },
+    { title: "Map", text: "Fortnite", url: "https://matrix.example/tuto-gaming/fortnite/maps/1234-5678-9012" },
     { share: async () => {} },
     {},
   );

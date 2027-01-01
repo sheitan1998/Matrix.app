@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import GameSeoBlock from "@/components/seo/GameSeoBlock";
 import { base44 } from "@/api/base44Client";
 import { Search, Loader2, ArrowLeft, Map as MapIcon, ShoppingBag, Shirt, User } from "lucide-react";
@@ -7,31 +7,24 @@ import FortniteMapCard from "@/components/tuto-gaming/FortniteMapCard";
 import FeaturedMaps from "@/components/fortnite/FeaturedMaps";
 import ApiFeaturedMaps from "@/components/fortnite/ApiFeaturedMaps";
 import SubmitMapModal from "@/components/tuto-gaming/SubmitMapModal";
-import MapDetailModal from "@/components/tuto-gaming/MapDetailModal";
 import { FORTNITE_BANNER, MAP_CATEGORIES } from "@/components/tuto-gaming/fortniteMapsData";
 import { useTutoGamingAssets, getAssetUrl } from "@/hooks/useTutoGamingAssets";
 import usePageSEO from "@/hooks/usePageSEO";
 import useFortniteMaps from "@/components/fortnite/useFortniteMaps";
-import useFortniteMapDetail from "@/components/fortnite/useFortniteMapDetail";
-import { fortniteMapPath, normalizeFortniteMapCode } from "@/lib/fortniteRoutes";
+import { fortniteMapPath } from "@/lib/fortniteRoutes";
 
 export default function FortniteMaps() {
   const navigate = useNavigate();
-  const { mapCode: routeMapCode } = useParams();
-  const mapCode = normalizeFortniteMapCode(routeMapCode);
   usePageSEO({
     title: "Codes de maps Fortnite créatives | Matrix Hub",
     description: "Trouvez les meilleurs codes de maps Fortnite : tycoon, horreur, deathrun, parkour, RPG et battle royale avec statistiques et votes de la communauté.",
-    path: mapCode ? fortniteMapPath({ map_code: mapCode }) : "/fortnite-maps"
+    path: "/fortnite-maps"
   });
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const { maps: filteredMaps, total, loading, error, hasMore, loadingMore, loadMore, refresh: fetchMaps } = useFortniteMaps(search, activeCategory);
   const [showSubmit, setShowSubmit] = useState(false);
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
-  const { map: linkedMap, loading: linkedMapLoading, error: linkedMapError } = useFortniteMapDetail(mapCode, selectedCandidate);
-  const selectedMap = selectedCandidate?.map_code === mapCode ? selectedCandidate : linkedMap;
   const [editMap, setEditMap] = useState(null);
   const [user, setUser] = useState(null);
   const [sections, setSections] = useState({
@@ -53,18 +46,8 @@ export default function FortniteMaps() {
     base44.auth.me().then(setUser).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!mapCode) setSelectedCandidate(null);
-  }, [mapCode]);
-
   const selectMap = useCallback((map) => {
-    setSelectedCandidate(map);
     navigate(fortniteMapPath(map));
-  }, [navigate]);
-
-  const closeMap = useCallback(() => {
-    setSelectedCandidate(null);
-    navigate("/fortnite-maps", { replace: true });
   }, [navigate]);
 
   return (
@@ -196,28 +179,6 @@ export default function FortniteMaps() {
         </div>
       }
 
-      {linkedMapLoading && !selectedMap &&
-      <div role="status" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80">
-          <Loader2 className="h-7 w-7 animate-spin text-white" />
-          <span className="sr-only">Chargement de la carte</span>
-        </div>
-      }
-      {(linkedMapError || routeMapCode && !mapCode) && !selectedMap &&
-      <div role="alert" className="fixed bottom-4 left-1/2 z-[102] -translate-x-1/2 rounded-lg bg-red-950 px-4 py-3 text-sm text-red-100">
-          Carte introuvable. <button type="button" onClick={closeMap} className="underline">Fermer</button>
-        </div>
-      }
-
-      {/* Detail modal */}
-      <MapDetailModal
-        map={selectedMap}
-        user={user}
-        onClose={closeMap}
-        onEdit={(m) => {
-          closeMap();
-          setEditMap(m);
-          setShowSubmit(true);
-        }} />
       
 
       <GameSeoBlock page="fortniteMaps" />

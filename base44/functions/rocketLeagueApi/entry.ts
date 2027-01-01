@@ -1,4 +1,7 @@
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
+import { createEntityCache, entityErrorResponse, entityResponse, EntityNotFoundError } from "../../shared/entityCache.ts";
+import { entityIdFromSlug, entityPath, entitySlug, rocketLeagueItemToEntity } from "../../shared/entity.ts";
+import { rateLimitByIp } from "../../shared/security.ts";
 import {
   COMMUNITY_CATALOG_URL,
   COMMUNITY_CATALOG_VERSION,
@@ -81,7 +84,7 @@ async function fetchCatalog(endpoint, source) {
   return result;
 }
 
-async function catalogResponse(body) {
+async function loadCatalogResult() {
   const epicEndpoint = process.env.ROCKET_LEAGUE_EPIC_CATALOG_URL;
   const epicToken = process.env.ROCKET_LEAGUE_EPIC_ACCESS_TOKEN;
   let fallbackReason = epicEndpoint && epicToken ? null : 'epic_not_configured';
@@ -109,6 +112,11 @@ async function catalogResponse(body) {
     fallbackReason = error instanceof EpicCatalogError ? error.code : 'epic_unavailable';
     result = await fetchCatalog(COMMUNITY_CATALOG_URL, 'community-snapshot');
   }
+  return { result, fallbackReason };
+}
+
+async function catalogResponse(body) {
+  const { result, fallbackReason } = await loadCatalogResult();
   const query = String(body.query || '').trim().toLowerCase();
   const category = String(body.category || 'all');
   const filtered = result.items.filter(item => (
@@ -124,6 +132,33 @@ async function catalogResponse(body) {
   };
 }
 
+const entityCache = createEntityCache({ maxEntries: 1000 });
+const baseItemId = id => String(id || '').replace(/:paint-.*$/i, '');
+
+async function itemEntity(id) {
+  const { result } = await loadCatalogResult();
+  const wanted = baseItemId(id);
+  const item = result.items.find(entry => entry.id === id) || result.items.find(entry => baseItemId(entry.id) === wanted);
+  if (!item) throw new EntityNotFoundError('Item introuvable.');
+  const similar = result.items.filter(entry => entry.id !== item.id && baseItemId(entry.id) !== wanted
+    && entry.type === item.type && entry.rarity === item.rarity);
+  return rocketLeagueItemToEntity(item, similar);
+}
+
+async function getEntity(req, body) {
+  if (!rateLimitByIp(req, 'rocketLeagueEntity', 120, 60_000)) {
+    return entityErrorResponse(Object.assign(new Error('Trop de requêtes.'), { status: 429 }));
+  }
+  try {
+    const id = entityIdFromSlug('rl-item', body.slug ?? body.id);
+    if (!id) throw new EntityNotFoundError('Item introuvable.');
+    const { value, state } = await entityCache.read(`rl-item:${id}`, () => itemEntity(id));
+    return entityResponse(value, state);
+  } catch (error) {
+    return entityErrorResponse(error);
+  }
+}
+
 export default async function(req) {
   try {
     const body = await req.json().catch(() => ({}));
@@ -131,6 +166,25 @@ export default async function(req) {
 
     if (action === 'getItemShop' || action === 'getGarageCatalog' || action === 'searchItems') {
       return dataResponse(await catalogResponse(body), 3600);
+    }
+
+    if (action === 'getEntity') return await getEntity(req, body);
+
+    if (action === 'getSitemapEntries') {
+      const size = 5000;
+      const page = Math.max(1, Math.floor(Number(body.page) || 1));
+      const { result } = await loadCatalogResult();
+      const seen = new Set();
+      const eligible = result.items.filter(item => {
+        const id = baseItemId(item.id);
+        if (!id || !item.name || !(item.image || item.images?.length) || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+      const urls = eligible.slice((page - 1) * size, page * size).map(item => ({
+        path: entityPath('rl-item', entitySlug('rl-item', baseItemId(item.id), item.name)), priority: 0.5,
+      }));
+      return dataResponse({ urls, total: eligible.length }, 3600);
     }
 
     if (action === 'getDailyShop') {

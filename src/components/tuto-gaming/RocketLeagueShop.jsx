@@ -1,12 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 import RocketLeagueShopCard from '@/components/tuto-gaming/RocketLeagueShopCard';
-import RocketLeagueShopItemModal from '@/components/tuto-gaming/RocketLeagueShopItemModal';
+import { useNavigate } from 'react-router-dom';
+import { rocketLeagueItemPath } from '@/lib/entityRoutes';
 import { DAILY_SHOP_FILTERS } from '@/components/tuto-gaming/rocketLeagueShopData';
 import useRocketLeagueCatalog from './useRocketLeagueCatalog';
 
 export default function RocketLeagueShop() {
-  const [selectedItem, setSelectedItem] = useState(null);
+  const navigate = useNavigate();
+  const openItem = item => navigate(rocketLeagueItemPath(item));
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(120);
@@ -75,7 +77,7 @@ export default function RocketLeagueShop() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {displayed.map(item => (
-          <RocketLeagueShopCard key={item.id || item.name} item={item} onOpen={setSelectedItem} />
+          <RocketLeagueShopCard key={item.id || item.name} item={item} onOpen={openItem} />
         ))}
       </div>
 
@@ -92,7 +94,6 @@ export default function RocketLeagueShop() {
         <p className="rounded-xl border p-4 text-sm text-muted-foreground">Aucun objet dans cette catégorie.</p>
       )}
 
-      {selectedItem && <RocketLeagueShopItemModal item={selectedItem} onClose={() => setSelectedItem(null)} />}
     </section>
   );
 }

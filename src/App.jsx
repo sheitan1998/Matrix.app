@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import PageLoader from '@/components/PageLoader';
 import PageNotFound from './lib/PageNotFound';
@@ -107,6 +107,10 @@ const FarmingSimCategory = lazy(() => import('@/pages/tuto-gaming/FarmingSimCate
 const FarmingMods = lazy(() => import('@/pages/tuto-gaming/FarmingMods'));
 const Minecraft = lazy(() => import('@/pages/tuto-gaming/Minecraft'));
 const FortniteMaps = lazy(() => import('@/pages/tuto-gaming/FortniteMaps'));
+const FarmingModPage = lazy(() => import('@/pages/entity/FarmingModPage'));
+const FortniteCosmeticPage = lazy(() => import('@/pages/entity/FortniteCosmeticPage'));
+const FortniteMapPage = lazy(() => import('@/pages/entity/FortniteMapPage'));
+const RocketLeagueItemPage = lazy(() => import('@/pages/entity/RocketLeagueItemPage'));
 const FortniteShop = lazy(() => import('@/pages/fortnite/FortniteShop'));
 const FortniteCosmetics = lazy(() => import('@/pages/fortnite/FortniteCosmetics'));
 const FortniteStats = lazy(() => import('@/pages/fortnite/FortniteStats'));
@@ -132,6 +136,11 @@ const TwitchCategoryPage = lazy(() => import('@/pages/twitch/TwitchCategoryPage'
 const TwitchCallback = lazy(() => import('@/pages/twitch/TwitchCallback'));
 const TwitchChannelPage = lazy(() => import('@/pages/twitch/TwitchChannelPage'));
 
+function LegacyRedirect({ to }) {
+  const params = useParams();
+  const target = to.replace(/:(\w+)/g, (_, key) => encodeURIComponent(params[key] || ''));
+  return <Navigate to={target} replace />;
+}
 function CanonicalFarmingRedirect() {
   const { search } = useLocation();
   return <Navigate to={`/farming${search}`} replace />;
@@ -220,10 +229,10 @@ const AuthenticatedApp = () => {
         <Route element={<TutoGamingLayout />}>
           <Route path="/farming" element={<FarmingSimulator25 />} />
           <Route path="/fortnite-maps" element={<FortniteMaps />} />
-          <Route path="/fortnite-maps/:mapCode" element={<FortniteMaps />} />
+          <Route path="/fortnite-maps/:mapCode" element={<LegacyRedirect to="/tuto-gaming/fortnite/maps/:mapCode" />} />
           <Route path="/fortnite-shop" element={<FortniteShop />} />
           <Route path="/fortnite-cosmetics" element={<FortniteCosmetics />} />
-          <Route path="/fortnite-cosmetics/:cosmeticId" element={<FortniteCosmetics />} />
+          <Route path="/fortnite-cosmetics/:cosmeticId" element={<LegacyRedirect to="/tuto-gaming/fortnite/cosmetiques/:cosmeticId" />} />
           <Route path="/fortnite-stats" element={<FortniteStats />} />
           <Route path="/dofus" element={<Dofus />} />
           <Route path="/dofus/items/:slugId" element={<DofusItemDetail />} />
@@ -255,6 +264,10 @@ const AuthenticatedApp = () => {
           <Route path="/tuto-gaming" element={<TutoGamingHub />} />
           <Route path="/jeu/:slug" element={<OpenGameDetail />} />
           <Route path="/minecraft" element={<Minecraft />} />
+          <Route path="/farming-simulator/mods/:modSlug" element={<FarmingModPage />} />
+          <Route path="/tuto-gaming/fortnite/cosmetiques/:cosmeticId" element={<FortniteCosmeticPage />} />
+          <Route path="/tuto-gaming/fortnite/maps/:mapCode" element={<FortniteMapPage />} />
+          <Route path="/tuto-gaming/rocket-league/items/:itemSlug" element={<RocketLeagueItemPage />} />
           <Route path="/tuto-gaming/:gameSlug" element={<GameDetailPage />} />
           <Route path="/tuto-gaming/:gameSlug/quest/:questId" element={<QuestDetailPage />} />
           <Route path="/tuto-gaming/:gameSlug/wiki/:entryId" element={<WikiEntryDetailPage />} />

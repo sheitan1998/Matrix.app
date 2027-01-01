@@ -1,4 +1,5 @@
 import { getGiantsMod } from '../../shared/giantsMedia.ts';
+import { entityPath, entitySlug } from '../../shared/entity.ts';
 
 const DEFAULT_TITLE = 'Mods Farming Simulator 25 — MATRIX';
 const DEFAULT_DESCRIPTION =
@@ -53,8 +54,6 @@ export default async function (req: Request): Promise<Response> {
   // On privilégie le domaine qui sert le lien (domaine personnalisé inclus).
   const origin =
     resolveOrigin(requestUrl.origin) || resolveOrigin(req.headers.get('X-Base44-App-Url')) || FALLBACK_ORIGIN;
-  const appUrl = `${origin}/farming?mod=${encodeURIComponent(modId)}`;
-
   let mod = null;
   if (/^\d{1,10}$/.test(modId)) {
     const resolved = await getGiantsMod(modId).catch((error) => {
@@ -65,6 +64,9 @@ export default async function (req: Request): Promise<Response> {
     if (resolved?.title && !/^(error|not found|mod fs25)/i.test(resolved.title.trim())) mod = resolved;
   }
 
+  const appUrl = mod
+    ? `${origin}${entityPath('fs-mod', entitySlug('fs-mod', modId, mod.title))}`
+    : `${origin}/farming`;
   const ogTitle = mod?.title || DEFAULT_TITLE;
   const pageTitle = mod?.title ? `${mod.title} — Mod Farming Simulator 25` : DEFAULT_TITLE;
   const description =
