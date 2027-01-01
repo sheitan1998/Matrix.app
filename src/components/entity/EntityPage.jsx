@@ -3,22 +3,12 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Loader2, SearchX } from 'lucide-react';
 import usePageSEO from '@/hooks/usePageSEO';
 import { SITE_URL } from '@/lib/seoRoutes';
+import BreadcrumbPills from '@/components/ui/BreadcrumbPills';
 
 const GLASS = 'rounded-2xl border border-purple-500/30 bg-[#0D0518]/80 backdrop-blur-md shadow-[0_0_24px_rgba(191,90,242,0.12)]';
 
 export function EntityBreadcrumb({ items }) {
-  return (
-    <nav aria-label="Fil d’Ariane" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-white/50">
-      {items.map((item, index) =>
-      <React.Fragment key={`${item.label}-${index}`}>
-          {index > 0 && <ChevronRight className="h-3 w-3" aria-hidden="true" />}
-          {item.to && index < items.length - 1 ?
-        <Link to={item.to} className="hover:text-white">{item.label}</Link> :
-        <span aria-current="page" className="truncate text-white/80">{item.label}</span>}
-        </React.Fragment>
-      )}
-    </nav>);
-
+  return <BreadcrumbPills items={items} />;
 }
 
 export function EntityGallery({ images = [], title }) {

@@ -111,6 +111,9 @@ export async function enrichMaps(maps) {
     const snapshot = await islandSnapshot(map.map_code);
     return { ...map, api_title: snapshot?.title || null, api_creator: snapshot?.creator_name || null,
       api_thumbnail: snapshot?.image_url || null, api_thumbnail_url: snapshot?.thumbnail_url || null,
+      gallery: [...new Set([...(map.gallery || []), map.image_url, map.thumbnail_url, snapshot?.image_url, snapshot?.thumbnail_url,
+        ...thumbnailVariants(snapshot?.image_url), ...(snapshot?.media_urls || []), ...extractMediaUrls(map)]
+        .filter(url => typeof url === 'string' && /^https:\/\//i.test(url)))].slice(0, 12),
       live_players: snapshot?.live_players ?? null,
       last_synced_at: snapshot?.last_synced_at || null, api_description: snapshot?.description || null,
       players_kind: 'peak_ccu_10_minutes' };

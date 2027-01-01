@@ -9,6 +9,7 @@ const themes=[
   ['weapons','Armes'],
   ['consumables','Consommables'],
   ['resources','Ressources'],
+  ['breeding','Élevage · Abreuvoirs'],
   ['monsters','Bestiaire'],
   ['sets','Panoplies'],
 ];

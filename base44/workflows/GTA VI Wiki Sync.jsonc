@@ -1,0 +1,47 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "gta6_wiki_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "warm_gta6": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gta6Sync",
+            "args": {
+              "action": "warm"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Synchroniser GTA VI",
+            "description": "Personnages, v\u00e9hicules, armes, lieux, missions, succ\u00e8s et wiki"
+          }
+        }
+      }
+    ]
+  },
+  "name": "GTA VI Wiki Sync",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 */6 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Toutes les 6 heures, rafra\u00eechit le cache des contenus GTA VI (GTA Wiki) ; un r\u00e9sultat vide ou en chute brutale est rejet\u00e9 et le dernier jeu valide reste servi."
+}

@@ -104,12 +104,17 @@ export function buildEntity(kind: EntityKind, input: {
   const seen = new Set<string>();
   const images = (input.images || [])
     .filter((url): url is string => typeof url === 'string' && /^https:\/\//i.test(url) && !seen.has(url) && !!seen.add(url))
-    .slice(0, 12)
+    .slice(0, 16)
     .map((url, index) => ({ url, alt: index === 0 ? title : `${title} — visuel ${index + 1}` }));
   const facts = (input.facts || [])
     .map(([label, value]) => ({ label, value: clean(value, 200) }))
     .filter(fact => fact.value);
   const tags = [...new Set((input.tags || []).map(tag => clean(tag, 40)).filter(Boolean))].slice(0, 20);
+  let description = clean(input.description, 8000);
+  if (description.length < 40 && facts.length >= 2) {
+    const summary = facts.slice(0, 6).map(fact => `${fact.label} : ${fact.value}`).join(' · ');
+    description = `${title}${input.category ? ` (${clean(input.category, 80)})` : ''} — ${summary}.${description ? ` ${description}` : ''}`.slice(0, 8000);
+  }
   const entity: Entity = {
     kind,
     id: clean(input.id, 200),
@@ -118,7 +123,7 @@ export function buildEntity(kind: EntityKind, input: {
     title,
     subtitle: clean(input.subtitle, 200),
     category: clean(input.category, 120),
-    description: clean(input.description, 8000),
+    description,
     images,
     facts,
     tags,
@@ -205,7 +210,9 @@ export function fortniteMapToEntity(map: any): Entity {
     description: map?.description || map?.api_description,
     images: [
       ...(map?.gallery || []), map?.image_url, map?.api_thumbnail, map?.thumbnail_url, map?.api_thumbnail_url,
-      map?.banner_url, ...(Array.isArray(map?.images) ? map.images : []), ...(Array.isArray(map?.screenshots) ? map.screenshots : []),
+      map?.banner_url, map?.bannerUrl, map?.cover_url, ...(map?.media_urls || []),
+      ...(Array.isArray(map?.images) ? map.images : []), ...(Array.isArray(map?.screenshots) ? map.screenshots : []),
+      ...(Array.isArray(map?.media) ? map.media.map((entry: any) => entry?.url || entry) : []),
     ],
     facts: [
       ['Code d’île', code], ['Créateur', creator], ['Catégorie', map?.category],

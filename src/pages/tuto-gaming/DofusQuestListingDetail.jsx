@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import DofusTopNav from '@/components/tuto-gaming/DofusTopNav';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import BreadcrumbPills from '@/components/ui/BreadcrumbPills';
 import { ALL_LISTED_QUESTS, CHILD_GROUP_PREFIX, QUEST_LISTING_BASE, SUCCESS_BASE, findListedQuest, isSuccessSlug, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
 import { QUEST_DETAILS } from '@/components/tuto-gaming/dofusQuestDetails';
 import { BEGINNER_QUESTS } from '@/components/tuto-gaming/dofusBeginnerQuests';
@@ -110,12 +110,7 @@ export default function DofusQuestListingDetail() {
   const prev = siblings[index - 1];
   const next = siblings[index + 1];
   return <main className="min-h-screen bg-background text-foreground px-4 pb-6"><DofusTopNav /><div className="max-w-4xl mx-auto pt-6">
-    <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground mb-5">
-      <Link to="/tuto-gaming" className="hover:underline">Tuto Gaming</Link><ChevronRight className="w-3 h-3" />
-      <Link to="/dofus" className="hover:underline">Dofus</Link><ChevronRight className="w-3 h-3" />
-      <Link to={QUEST_LISTING_BASE} className="hover:underline">Quêtes par succès</Link><ChevronRight className="w-3 h-3" />
-      <span>{quest.category}</span><ChevronRight className="w-3 h-3" /><span aria-current="page" className="text-foreground">{quest.title}</span>
-    </nav>
+    <BreadcrumbPills items={[{ label: 'Accueil', to: '/' }, { label: 'Tuto Gaming', to: '/tuto-gaming' }, { label: 'Dofus', to: '/dofus' }, { label: 'Quêtes par succès', to: QUEST_LISTING_BASE }, { label: quest.category }, { label: quest.title }]} />
     <h1 className="text-3xl font-bold mb-2 text-center uppercase">{quest.title}</h1>
     <p className="mb-3 text-center"><span data-quest-status={questCompleteness(quest.slug).status} className={`inline-block rounded-full border px-3 py-0.5 text-xs font-semibold ${questCompleteness(quest.slug).status === 'verified' ? 'border-emerald-500/40 text-emerald-300' : 'border-amber-500/40 text-amber-300'}`}>{questCompleteness(quest.slug).status === 'verified' ? 'Fiche vérifiée' : 'Fiche en cours de rédaction'}</span></p>
     <p className="text-sm text-muted-foreground mb-6 text-center">Section : {quest.sectionTitle} · Catégorie : {quest.category}{quest.group ? ` · ${quest.group}` : ''}{quest.note ? ` · ${quest.note}` : ''}</p>

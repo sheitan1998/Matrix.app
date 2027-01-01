@@ -14,6 +14,10 @@ const CATEGORY_SUPER_TYPES = {
   resources: [9],
 };
 
+// Les équipements d'élevage (abreuvoir, mangeoire…) sont répartis dans plusieurs types DofusDB
+// (Ressource de quête, Île de Frigost…) hors des super-types du catalogue : ils se retrouvent par leur nom.
+const BREEDING_NAME_PATTERN = '(Abreuvoir|Mangeoire|Baffeur|Foudroyeur|Caresseur|Dragofesse)';
+
 async function getItemTypes() {
   const cacheKey = 'item_types_complete_v3';
   const cached = rawGetCached(cacheKey, CACHE_TTL_TYPES);
@@ -596,15 +600,21 @@ export default async function(req) {
       const maxLevel = Number(body.maxLevel) || 0;
       const category = String(body.category || 'all');
       const requestedTypes = Array.isArray(body.typeIds) ? [...new Set(body.typeIds.map(Number).filter(id => Number.isInteger(id) && id > 0))].slice(0,30) : null;
-      const cacheKey = `search:v3:${lang}:${limit}:${skip}:${search}:${minLevel}:${maxLevel}:${category}:${requestedTypes?.join(',')||''}:${!!body.builder}`;
+      const cacheKey = `search:v4:${lang}:${limit}:${skip}:${search}:${minLevel}:${maxLevel}:${category}:${requestedTypes?.join(',')||''}:${!!body.builder}`;
       const cached = getCached(cacheKey);
       if (cached) return dataResponse(cached);
       try {
         const params = { '$limit': String(limit), '$skip': String(skip), '$sort[level]': '-1' };
-        if (search) { params[`name.${lang}[$regex]`] = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); params[`name.${lang}[$options]`] = 'i'; }
+        const breeding = category === 'breeding';
+        if (breeding) {
+          params[`name.${lang}[$regex]`] = search ? `(?=.*${search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})${BREEDING_NAME_PATTERN}` : BREEDING_NAME_PATTERN;
+          params[`name.${lang}[$options]`] = 'i';
+        } else if (search) { params[`name.${lang}[$regex]`] = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); params[`name.${lang}[$options]`] = 'i'; }
         if (minLevel > 0) params['level[$gte]'] = String(minLevel);
         if (maxLevel > 0) params['level[$lte]'] = String(maxLevel);
-        const typeIds = requestedTypes?.length ? requestedTypes : await getTypeIdsForCategory(category);
+        // Une recherche par nom sur « Tout » ne restreint plus les types : sinon les objets hors super-types listés restent invisibles.
+        const searchAcrossTypes = breeding || (search && category === 'all' && !requestedTypes?.length);
+        const typeIds = searchAcrossTypes ? null : requestedTypes?.length ? requestedTypes : await getTypeIdsForCategory(category);
         if (typeIds?.length) params['typeId[$in]'] = typeIds.map(String);
         // dofusdb.fr/api/v1/items returns 404; api.dofusdb.fr is the verified JSON API.
         const res = await fetch(`https://api.dofusdb.fr/items?${buildQuery(params)}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(4000) });

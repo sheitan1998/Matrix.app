@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import GameSeoBlock from "@/components/seo/GameSeoBlock";
-import { ArrowLeft, Gamepad2, BookOpen, Target, Map as MapIcon, Users, Zap } from "lucide-react";
+import BreadcrumbPills from "@/components/ui/BreadcrumbPills";
+import { GTA6_HUB_CATEGORIES, gta6CategoryPath } from "@/components/tuto-gaming/gta6/gta6Hub";
+import { Gamepad2, BookOpen, Target, Map as MapIcon, Users, Zap } from "lucide-react";
 import GTA6DetailModal from "@/components/tuto-gaming/GTA6DetailModal";
 import GTA6Catalog from "@/components/tuto-gaming/GTA6Catalog";
 import { getGta6TabItems, resolveGta6Selection } from "@/components/tuto-gaming/gta6/gta6Registry";
@@ -63,13 +65,10 @@ export default function GTA6() {
   return (
     <div className="min-h-screen" style={{ background: "hsl(var(--background))" }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-12">
-        <Link
-          to="/tuto-gaming"
-          className="inline-flex items-center gap-1.5 text-foreground/40 hover:text-foreground transition mb-6 tap-sm"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="text-xs font-bold">Retour au Hub</span>
-        </Link>
+        <BreadcrumbPills
+          className="mb-6"
+          items={[{ label: "Accueil", to: "/" }, { label: "Tuto Gaming", to: "/tuto-gaming" }, { label: "GTA VI" }]}
+        />
 
         {/* Hero */}
         <div
@@ -215,6 +214,23 @@ export default function GTA6() {
               })}
             </div>
 
+            <div>
+              <h2 className="text-lg font-black text-foreground mb-3">Explorer GTA VI</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {GTA6_HUB_CATEGORIES.map((category) => (
+                  <Link
+                    key={category.key}
+                    to={gta6CategoryPath(category.key)}
+                    className="rounded-xl p-4 transition hover:-translate-y-0.5"
+                    style={{ background: "hsl(var(--card))", border: `1px solid ${category.color}55`, boxShadow: `0 0 12px ${category.color}18` }}
+                  >
+                    <p className="text-sm font-black" style={{ color: category.color }}>{category.label}</p>
+                    <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">{category.intro}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {GTA6_INFO.map((info) => (
                 <div
@@ -236,6 +252,12 @@ export default function GTA6() {
           <div className="space-y-4">
             <h2 className="text-lg font-black text-foreground">{catalog.title}</h2>
             <p className="text-sm text-muted-foreground mb-2">{catalog.intro}</p>
+            <Link
+              to={gta6CategoryPath(tab === "lieux" ? "carte" : tab)}
+              className="inline-flex rounded-full border border-purple-500/40 px-3 py-1.5 text-xs font-bold text-purple-300 hover:text-white"
+            >
+              Ouvrir la page dédiée : {catalog.title}
+            </Link>
             <GTA6Catalog key={tab} items={items} onSelect={setSelected} label={catalog.title} />
           </div>
         )}
@@ -246,8 +268,11 @@ export default function GTA6() {
             <div>
               <h2 className="text-lg font-black text-foreground mb-1">Base de Connaissances</h2>
               <p className="text-sm text-muted-foreground">
-                Le wiki sera enrichi dès la sortie du jeu. Découvrez les sections en préparation :
+                Le wiki est alimenté automatiquement (GTA Wiki) et par les fiches du hub.
               </p>
+              <Link to="/gta-6/wiki" className="mt-3 inline-flex rounded-full border border-purple-500/40 px-3 py-1.5 text-xs font-bold text-purple-300 hover:text-white">
+                Ouvrir le wiki GTA VI
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -9,6 +9,7 @@ import { MONDIALES_QUEST_DETAILS } from './dofusMondialesQuests.js';
 import { ELIOCALYPSE_QUEST_DETAILS } from './dofusEliocalypseQuests.js';
 import { GENERATED_QUEST_DETAILS } from './dofusGeneratedQuests.js';
 import { ZONES_QUEST_DETAILS } from './dofusZonesQuests.js';
+import { LEGACY_QUEST_DETAILS } from './dofusLegacyQuests.js';
 
 // Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
 const q = (slug) => (title) => `[${title}](/dofus/quetes/${slug})`;
@@ -499,5 +500,10 @@ Object.assign(BEGINNER_QUESTS, FRIGOST_DETAILS, FRIGOST_QUEST_DETAILS, BRAKMAR_Q
 
 // Fiches générées depuis DofusDB : ne remplacent jamais une fiche rédigée à la main.
 for (const [slug, details] of Object.entries(GENERATED_QUEST_DETAILS)) {
+  if (!BEGINNER_QUESTS[slug]) BEGINNER_QUESTS[slug] = details;
+}
+
+// Pages de regroupement et anciennes quêtes retirées du jeu (exceptions documentées).
+for (const [slug, details] of Object.entries(LEGACY_QUEST_DETAILS)) {
   if (!BEGINNER_QUESTS[slug]) BEGINNER_QUESTS[slug] = details;
 }

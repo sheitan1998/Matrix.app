@@ -2,7 +2,8 @@ import React from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { snapshotQueryOptions, writeSnapshot } from "@/lib/persistentSnapshot";
-import { ChevronRight, Loader2, PackageSearch, RotateCcw } from "lucide-react";
+import { Loader2, PackageSearch, RotateCcw } from "lucide-react";
+import BreadcrumbPills from "@/components/ui/BreadcrumbPills";
 import { base44 } from "@/api/base44Client";
 import usePageSEO from "@/hooks/usePageSEO";
 import useNotFoundMeta from "@/hooks/useNotFoundMeta";
@@ -133,15 +134,15 @@ export default function DofusItemDetail() {
   return (
     <main className="min-h-screen bg-background text-foreground px-4 py-6">
       <div className="max-w-5xl mx-auto">
-        <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground mb-5">
-          <Link to="/" className="hover:underline">Accueil</Link>
-          <ChevronRight className="w-3 h-3" />
-          <Link to="/dofus" className="hover:underline">Dofus</Link>
-          <ChevronRight className="w-3 h-3" />
-          <span>{item.type || "Objets"}</span>
-          <ChevronRight className="w-3 h-3" />
-          <span aria-current="page" className="text-foreground">{item.name}</span>
-        </nav>
+        <BreadcrumbPills
+          items={[
+            { label: "Accueil", to: "/" },
+            { label: "Tuto Gaming", to: "/tuto-gaming" },
+            { label: "Dofus", to: "/dofus" },
+            { label: item.type || "Objets", to: "/dofus?tab=catalogue" },
+            { label: item.name },
+          ]}
+        />
 
         <header className="flex flex-col sm:flex-row gap-5 mb-6">
           <CatalogueImage
