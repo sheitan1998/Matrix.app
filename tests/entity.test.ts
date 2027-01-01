@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { entityIdFromSlug, entityPath, entitySlug, normalizeMapCode, officialModHubUrl } from '../base44/shared/entity.ts';
+import { farmingModToEntity, fortniteMapToEntity, rocketLeagueItemToEntity, entityIdFromSlug, entityPath, entitySlug, normalizeMapCode, officialModHubUrl } from '../base44/shared/entity.ts';
 import { createEntityCache, EntityNotFoundError } from '../base44/shared/entityCache.ts';
 
 test('slugs round-trip to source ids and paths', () => {
@@ -57,4 +57,17 @@ test('entity cache retries transient errors and negative-caches 404', async () =
   await assert.rejects(cache.read('m', missing), EntityNotFoundError);
   await assert.rejects(cache.read('m', missing), EntityNotFoundError);
   assert.equal(lookups, 1);
+});
+
+test('fiches pauvres : noindex ; fiches riches : indexables avec chemin canonique', () => {
+  const thin = farmingModToEntity({ id: '7', title: 'X' });
+  assert.equal(thin.indexable, false);
+  assert.equal(thin.path, '/farming-simulator/mods/7-x');
+
+  const rich = farmingModToEntity({ id: '8', title: 'Tracteur', author: 'Bob', category: 'Tracteurs', version: '1.0', img: 'https://cdn.giants-software.com/a.jpg', description: 'Un tracteur complet. '.repeat(10) });
+  assert.equal(rich.indexable, true);
+  assert.equal(rich.external.url, 'https://www.farming-simulator.com/mod.php?mod_id=8&title=fs2025');
+
+  assert.equal(fortniteMapToEntity({ map_code: 'bad', title: 'x' }).indexable, false);
+  assert.equal(rocketLeagueItemToEntity({ id: 'octane', name: 'Octane' }).indexable, false);
 });

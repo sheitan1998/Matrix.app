@@ -7,8 +7,7 @@ import FortniteMapCard from "@/components/tuto-gaming/FortniteMapCard";
 import FeaturedMaps from "@/components/fortnite/FeaturedMaps";
 import ApiFeaturedMaps from "@/components/fortnite/ApiFeaturedMaps";
 import SubmitMapModal from "@/components/tuto-gaming/SubmitMapModal";
-import { FORTNITE_BANNER, MAP_CATEGORIES } from "@/components/tuto-gaming/fortniteMapsData";
-import { useTutoGamingAssets, getAssetUrl } from "@/hooks/useTutoGamingAssets";
+import { MAP_CATEGORIES } from "@/components/tuto-gaming/fortniteMapsData";
 import usePageSEO from "@/hooks/usePageSEO";
 import useFortniteMaps from "@/components/fortnite/useFortniteMaps";
 import { fortniteMapPath } from "@/lib/fortniteRoutes";
@@ -23,7 +22,7 @@ export default function FortniteMaps() {
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const { maps: filteredMaps, total, loading, error, hasMore, loadingMore, loadMore, refresh: fetchMaps } = useFortniteMaps(search, activeCategory);
+  const { maps: filteredMaps, loading, error, hasMore, loadingMore, loadMore, refresh: fetchMaps } = useFortniteMaps(search, activeCategory);
   const [showSubmit, setShowSubmit] = useState(false);
   const [editMap, setEditMap] = useState(null);
   const [user, setUser] = useState(null);
@@ -33,8 +32,6 @@ export default function FortniteMaps() {
     show_cosmetics: true,
     show_player_stats: true
   });
-  const { assets } = useTutoGamingAssets();
-  const fortniteBanner = getAssetUrl(assets, "fortnite_banner", FORTNITE_BANNER);
 
   useEffect(() => {
     base44.functions.

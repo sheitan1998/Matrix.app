@@ -1,6 +1,6 @@
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
 import { createEntityCache, entityErrorResponse, entityResponse, EntityNotFoundError } from "../../shared/entityCache.ts";
-import { entityIdFromSlug, entityPath, entitySlug, rocketLeagueItemToEntity } from "../../shared/entity.ts";
+import { entityIdFromSlug, entityPath, entitySlug, rocketLeagueItemToEntity, slugify } from "../../shared/entity.ts";
 import { rateLimitByIp } from "../../shared/security.ts";
 import {
   COMMUNITY_CATALOG_URL,
@@ -135,15 +135,19 @@ async function catalogResponse(body) {
 const entityCache = createEntityCache({ maxEntries: 1000 });
 const baseItemId = id => String(id || '').replace(/:paint-.*$/i, '');
 
-async function itemEntity(id) {
+async function itemEntity(id, nameSlug = '') {
   const { result } = await loadCatalogResult();
   const wanted = baseItemId(id);
-  const item = result.items.find(entry => entry.id === id) || result.items.find(entry => baseItemId(entry.id) === wanted);
+  const item = result.items.find(entry => entry.id === id) || result.items.find(entry => baseItemId(entry.id) === wanted)
+    // Les ids de la boutique du jour (itemshop.gg) peuvent différer du catalogue : repli sur le nom.
+    || (nameSlug ? result.items.find(entry => slugify(entry.name) === nameSlug) : undefined);
   if (!item) throw new EntityNotFoundError('Item introuvable.');
   const similar = result.items.filter(entry => entry.id !== item.id && baseItemId(entry.id) !== wanted
     && entry.type === item.type && entry.rarity === item.rarity);
   return rocketLeagueItemToEntity(item, similar);
 }
+
+const nameSlugOf = slug => { const value = String(slug ?? ''); return value.includes('--') ? value.slice(0, value.indexOf('--')) : ''; };
 
 async function getEntity(req, body) {
   if (!rateLimitByIp(req, 'rocketLeagueEntity', 120, 60_000)) {
@@ -152,7 +156,7 @@ async function getEntity(req, body) {
   try {
     const id = entityIdFromSlug('rl-item', body.slug ?? body.id);
     if (!id) throw new EntityNotFoundError('Item introuvable.');
-    const { value, state } = await entityCache.read(`rl-item:${id}`, () => itemEntity(id));
+    const { value, state } = await entityCache.read(`rl-item:${id}`, () => itemEntity(id, nameSlugOf(body.slug)));
     return entityResponse(value, state);
   } catch (error) {
     return entityErrorResponse(error);
