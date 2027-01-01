@@ -71,7 +71,7 @@ export function EntityState({ loading, error, backTo, backLabel }) {
 }
 
 /** Template commun : SEO/OpenGraph, fil d’Ariane, galerie, faits, description, liens connexes, sortie externe. */
-export default function EntityPage({ entity, breadcrumb, seoTitle, schemaType = 'Thing', actions, children, related: relatedTitle = 'À découvrir aussi' }) {
+export default function EntityPage({ entity, breadcrumb, seoTitle, schemaType = 'Thing', actions, topSlot, children, related: relatedTitle = 'À découvrir aussi' }) {
   const hasExternal = Boolean(entity?.external?.url);
   const description = entity?.description || entity?.subtitle || '';
   usePageSEO({
@@ -115,11 +115,13 @@ export default function EntityPage({ entity, breadcrumb, seoTitle, schemaType = 
           {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
         </header>
       </div>
+      {topSlot}
       <section className={`${GLASS} mt-6 p-5`} aria-labelledby="entity-description">
         <h2 id="entity-description" className="mb-2 text-lg font-black">Description</h2>
         {entity.description ?
         <p className="whitespace-pre-line text-sm leading-relaxed text-white/80">{entity.description}</p> :
         <p className="text-sm text-white/40">Aucune description fournie par la source.</p>}
+        {entity.extra?.descriptionSource === 'generated' && <p className="mt-2 text-[11px] text-white/40">Aucune description officielle disponible : résumé généré à partir des données de l’île.</p>}
       </section>
       {children}
       {entity.related.length > 0 &&

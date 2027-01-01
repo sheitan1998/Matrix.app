@@ -1,0 +1,19 @@
+{
+  "name": "FortniteMapPeak",
+  "type": "object",
+  "properties": {
+    "map_code": { "type": "string", "description": "Code de la map (XXXX-XXXX-XXXX)" },
+    "peak_all_time": { "type": "number", "default": 0, "description": "Pic historique observé depuis le début du suivi (ne fait que croître)" },
+    "peak_all_time_at": { "type": "string", "format": "date-time", "description": "Date du pic historique" },
+    "tracking_since": { "type": "string", "format": "date-time", "description": "Début du suivi de cette map" },
+    "last_seen_at": { "type": "string", "format": "date-time", "description": "Dernière consultation de la fiche (sert à choisir les maps suivies)" },
+    "last_sampled_at": { "type": "string", "format": "date-time", "description": "Dernier relevé CCU enregistré" }
+  },
+  "required": ["map_code"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {},
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

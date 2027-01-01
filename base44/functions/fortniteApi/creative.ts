@@ -1,5 +1,5 @@
 import { cached } from './cache.ts';
-import { describeMap, extractMediaUrls, summarizeMetrics, thumbnailVariants } from './media.ts';
+import { buildMapStats, describeMap, extractMediaUrls, resolveDescription, summarizeHourly, summarizeMetrics, thumbnailVariants } from './media.ts';
 
 const TTL = 15 * 60 * 1000;
 const EPIC = 'https://api.fortnite.com/ecosystem/v1';
@@ -128,15 +128,29 @@ async function imageExists(url) {
 async function islandMetrics(code) {
   return await cached(`metrics:${code}`, TTL, async () => summarizeMetrics(await json(`${EPIC}/islands/${code}/metrics/day`))).catch(() => ({}));
 }
+async function islandHourly(code) {
+  return await cached(`hourly:${code}`, 5 * 60 * 1000, async () => summarizeHourly(await json(`${EPIC}/islands/${code}/metrics/hour`))).catch(() => summarizeHourly(null));
+}
 
-/** Fiche complète : visuels vérifiés côté serveur (jamais d'URL morte), métriques et description exploitable. */
-export async function islandDetails(code, base = null) {
+/** Relevé CCU léger pour la collecte périodique : une seule requête par île (série horaire Epic). */
+export async function islandCcuSample(code) {
+  const hourly = await islandHourly(code);
+  return hourly.latestCcu != null ? { code, ccu: hourly.latestCcu, peak24h: hourly.peak24h, at: hourly.latestAt } : null;
+}
+
+/**
+ * Fiche complète : visuels vérifiés côté serveur (jamais d'URL morte), métriques, stats et description réelle.
+ * `options.fetchDescription(code)` : source officielle optionnelle (service Liens Epic) ; `options.history` : relevés stockés.
+ */
+export async function islandDetails(code, base = null, options = {}) {
   const snapshot = await islandSnapshot(code);
   if (!snapshot && !base) return null;
   const filled = Object.fromEntries(Object.entries(base || {}).filter(([, value]) => value != null && value !== '' && !(Array.isArray(value) && !value.length)));
   const map = { ...(snapshot || {}), ...filled };
-  const [metrics, verified] = await Promise.all([
+  const [metrics, hourly, official, verified] = await Promise.all([
     islandMetrics(code),
+    islandHourly(code),
+    snapshot?.description ? Promise.resolve(snapshot.description) : Promise.resolve(options.fetchDescription?.(code)).catch(() => null),
     (async () => {
       const candidates = [...new Set([
         ...thumbnailVariants(snapshot?.image_url), ...thumbnailVariants(snapshot?.thumbnail_url),
@@ -146,15 +160,19 @@ export async function islandDetails(code, base = null) {
       return checks.filter(Boolean);
     })(),
   ]);
-  const description = String(map.description || map.api_description || '').trim();
+  const { description, source } = resolveDescription(
+    { api: official, stored: base?.description },
+    () => describeMap({ ...map, metrics }),
+  );
   return {
     ...map,
     gallery: verified,
     image_url: verified[0] || map.image_url || null,
     metrics,
+    stats: buildMapStats({ live: snapshot?.live_players ?? null, metrics, hourly, history: options.history }),
     views: map.views ?? metrics.plays ?? null,
     votes: map.votes ?? map.likes ?? metrics.favorites ?? null,
-    description: description || describeMap({ ...map, metrics }),
-    description_source: description ? 'api' : 'generated',
+    description,
+    description_source: source,
   };
 }

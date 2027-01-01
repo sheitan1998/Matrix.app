@@ -1,0 +1,17 @@
+{
+  "name": "FortniteMapSnapshot",
+  "type": "object",
+  "properties": {
+    "map_code": { "type": "string", "description": "Code de la map (XXXX-XXXX-XXXX)" },
+    "ccu": { "type": "number", "description": "Joueurs simultanés relevés (dernier relevé horaire Epic)" },
+    "peak_24h": { "type": "number", "description": "Pic sur 24 h connu au moment du relevé" },
+    "taken_at": { "type": "string", "format": "date-time", "description": "Horodatage du relevé source" }
+  },
+  "required": ["map_code", "ccu", "taken_at"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {},
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
