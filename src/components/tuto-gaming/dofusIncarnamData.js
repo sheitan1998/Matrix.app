@@ -1,10 +1,8 @@
 // Donnees structurees des succes et quetes d'Incarnam (releve de travail du 2026-12-03, source non officielle).
-// Les textes sont reformules ; les URL sources sont conservees en attribution. Inconnu => null ou "À vérifier".
+// Les textes sont reformules. Inconnu => null ou "À vérifier".
 import { questSlug } from './dofusQuestListing.js';
 
 export const INCARNAM_VERIFIED_AT = '2026-12-03';
-export const INCARNAM_SOURCE_BASE = 'https://www.dofuspourlesnoobs.com/';
-export const INCARNAM_SOURCE_LISTING = 'https://www.dofuspourlesnoobs.com/classeacutees-par-succegraves.html';
 export const NO_PREREQ = 'Aucun prérequis';
 export const TO_CHECK = 'Non précisé';
 
@@ -523,7 +521,7 @@ export function buildQuestExtra(q) {
     notes: q.notes || [],
     toVerify: q.toVerify || [],
     status,
-    sourceUrl: `${INCARNAM_SOURCE_BASE}${q.source}`, verifiedAt: INCARNAM_VERIFIED_AT,
+    verifiedAt: INCARNAM_VERIFIED_AT,
   };
 }
 
@@ -557,7 +555,7 @@ export function buildSuccessExtra(s) {
     rewards: rewardsLines(s.rewards), globalNeeds: s.globalNeeds,
     toVerify: s.toVerify,
     status: s.toVerify.length ? 'partielle' : 'complète',
-    sourceUrl: `${INCARNAM_SOURCE_BASE}${s.source}`, listingUrl: INCARNAM_SOURCE_LISTING, verifiedAt: INCARNAM_VERIFIED_AT,
+    verifiedAt: INCARNAM_VERIFIED_AT,
     notes: [],
   };
 }
