@@ -39,6 +39,6 @@
   <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-cosmetics-3.xml</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-cosmetics-4.xml</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/sitemap-rocket-league-items-1.xml</loc></sitemap>
-  <sitemap><loc>https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-map&amp;page=1</loc></sitemap>
+  <sitemap><loc>https://matrix-hub.app/sitemap-fortnite-maps-1.xml</loc></sitemap>
   <sitemap><loc>https://matrix-hub.app/functions/sitemapDynamic</loc></sitemap>
 </sitemapindex>

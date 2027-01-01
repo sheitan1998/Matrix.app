@@ -13,9 +13,9 @@ test('sitemap.xml : uniquement des URLs https://matrix-hub.app, sans index imbri
   for (const loc of ['/sitemap-dofus-pages.xml', '/sitemap-dofus-pages-2.xml', '/sitemap-gta6.xml']) assert.ok(locs.includes(SITE + loc), loc);
   assert.equal(new Set(locs).size, locs.length, 'doublon dans l\'index');
   assert.ok(!locs.includes(`${SITE}/functions/sitemapGta6`), 'GTA VI est servi par le sitemap statique');
-  assert.ok(locs.some((loc) => loc.includes('sitemapEntities?kind=fortnite-map&page=')), 'fortnite-map');
+  assert.ok(!locs.some((loc) => loc.includes('sitemapEntities')), 'sitemapEntities est remplace par des fichiers statiques');
   // Farming Simulator, Fortnite cosmetiques et Rocket League : fichiers statiques (pas de query string).
-  for (const prefix of ['sitemap-fs-mods', 'sitemap-fortnite-cosmetics', 'sitemap-rocket-league-items']) {
+  for (const prefix of ['sitemap-fs-mods', 'sitemap-fortnite-cosmetics', 'sitemap-rocket-league-items', 'sitemap-fortnite-maps']) {
     const files = locs.filter((loc) => loc.startsWith(`${SITE}/${prefix}-`));
     assert.ok(files.length > 0, prefix);
     for (const loc of files) assert.ok(read(loc.slice(SITE.length + 1)).includes('<urlset'), loc);
