@@ -12,13 +12,13 @@ export function extractGiantsImages(html, modId, kind = 'all') {
   return [...images];
 }
 
-export function farmingDownloadEndpoint(req) {
+function farmingProxyOrigin(req) {
   const origin = req.headers.get('X-Base44-App-Url') || 'https://matrix-hub.base44.app';
-  return new URL('/functions/fs25Download', origin).href;
+  return new URL('/', origin).href;
 }
 
 export function farmingPublicMod(req, mod) {
-  const endpoint = farmingDownloadEndpoint(req);
+  const endpoint = farmingProxyOrigin(req);
   const imageUrl = value => {
     if (!value) return null;
     const url = new URL('/functions/proxyImage', endpoint);
@@ -32,6 +32,5 @@ export function farmingPublicMod(req, mod) {
     img: imageUrl(mod.img),
     hdImg: imageUrl(mod.hdImg),
     images: (mod.images || []).map(imageUrl),
-    downloadEndpoint: endpoint,
   };
 }

@@ -47,28 +47,3 @@ export async function getGiantsMod(modId){
   setCached(id,mod);
   return mod;
 }
-
-// Resolve metadata only. Do not fetch or probe the ZIP before a native download.
-export async function resolveGiantsDownload(modId, knownUrl){
-  const id=String(modId);
-  if(!/^\d{1,10}$/.test(id))throw new Error('Identifiant du mod invalide.');
-  const downloadUrl=knownUrl||(await getGiantsMod(id)).downloadUrl;
-  if(!downloadUrl)throw new Error('GIANTS ne propose pas de ZIP PC pour ce mod.');
-  const url=allowedGiantsUrl(downloadUrl);
-  if(!/\/FS25_[^/]+\.zip$/i.test(url.pathname)||!url.pathname.includes(`/storage/${id.padStart(8,'0')}/`))throw new Error('Archive FS25 non correspondante.');
-  return{filename:decodeURIComponent(url.pathname.split('/').pop()).replace(/[^a-zA-Z0-9_.-]/g,'_'),url:url.href,size:null};
-}
-
-export async function probeGiantsDownload(modId){
-  const file=await resolveGiantsDownload(modId);
-  const response=await fetchGiants(file.url,{range:'bytes=0-3'});
-  if(!response.ok||!response.body){await response.body?.cancel();throw new Error(`Archive indisponible (${response.status}).`);}
-  const size=Number(response.headers.get('content-range')?.split('/').pop()||response.headers.get('content-length'))||null;
-  const reader=response.body.getReader();
-  const bytes=[];
-  while(bytes.length<4){const {done,value}=await reader.read();if(done)break;bytes.push(...value.subarray(0,4-bytes.length));}
-  await reader.cancel();
-  if(bytes[0]!==80||bytes[1]!==75||!((bytes[2]===3&&bytes[3]===4)||(bytes[2]===5&&bytes[3]===6)))throw new Error('La source ne renvoie pas une archive ZIP valide.');
-  if(size&&size>MAX_GIANTS_ZIP_BYTES)throw new Error('Ce ZIP dépasse la limite de téléchargement de 2 Gio.');
-  return{...file,size};
-}

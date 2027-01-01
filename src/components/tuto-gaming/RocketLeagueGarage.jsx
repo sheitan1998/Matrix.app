@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImageDown, RefreshCw, RotateCcw, Save, Share2, Trash2 } from 'lucide-react';
 import RocketLeagueShopCard from '@/components/tuto-gaming/RocketLeagueShopCard';
-import RocketLeagueShopItemModal from '@/components/tuto-gaming/RocketLeagueShopItemModal';
+import { useNavigate } from 'react-router-dom';
+import { rocketLeagueItemPath } from '@/lib/entityRoutes';
 import RocketLeaguePaintSwatches, { ROCKET_PAINTS } from '@/components/tuto-gaming/RocketLeaguePaintSwatches';
 import useRocketLeagueCatalog from './useRocketLeagueCatalog';
 import { captureRocketLeaguePreview } from '@/components/tuto-gaming/rocketLeaguePreviewCapture';
@@ -60,7 +61,8 @@ export default function RocketLeagueGarage({ requestedPreset = '', onPresetUrlEr
   const [storageError, setStorageError] = useState(false);
   const [configId, setConfigId] = useState('');
   const [downloadingImage, setDownloadingImage] = useState(false);
-  const [detailItem, setDetailItem] = useState(null);
+  const navigate = useNavigate();
+  const openItem = item => navigate(rocketLeagueItemPath(item));
   const [paintId, setPaintId] = useState('default');
   const { data: catalog, loading, error, retry } = useRocketLeagueCatalog();
 
@@ -188,7 +190,7 @@ export default function RocketLeagueGarage({ requestedPreset = '', onPresetUrlEr
                           item={item}
                           onSelect={id => choose(key, id)}
                           selected={selection[key] === item.id}
-                          onOpen={setDetailItem}
+                          onOpen={openItem}
                         />
                       </div>
                     ))}
@@ -290,7 +292,6 @@ export default function RocketLeagueGarage({ requestedPreset = '', onPresetUrlEr
         </aside>
       </div>
 
-      {detailItem && <RocketLeagueShopItemModal item={detailItem} onClose={() => setDetailItem(null)} />}
     </section>
   );
 }

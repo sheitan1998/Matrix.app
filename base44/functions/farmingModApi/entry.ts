@@ -2,14 +2,29 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { createApiCache, dataResponse } from '../../shared/apiCache.ts';
 import { FARMING_CATALOG_CATEGORIES } from '../../shared/farmingCategories.ts';
 import { getFarmingCatalogPage } from '../../shared/farmingCatalogSource.ts';
-import { getGiantsMod, resolveGiantsDownload } from '../../shared/giantsMedia.ts';
-import { farmingDownloadEndpoint, farmingPublicMod } from '../../shared/farmingDelivery.ts';
+import { getGiantsMod } from '../../shared/giantsMedia.ts';
+import { farmingPublicMod } from '../../shared/farmingDelivery.ts';
+import { createEntityCache, entityErrorResponse, entityResponse, EntityNotFoundError } from '../../shared/entityCache.ts';
+import { entityIdFromSlug, entityPath, entitySlug, farmingModToEntity } from '../../shared/entity.ts';
 import { rateLimitByIp, sanitizeText } from '../../shared/security.ts';
 
 
 const CACHE_TTL = 60 * 60 * 1000;
 const { getCached: rawGetCached, setCached } = createApiCache(100);
 const getCached = (key: string) => rawGetCached(key, CACHE_TTL);
+
+const entityCache = createEntityCache();
+
+async function getModEntity(req: Request, slug: unknown) {
+  const id = entityIdFromSlug('fs-mod', slug);
+  if (!id) throw new EntityNotFoundError('Identifiant du mod invalide.');
+  return entityCache.read(`fs-mod:${id}`, async () => {
+    const mod = await getGiantsMod(id).catch(error => { throw /\b404\b|introuvable|not found/i.test(String(error?.message)) ? new EntityNotFoundError('Mod introuvable.') : error; });
+    if (!mod?.title) throw new EntityNotFoundError('Mod introuvable.');
+    const related = await getFarmingCatalogPage({ category: FARMING_CATALOG_CATEGORIES.find(item => item.label === mod.category)?.id || 'all' }).then(page => page.items).catch(() => []);
+    return farmingModToEntity(farmingPublicMod(req, mod), related.map(item => farmingPublicMod(req, item)));
+  });
+}
 
 async function getCatalog(req) {
   const page = await getFarmingCatalogPage();
@@ -85,14 +100,30 @@ export default async function(req: Request) {
       }
       case 'getModDetails':
         return dataResponse(farmingPublicMod(req, await getGiantsMod(body.modId)));
+      case 'getSitemapEntries': {
+        const first = (Math.max(1, Math.floor(Number(body.page) || 1)) - 1) * 20 + 1;
+        const seen = new Set<string>();
+        const urls: { path: string; priority: number }[] = [];
+        for (let offset = 0; offset < 20; offset += 5) {
+          const pages = await Promise.all([0, 1, 2, 3, 4].map(index => getFarmingCatalogPage({ page: first + offset + index }).catch(() => ({ items: [] }))));
+          for (const mod of pages.flatMap(page => page.items || [])) {
+            if (!mod?.id || !mod?.title || seen.has(String(mod.id))) continue;
+            seen.add(String(mod.id));
+            urls.push({ path: entityPath('fs-mod', entitySlug('fs-mod', mod.id, mod.title)), priority: 0.6 });
+          }
+          if (!pages.some(page => (page.items || []).length)) break;
+        }
+        return Response.json({ urls }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+      }
+      case 'getEntity': {
+        if (!rateLimitByIp(req, 'farmingEntity', 120, 60_000)) return entityErrorResponse(Object.assign(new Error('Trop de requêtes.'), { status: 429 }));
+        try {
+          const { value, state } = await getModEntity(req, body.slug ?? body.modId);
+          return entityResponse(value, state);
+        } catch (error) { return entityErrorResponse(error); }
+      }
       case 'translateDescription':
         return translateDescription(req, body.description);
-      case 'prepareDownload': {
-        const modId = String(body.modId || '');
-        if (!/^\d{1,10}$/.test(modId)) return Response.json({ error: 'Identifiant du mod invalide.' }, { status: 400 });
-        const file = await resolveGiantsDownload(modId);
-        return dataResponse({ ...file, downloadUrl: file.url, downloadEndpoint: farmingDownloadEndpoint(req), modId, source: 'GIANTS ModHub' }, 300);
-      }
       default:
         return Response.json({ error: 'Action inconnue.' }, { status: 400 });
     }

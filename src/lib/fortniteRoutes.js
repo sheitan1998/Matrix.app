@@ -7,11 +7,11 @@ export function normalizeFortniteMapCode(value) {
 
 export function fortniteMapPath(map) {
   const code = normalizeFortniteMapCode(map?.map_code);
-  return code ? `/fortnite-maps/${encodeURIComponent(code)}` : "/fortnite-maps";
+  return code ? `/tuto-gaming/fortnite/maps/${encodeURIComponent(code)}` : "/fortnite-maps";
 }
 
 export function fortniteCosmeticPath(item) {
   const rawId = typeof item?.id === "string" ? item.id.trim() : "";
   const id = typeof rawId.toWellFormed === "function" ? rawId.toWellFormed() : rawId;
-  return id ? `/fortnite-cosmetics/${encodeURIComponent(id)}` : "/fortnite-cosmetics";
+  return id ? `/tuto-gaming/fortnite/cosmetiques/${encodeURIComponent(id)}` : "/fortnite-cosmetics";
 }

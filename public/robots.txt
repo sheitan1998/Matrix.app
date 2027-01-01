@@ -60,6 +60,8 @@ Allow: /functions/sitemapDynamic$
 Allow: /functions/sitemapDynamic?*
 Allow: /functions/sitemapGames
 Allow: /functions/sitemapGames?page=*
+Allow: /functions/sitemapEntities
+Allow: /functions/sitemapEntities?*
 Allow: /functions/sitemapDofusItems
 Allow: /functions/sitemapDofusItems?page=*
 

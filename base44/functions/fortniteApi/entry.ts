@@ -2,7 +2,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getCatalogPage, getCatalog, clearCatalogCache } from './catalog.ts';
 import { creativePage, enrichMaps, islandSnapshot } from './creative.ts';
 import { cached } from './cache.ts';
+import { waitUntil } from 'base44:runtime';
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
+import { createEntityCache, entityErrorResponse, entityResponse, EntityNotFoundError } from "../../shared/entityCache.ts";
+import { entityPath, entitySlug, fortniteCosmeticToEntity, fortniteMapToEntity, normalizeMapCode } from "../../shared/entity.ts";
+import { rateLimitByIp } from "../../shared/security.ts";
 
 // ─── In-memory cache (shared module, fn: prefix) ───
 const { getCached: rawGetCached, setCached: rawSetCached, purgeAll: rawPurgeAll } = createApiCache(120);
@@ -74,6 +78,49 @@ async function getPlayerStats(pseudo, apiKey) {
 
 // Public catalogues and Creative discovery use shared stale-while-revalidate caches.
 
+// ─── Fiches dédiées (cosmétiques / maps) : cache SWR + coalescing + retry ───
+const entityCache = createEntityCache({ maxEntries: 2000 });
+
+async function cosmeticEntity(id) {
+  const catalog = await getCatalog('cosmetics');
+  const item = catalog.items.find(entry => entry.id === id);
+  if (!item) throw new EntityNotFoundError('Cosmétique introuvable.');
+  const setName = item.set_name || item.series;
+  const siblings = setName ? catalog.items.filter(entry => (entry.set_name || entry.series) === setName) : [];
+  return fortniteCosmeticToEntity(item, siblings);
+}
+
+async function mapEntity(base44, code) {
+  const stored = await base44.entities.FortniteMap.filter({ map_code: code }, { limit: 1 }).catch(() => null);
+  const record = stored?.items?.[0];
+  const map = record ? (await enrichMaps([record]))[0] : await islandSnapshot(code);
+  if (!map) throw new EntityNotFoundError('Map introuvable.');
+  return fortniteMapToEntity(map);
+}
+
+async function getEntity(req, base44, body) {
+  if (!rateLimitByIp(req, 'fortniteEntity', 120, 60_000)) {
+    return entityErrorResponse(Object.assign(new Error('Trop de requêtes.'), { status: 429 }));
+  }
+  try {
+    if (body.kind === 'map') {
+      const code = normalizeMapCode(body.code);
+      if (!code) throw new EntityNotFoundError('Code de map invalide.');
+      const { value, state } = await entityCache.read(`map:${code}`, () => mapEntity(base44, code), { ttlMs: 900_000, staleMs: 86_400_000, waitUntil: promise => waitUntil(promise.catch(() => {})) });
+      return entityResponse(value, state, { sMaxAge: 900 });
+    }
+    if (body.kind === 'cosmetic') {
+      const id = String(body.id || '').trim().slice(0, 200);
+      if (!id) throw new EntityNotFoundError('Identifiant requis.');
+      const { value, state } = await entityCache.read(`cosmetic:${id}`, () => cosmeticEntity(id), { ttlMs: 3_600_000, staleMs: 86_400_000, waitUntil: promise => waitUntil(promise.catch(() => {})) });
+      return entityResponse(value, state);
+    }
+    throw new EntityNotFoundError('Type de fiche inconnu.');
+  } catch (error) {
+    return entityErrorResponse(error);
+  }
+}
+
 // ─── Main handler ───
 export default async function(req) {
   try {
@@ -97,6 +144,20 @@ export default async function(req) {
       ]);
       const items = await enrichMaps(page.items || []);
       return dataResponse({ items, total, has_more: page.has_more, next_cursor: page.next_cursor }, 900);
+    }
+
+    if (action === 'getEntity') return await getEntity(req, base44, body);
+
+    if (action === 'getSitemapEntries') {
+      const size = 5000;
+      const page = Math.max(1, Math.floor(Number(body.page) || 1));
+      const catalog = await getCatalog('cosmetics');
+      const eligible = catalog.items.filter(item => item?.id && item?.name && (item.image || item.images?.icon || item.images?.featured));
+      const urls = eligible.slice((page - 1) * size, page * size).map(item => ({
+        path: entityPath('fortnite-cosmetic', entitySlug('fortnite-cosmetic', item.id, item.name)),
+        priority: ['legendary', 'mythic', 'icon', 'marvel', 'dc', 'starwars'].some(rarity => String(item.rarity || '').toLowerCase().includes(rarity)) ? 0.7 : 0.5,
+      }));
+      return dataResponse({ urls, total: eligible.length }, 3600);
     }
 
     if (action === 'getMapDetails') {

@@ -1,11 +1,10 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import GameSeoBlock from "@/components/seo/GameSeoBlock";
 import { base44 } from "@/api/base44Client";
 import { Search, Shirt, Loader2, ArrowLeft, Trophy } from "lucide-react";
 import { motion } from "framer-motion";
 import { getRarityStyle } from "@/components/fortnite/rarityUtils";
-import CosmeticDetailModal from "@/components/fortnite/CosmeticDetailModal";
 import FortniteCosmeticCard from "@/components/fortnite/FortniteCosmeticCard";
 import usePageSEO from "@/hooks/usePageSEO";
 import useFortniteCatalog from "@/components/fortnite/useFortniteCatalog";
@@ -21,21 +20,17 @@ const TYPE_LABELS = {
 
 export default function FortniteCosmetics() {
   const navigate = useNavigate();
-  const { cosmeticId = "" } = useParams();
+
   usePageSEO({
     title: "Cosmétiques Fortnite : skins, pioches et emotes | Matrix Hub",
     description: "Explorez le catalogue complet des cosmétiques Fortnite : tenues, sacs à dos, pioches, emotes et raretés, avec recherche et votes communautaires.",
-    path: cosmeticId ? fortniteCosmeticPath({ id: cosmeticId }) : "/fortnite-cosmetics",
+    path: "/fortnite-cosmetics",
   });
 
   const [tab, setTab] = useState("search");
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const { items: results, total, loading, loadingMore, hasMore: hasMoreResults, loadMore, error } = useFortniteCatalog('searchCosmetics', { query, type });
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
-  const selectedItem = cosmeticId
-    ? (selectedCandidate?.id === cosmeticId ? selectedCandidate : { id: cosmeticId, name: "Cosmétique Fortnite" })
-    : null;
   const [user, setUser] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(true);
@@ -58,18 +53,8 @@ export default function FortniteCosmetics() {
     base44.auth.me().then(setUser).catch(() => {});
   }, [fetchLeaderboard]);
 
-  useEffect(() => {
-    if (!cosmeticId) setSelectedCandidate(null);
-  }, [cosmeticId]);
-
   const selectItem = useCallback((item) => {
-    setSelectedCandidate(item);
     navigate(fortniteCosmeticPath(item));
-  }, [navigate]);
-
-  const closeItem = useCallback(() => {
-    setSelectedCandidate(null);
-    navigate("/fortnite-cosmetics", { replace: true });
   }, [navigate]);
 
   const handleSubmit = (e) => {
@@ -224,8 +209,6 @@ export default function FortniteCosmetics() {
       )}
 
       <GameSeoBlock page="fortniteCosmetics" />
-
-      <CosmeticDetailModal cosmetic={selectedItem} onClose={closeItem} onSelect={selectItem} user={user} />
     </div>
   );
 }
