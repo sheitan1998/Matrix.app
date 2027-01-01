@@ -5,6 +5,7 @@ import { PANDALA_CHILD_QUESTS } from './pandala/children.js';
 import { DIMENSIONS_CHILD_QUESTS } from './dimensions/children.js';
 import { MONDIALES_CHILD_QUESTS } from './mondiales/children.js';
 import { ELIOCALYPSE_CHILD_QUESTS, VALONIA_CHILD_QUESTS } from './eliocalypse/children.js';
+import { ASTRUB_CHILD_QUESTS, AMAKNA_CHILD_QUESTS, SUFOKIA_CHILD_QUESTS, BONTA_BRAKMAR_CHILD_QUESTS, FORET_CHILD_QUESTS, KOALAKS_CHILD_QUESTS } from './zones/children.js';
 
 export const CHILD_GROUP_PREFIX = 'Quêtes de ';
 const FRIGOST_CHILD_ENTRIES = (() => {
@@ -27,6 +28,12 @@ const groupedChildren = (list) => {
 };
 const ELIOCALYPSE_CHILD_ENTRIES = groupedChildren(ELIOCALYPSE_CHILD_QUESTS);
 const VALONIA_CHILD_ENTRIES = groupedChildren(VALONIA_CHILD_QUESTS);
+const ASTRUB_CHILD_ENTRIES = groupedChildren(ASTRUB_CHILD_QUESTS);
+const AMAKNA_CHILD_ENTRIES = groupedChildren(AMAKNA_CHILD_QUESTS);
+const SUFOKIA_CHILD_ENTRIES = groupedChildren(SUFOKIA_CHILD_QUESTS);
+const BONTA_BRAKMAR_CHILD_ENTRIES = groupedChildren(BONTA_BRAKMAR_CHILD_QUESTS);
+const FORET_CHILD_ENTRIES = groupedChildren(FORET_CHILD_QUESTS);
+const KOALAKS_CHILD_ENTRIES = groupedChildren(KOALAKS_CHILD_QUESTS);
 const MONDIALES_CHILD_ENTRIES = (() => {
   const out = [];
   let group = '';
@@ -98,7 +105,7 @@ const RAW_SECTIONS = [
       ['Dimensions Divines', ['# Dofus des Veilleurs (multi-dimensions)', "D'un monde à l'autre", 'Aux portes de la nuit', 'Générations futures', 'Par-delà les apparences', '# Enutrosor', 'Même pas malle', 'Après les phorreurs, le réconfort', 'Le roi et moi', 'Raisons de retraite', '# Srambad', 'Sauvé par le gong', 'Crache ton venin', 'Le jeu du trône', 'Les voleurs de Srambad', '# Xélorium', 'Les temps qui courent', 'Carpe Diem', 'Les puits du fou', "Moments d'égarement", "Je rêvais d'un autre monde ~ Nébuleux", '# Ecaflipus', 'Errances félines', 'Tu peux toujours te gratter', 'Angoraphobie', 'On va tout défausser', '# Osavora', "Question d'équilibre", 'On se fait la bzzzbz', 'Le goût de la vie sauvage', 'La part du Rhoarim', 'À la petite semaine'].concat(DIMENSIONS_CHILD_ENTRIES)],
       ['Justiciers', ['Ça va faire du vilain', 'Bizutage', 'Formation pratique', 'Nouvelle fournée de Justiciers', 'Mort ou vif']],
       ['Tours de la Fratrie', ["L'armée des morts", 'Marche et crève', 'Cimetière marin']],
-      ['Astrub', ['Un citoyen modèle', "L'occasion fait le larron", 'La grande biblioquête', "Mercenaire d'acier", 'Pas le temps de chômer', "L'habitat urbain", 'Escapades et embuscades']],
+      ['Astrub', ['Un citoyen modèle', "L'occasion fait le larron", 'La grande biblioquête', "Mercenaire d'acier", 'Pas le temps de chômer', "L'habitat urbain", 'Escapades et embuscades'].concat(ASTRUB_CHILD_ENTRIES)],
       ['Atoll des Possédés', ["D'autres mœurs", 'Ravagés']],
       ['Camps des Bworks et des Gobelins', ['Le théâtre des gobelins', 'Kaïra']],
       ['Cania', ['La voyageuse imprudente', 'Caniablanca', 'Ça en valait la plaine']],
@@ -108,16 +115,16 @@ const RAW_SECTIONS = [
       ['Île de Moon', ['Koko Boy', 'Monnaie de singe']],
       ['Île des Wabbits', ['Rusé comme une Lenalde', 'Lancer de Wabbit', 'Un Wa de pacotille', 'Poil de Cawotte', 'Partie prise', 'Wabbit en feu']],
       ['Incarnam', ["En route pour l'aventure", 'Réponses à tout', 'Poussé par le vent', 'Service dans la milice', 'C\'est le métier qui rentre', 'Ramdam sur Incarnam', 'Le village dans les nuages', 'Espoirs et tragédies', 'Dans la gueule du Milimilou', 'Destination Astrub', 'Transport peu commun', 'Des vestiges de légende', 'Vu du ciel', "Mise à l'épreuve", 'Champs de bataille', "Coups d'épée dans l'eau", 'Décime-moi des bouftous', 'Chasse aux chapardams', "Leçon d'humilité", 'Des chafers qui marchent', 'Produits naturels', 'Le métier des aventuriers', 'La hache et la pioche', 'Boune un jour, boune toujours', 'Préparation au combat', 'La galette secrète', 'Mort au rat !', 'Cryptologie', 'Un peu de pigment']],
-      ['Montagne des Koalaks', ['Convoyeur de fond en comble']],
-      ["Royaume d'Amakna", ['Le vallon du château', 'Destinations Aventure', 'Être plus royaliste que le roi', 'Léchage de bottes', "L'arbre qui cache la forêt"]],
+      ['Montagne des Koalaks', ['Convoyeur de fond en comble'].concat(KOALAKS_CHILD_ENTRIES)],
+      ["Royaume d'Amakna", ['Le vallon du château', 'Destinations Aventure', 'Être plus royaliste que le roi', 'Léchage de bottes', "L'arbre qui cache la forêt"].concat(AMAKNA_CHILD_ENTRIES)],
       ['Nimotopia', ['La chasse aux chasseurs']],
       ['Saharach', ["Le plein d'Épice", 'Privé de désert', 'Au clair de la dune', 'Sous le soleil de Saharach', 'Que cherche la Corporation ?']],
       ['Sidimote', ['Les landes mortes', 'Hurlements de rire', 'Le double effet Gisgoul', "Les spores, c'est la santé", 'Vampyre, vous avez dit Vampyre ?']],
-      ['Sufokia', ["Test d'étanchéité", 'Plouf !', 'La mer en héritage', 'La guerre des profondeurs', "L'appel de Koutoulou", 'Vous ne descendrez pas plus bas', 'Silence on coule', "Le bon air de la mer d'Asse", 'Sufokons ensemble']],
+      ['Sufokia', ["Test d'étanchéité", 'Plouf !', 'La mer en héritage', 'La guerre des profondeurs', "L'appel de Koutoulou", 'Vous ne descendrez pas plus bas', 'Silence on coule', "Le bon air de la mer d'Asse", 'Sufokons ensemble'].concat(SUFOKIA_CHILD_ENTRIES)],
       ['Île de Pandala', ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium', 'Les grands esprits se rencontrent', 'Suivre la voie', 'Nature spirituelle', 'De quel bois je me chauffe', 'Des larmes de pierre', 'Sous des nuages de cendre', "Le gardien de l'immaculé", 'À tombeaux ouverts', 'Un rêve en clair-obscur', 'Deux dragons entrent dans un bar...', 'Les secrets du Pandawushu', 'Après la pluie'].concat(PANDALA_CHILD_ENTRIES)],
       ['Eliocalypse', ['Je suis malade, complètement malade', 'La guerre éternelle', 'Prisonniers de la mer', 'Jugement dernier', 'La chevauchée fantastique', "L'avenir du futur", 'Eliocalypse : Résonance', 'Eliocalypse : Résilience', 'Eliocalypse : Réminiscence'].concat(ELIOCALYPSE_CHILD_ENTRIES)],
-      ['Bonta et Brâkmar', ['Toutes les quêtes de Bonta et Brâkmar', 'Frères ennemis']],
-      ['Forêt Maléfique', ['Toutes les quêtes de la Forêt Maléfique', 'Cherche et trouve', 'Mortelle randonnée']],
+      ['Bonta et Brâkmar', ['Toutes les quêtes de Bonta et Brâkmar', 'Frères ennemis'].concat(BONTA_BRAKMAR_CHILD_ENTRIES)],
+      ['Forêt Maléfique', ['Toutes les quêtes de la Forêt Maléfique', 'Cherche et trouve', 'Mortelle randonnée'].concat(FORET_CHILD_ENTRIES)],
       ['Archipel de Valonia', ["Toutes les quêtes de l'archipel de Valonia", "L'enfant regardait tomber la neige", 'Un clan hétéroclite', 'Conseiller en patrimoine', 'Le bouquet final'].concat(VALONIA_CHILD_ENTRIES)],
     ],
   },
@@ -273,6 +280,9 @@ SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 's
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && (quest.category === 'Dimensions Divines' || quest.category === 'Quêtes Mondiales' || quest.category === 'Eliocalypse') && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX)).map((quest) => quest.slug));
 const VALONIA_AGGREGATES = ["Toutes les quêtes de l'archipel de Valonia"].map(questSlug);
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Archipel de Valonia' && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX) && !VALONIA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
+const ZONE_SUCCESS_CATEGORIES = ['Astrub', "Royaume d'Amakna", 'Sufokia', 'Bonta et Brâkmar', 'Forêt Maléfique', 'Montagne des Koalaks'];
+const ZONE_AGGREGATES = ['Toutes les quêtes de Bonta et Brâkmar', 'Toutes les quêtes de la Forêt Maléfique'].map(questSlug);
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && ZONE_SUCCESS_CATEGORIES.includes(quest.category) && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX) && !ZONE_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
@@ -293,7 +303,7 @@ export function successOnlyListing(listing = QUEST_LISTING) {
         const groups = category.groups.map((group) => ({ ...group, quests: group.quests.filter((quest) => !INCARNAM_HIDDEN_QUESTS.includes(quest.slug)) })).filter((group) => group.quests.length);
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
-      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales' || category.name === 'Eliocalypse' || category.name === 'Archipel de Valonia')) {
+      if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales' || category.name === 'Eliocalypse' || category.name === 'Archipel de Valonia' || ZONE_SUCCESS_CATEGORIES.includes(category.name))) {
         const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }

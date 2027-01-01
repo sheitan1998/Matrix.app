@@ -1,8 +1,8 @@
 # Audit des quêtes Dofus
 
-- Quêtes listées : 1318
-- verified : 1052
-- draft : 266
+- Quêtes listées : 1446
+- verified : 1218
+- draft : 228
 - Monstres de quête (snapshot DofusDB) : 2843
 
 ## Checklist des quêtes à compléter
@@ -67,16 +67,6 @@
 - [ ] Partie prise (`partie-prise`) — manque : prerequisites, steps, reward
 - [ ] Wabbit en feu (`wabbit-en-feu`) — manque : prerequisites, steps, reward
 
-### Quêtes par succès / Montagne des Koalaks (1)
-- [ ] Convoyeur de fond en comble (`convoyeur-de-fond-en-comble`) — manque : prerequisites, steps, reward
-
-### Quêtes par succès / Royaume d'Amakna (5)
-- [ ] Le vallon du château (`le-vallon-du-chateau`) — manque : prerequisites, steps, reward
-- [ ] Destinations Aventure (`destinations-aventure`) — manque : prerequisites, steps, reward
-- [ ] Être plus royaliste que le roi (`etre-plus-royaliste-que-le-roi`) — manque : prerequisites, steps, reward
-- [ ] Léchage de bottes (`lechage-de-bottes`) — manque : prerequisites, steps, reward
-- [ ] L'arbre qui cache la forêt (`larbre-qui-cache-la-foret-royaume-d-amakna`) — manque : prerequisites, steps, reward
-
 ### Quêtes par succès / Nimotopia (1)
 - [ ] La chasse aux chasseurs (`la-chasse-aux-chasseurs`) — manque : prerequisites, steps, reward
 
@@ -94,31 +84,11 @@
 - [ ] Les spores, c'est la santé (`les-spores-cest-la-sante`) — manque : prerequisites, steps, reward
 - [ ] Vampyre, vous avez dit Vampyre ? (`vampyre-vous-avez-dit-vampyre`) — manque : prerequisites, steps, reward
 
-### Quêtes par succès / Sufokia (9)
-- [ ] Test d'étanchéité (`test-detancheite`) — manque : prerequisites, steps, reward
-- [ ] Plouf ! (`plouf`) — manque : prerequisites, steps, reward
-- [ ] La mer en héritage (`la-mer-en-heritage`) — manque : prerequisites, steps, reward
-- [ ] La guerre des profondeurs (`la-guerre-des-profondeurs`) — manque : prerequisites, steps, reward
-- [ ] L'appel de Koutoulou (`lappel-de-koutoulou`) — manque : prerequisites, steps, reward
-- [ ] Vous ne descendrez pas plus bas (`vous-ne-descendrez-pas-plus-bas`) — manque : prerequisites, steps, reward
-- [ ] Silence on coule (`silence-on-coule`) — manque : prerequisites, steps, reward
-- [ ] Le bon air de la mer d'Asse (`le-bon-air-de-la-mer-dasse`) — manque : prerequisites, steps, reward
-- [ ] Sufokons ensemble (`sufokons-ensemble`) — manque : prerequisites, steps, reward
-
 ### Quêtes par succès / Île de Pandala (4)
 - [ ] Le réceptacle des Dofus (`le-receptacle-des-dofus-ile-de-pandala`) — manque : prerequisites, steps, reward
 - [ ] Un sage parmi les sages (`un-sage-parmi-les-sages-ile-de-pandala`) — manque : prerequisites, steps, reward
 - [ ] Protection divine (`protection-divine-ile-de-pandala`) — manque : prerequisites, steps, reward
 - [ ] Voir le Dark Vlad et mourir... ou pas (`voir-le-dark-vlad-et-mourir-ou-pas-ile-de-pandala`) — manque : prerequisites, steps, reward
-
-### Quêtes par succès / Bonta et Brâkmar (2)
-- [ ] Toutes les quêtes de Bonta et Brâkmar (`toutes-les-quetes-de-bonta-et-brakmar`) — manque : prerequisites, steps, reward
-- [ ] Frères ennemis (`freres-ennemis`) — manque : prerequisites, steps, reward
-
-### Quêtes par succès / Forêt Maléfique (3)
-- [ ] Toutes les quêtes de la Forêt Maléfique (`toutes-les-quetes-de-la-foret-malefique`) — manque : prerequisites, steps, reward
-- [ ] Cherche et trouve (`cherche-et-trouve`) — manque : prerequisites, steps, reward
-- [ ] Mortelle randonnée (`mortelle-randonnee`) — manque : prerequisites, steps, reward
 
 ### Quêtes événementielles par succès / Île de Nowel (8)
 - [ ] Toutes les quêtes : Nowel (`toutes-les-quetes-nowel`) — manque : prerequisites, steps, reward
@@ -164,14 +134,6 @@
 ### Quêtes non disponibles dans les succès / Avis de recherche (1)
 - [ ] On recherche Atcham (`on-recherche-atcham`) — manque : prerequisites, steps, reward
 
-### Quêtes non disponibles dans les succès / Bonta (2)
-- [ ] Chargez ! (`chargez`) — manque : prerequisites, steps, reward
-- [ ] L'appel de la cité blanche (`lappel-de-la-cite-blanche`) — manque : prerequisites, steps, reward
-
-### Quêtes non disponibles dans les succès / Brâkmar (2)
-- [ ] Piétine titine (`pietine-titine`) — manque : prerequisites, steps, reward
-- [ ] L'appel de la cité sombre (`lappel-de-la-cite-sombre`) — manque : prerequisites, steps, reward
-
 ### Quêtes non disponibles dans les succès / Cania (8)
 - [ ] Le petit Manitou (`le-petit-manitou`) — manque : prerequisites, steps, reward
 - [ ] Le Grand Manitou (`le-grand-manitou`) — manque : prerequisites, steps, reward
@@ -181,9 +143,6 @@
 - [ ] Chasse au trésor de Scheik (`chasse-au-tresor-de-scheik`) — manque : prerequisites, steps, reward
 - [ ] Chasse au trésor de Sad (`chasse-au-tresor-de-sad`) — manque : prerequisites, steps, reward
 - [ ] Chasse au trésor de Milivar (`chasse-au-tresor-de-milivar`) — manque : prerequisites, steps, reward
-
-### Quêtes non disponibles dans les succès / Château d'Amakna (1)
-- [ ] De la viande pour la tablée d'Allister (`de-la-viande-pour-la-tablee-dallister`) — manque : prerequisites, steps, reward
 
 ### Quêtes non disponibles dans les succès / Événements (24)
 - [ ] Coeur brisé (`coeur-brise`) — manque : prerequisites, steps, reward
@@ -227,19 +186,6 @@
 - [ ] Le divin enfant (`le-divin-enfant`) — manque : prerequisites, steps, reward
 - [ ] Laisse pas trainer tes fils (`laisse-pas-trainer-tes-fils`) — manque : prerequisites, steps, reward
 
-### Quêtes non disponibles dans les succès / Montagne des Koalaks (3)
-- [ ] Des fleurs épineuses (`des-fleurs-epineuses`) — manque : prerequisites, steps, reward
-- [ ] Le cimetière primitif (`le-cimetiere-primitif`) — manque : prerequisites, steps, reward
-- [ ] Visite non guidée (`visite-non-guidee`) — manque : prerequisites, steps, reward
-
-### Quêtes non disponibles dans les succès / Port de Madrestam (1)
-- [ ] Comment mettre un requin en bière (`comment-mettre-un-requin-en-biere`) — manque : prerequisites, steps, reward
-
-### Quêtes non disponibles dans les succès / Province d'Amakna (3)
-- [ ] Ça est frugal, une fois (`ca-est-frugal-une-fois`) — manque : prerequisites, steps, reward
-- [ ] La faux Maudite (`la-faux-maudite`) — manque : prerequisites, steps, reward
-- [ ] Allez hue ! (`allez-hue`) — manque : prerequisites, steps, reward
-
 ### Quêtes non disponibles dans les succès / Quêtes de temple (3)
 - [ ] Quêtes de dévotion (`quetes-de-devotion`) — manque : prerequisites, steps, reward
 - [ ] Quêtes de temple (`quetes-de-temple`) — manque : prerequisites, steps, reward
@@ -249,14 +195,6 @@
 - [ ] Le bout du tunnel (`le-bout-du-tunnel`) — manque : prerequisites, steps, reward
 - [ ] Sur la piste de Droupik (`sur-la-piste-de-droupik`) — manque : prerequisites, steps, reward
 - [ ] L'ombre du duel (`lombre-du-duel`) — manque : prerequisites, steps, reward
-
-### Quêtes non disponibles dans les succès / Sufokia (6)
-- [ ] Bûcher, c'est votre métier (`bucher-cest-votre-metier`) — manque : prerequisites, steps, reward
-- [ ] Chasser, c'est votre métier (`chasser-cest-votre-metier`) — manque : prerequisites, steps, reward
-- [ ] Cueillir, c'est votre métier (`cueillir-cest-votre-metier`) — manque : prerequisites, steps, reward
-- [ ] Faucher, c'est votre métier (`faucher-cest-votre-metier`) — manque : prerequisites, steps, reward
-- [ ] Pêcher, c'est votre métier (`pecher-cest-votre-metier`) — manque : prerequisites, steps, reward
-- [ ] Piocher, c'est votre métier (`piocher-cest-votre-metier`) — manque : prerequisites, steps, reward
 
 ### Quêtes non disponibles dans les succès / Campement des Gobelins (1)
 - [ ] De joyeux petits arbres (`de-joyeux-petits-arbres`) — manque : prerequisites, steps, reward
