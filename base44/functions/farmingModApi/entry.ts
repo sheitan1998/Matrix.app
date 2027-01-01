@@ -104,8 +104,9 @@ export default async function(req: Request) {
         const first = (Math.max(1, Math.floor(Number(body.page) || 1)) - 1) * 20 + 1;
         const seen = new Set<string>();
         const urls: { path: string; priority: number }[] = [];
+        let failedPages = 0;
         for (let offset = 0; offset < 20; offset += 5) {
-          const pages = await Promise.all([0, 1, 2, 3, 4].map(index => getFarmingCatalogPage({ page: first + offset + index }).catch(() => ({ items: [] }))));
+          const pages = await Promise.all([0, 1, 2, 3, 4].map(index => getFarmingCatalogPage({ page: first + offset + index }).catch(() => { failedPages += 1; return { items: [] }; })));
           for (const mod of pages.flatMap(page => page.items || [])) {
             if (!mod?.id || !mod?.title || seen.has(String(mod.id))) continue;
             seen.add(String(mod.id));
@@ -113,6 +114,8 @@ export default async function(req: Request) {
           }
           if (!pages.some(page => (page.items || []).length)) break;
         }
+        // Une erreur amont sans aucune URL ne doit pas devenir un sitemap vide en 200.
+        if (!urls.length && failedPages) throw new Error('Catalogue Farming ModHub indisponible.');
         return Response.json({ urls }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
       }
       case 'getEntity': {

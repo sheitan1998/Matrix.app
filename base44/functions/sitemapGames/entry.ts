@@ -95,7 +95,7 @@ export default async function (req) {
     return xmlResponse(result.body, req, result.cache, key);
   } catch (error) {
     const upstreamStatus = Number(error?.status || error?.response?.status);
-    const status = Number.isInteger(upstreamStatus) && upstreamStatus >= 400 && upstreamStatus <= 599 ? upstreamStatus : 500;
+    const status = Number.isInteger(upstreamStatus) && upstreamStatus >= 400 && upstreamStatus <= 599 ? upstreamStatus : 503;
     console.error(JSON.stringify({ event: "sitemapGames.error", method: req.method, page: key, status, upstream_status: Number.isFinite(upstreamStatus) ? upstreamStatus : null, message: error?.message || String(error), duration_ms: Date.now() - startedAt }));
     const headers = { "Cache-Control": "no-store" };
     if (status === 429 || status === 503) headers["Retry-After"] = "60";

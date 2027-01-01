@@ -13,8 +13,15 @@ for (const m of read("monsters")) urls.push(`/dofus/monstres/${m.s || dofusSlug(
 for (const s of read("sets")) urls.push(`/dofus/panoplies/${s.s || dofusSlug(s.n, s.i)}`);
 for (const h of read("havenbag")) urls.push(`/dofus/havresac/${h.s || dofusSlug(h.n, h.i)}`);
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+// Limite du protocole sitemap : 5 000 URLs par fichier -> sitemap-dofus-pages.xml, puis -2, -3...
+const MAX_URLS = 5000;
+const render = (chunk) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${chunk
   .map((path) => `  <url><loc>${SITE}${path}</loc></url>`)
   .join("\n")}\n</urlset>\n`;
-writeFileSync(new URL("../public/sitemap-dofus-pages.xml", import.meta.url), xml);
-console.log(`sitemap-dofus-pages.xml : ${urls.length} URLs`);
+const files = Math.max(1, Math.ceil(urls.length / MAX_URLS));
+for (let index = 0; index < files; index += 1) {
+  const name = index === 0 ? "sitemap-dofus-pages.xml" : `sitemap-dofus-pages-${index + 1}.xml`;
+  const chunk = urls.slice(index * MAX_URLS, (index + 1) * MAX_URLS);
+  writeFileSync(new URL(`../public/${name}`, import.meta.url), render(chunk));
+  console.log(`${name} : ${chunk.length} URLs`);
+}

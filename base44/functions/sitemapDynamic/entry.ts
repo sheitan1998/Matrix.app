@@ -170,6 +170,8 @@ export default async function (req) {
       },
     });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    // Jamais de faux sitemap vide en HTTP 200 : 503 pour que les robots réessaient.
+    console.error("sitemapDynamic", error?.message || error);
+    return Response.json({ error: "Sitemap temporarily unavailable" }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   }
 }
