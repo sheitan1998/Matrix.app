@@ -107,7 +107,7 @@ export default function GTA6CategoryPage() {
         {groups.length ? groups.map(([group, groupItems]) => (
           <section key={group || 'all'} className="space-y-3">
             {group && <h2 className="text-lg font-black text-white">{group}</h2>}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {groupItems.map((item) => <Gta6ItemCard key={item.id} item={item} categoryKey={item.hubKey || key} />)}
             </div>
           </section>

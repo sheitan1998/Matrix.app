@@ -6,8 +6,8 @@ import DofusTopNav from "@/components/tuto-gaming/DofusTopNav";
 import useDofusSnapshot from "@/lib/dofusSnapshot";
 import { expandHavenbagTheme, havenbagPath, idFromSlug } from "@/lib/dofusCatalogue";
 
-// Enrichissements optionnels (src/lib/dofusHavenbagData.json, clés = id de thème) :
-// { description, gallery: [urls R2], elements: [], variants: [{ name, price }] }.
+// Les enrichissements (src/lib/dofusHavenbagData.json + popoches DofusDB) sont fusionnés dans le snapshot
+// par scripts/seed-dofus-snapshots.mjs : { description, gallery, popoche, stats, variants: [{ i, n, s }] }.
 const MISSING = "Non renseigné";
 
 export default function DofusHavenbagDetail() {
@@ -67,18 +67,40 @@ export default function DofusHavenbagDetail() {
               )}
             </section>
 
-            {theme.elements?.length > 0 && (
-              <section aria-labelledby="havenbag-elements" className="space-y-2">
-                <h2 id="havenbag-elements" className="text-xl font-bold">Éléments inclus</h2>
-                <ul className="list-disc pl-5 text-sm">{theme.elements.map((element) => <li key={element}>{element}</li>)}</ul>
+            {theme.popoche && (
+              <section aria-labelledby="havenbag-popoche" className="space-y-2">
+                <h2 id="havenbag-popoche" className="text-xl font-bold">Comment l'obtenir</h2>
+                <Link to={`/dofus/items/${theme.popoche.slug}`} className="inline-flex items-center gap-3 rounded-xl border border-primary/30 bg-card p-3 hover:border-primary/60">
+                  {theme.popoche.img && <img src={theme.popoche.img} alt="" loading="lazy" className="h-12 w-12 rounded-lg object-contain" />}
+                  <span className="text-sm"><strong>{theme.popoche.name}</strong><br /><span className="text-muted-foreground">Objet consommable (niveau {theme.popoche.level}) débloquant ce thème avec tous ses éléments de décor.</span></span>
+                </Link>
               </section>
             )}
 
+            <section aria-labelledby="havenbag-elements" className="space-y-2">
+              <h2 id="havenbag-elements" className="text-xl font-bold">Éléments inclus</h2>
+              {theme.stats ? (
+                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[["Éléments de décor", theme.stats.total], ["Modèles distincts", theme.stats.models], ["Bloquants", theme.stats.blocking], ["Empilables", theme.stats.stackable]].map(([label, value]) => (
+                    <div key={label} className="rounded-xl border border-primary/20 bg-card/70 p-3 backdrop-blur">
+                      <dt className="text-xs text-muted-foreground">{label}</dt>
+                      <dd className="text-2xl font-black">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : <p className="text-sm text-muted-foreground">Le détail des éléments {MISSING.toLowerCase()} pour ce thème.</p>}
+              {theme.elements?.length > 0 && <ul className="list-disc pl-5 text-sm">{theme.elements.map((element) => <li key={element}>{element}</li>)}</ul>}
+            </section>
+
             <section aria-labelledby="havenbag-variants" className="space-y-2">
-              <h2 id="havenbag-variants" className="text-xl font-bold">Variantes et prix</h2>
+              <h2 id="havenbag-variants" className="text-xl font-bold">Variantes et thèmes liés</h2>
               {theme.variants?.length ? (
-                <ul className="space-y-1 text-sm">{theme.variants.map((variant) => <li key={variant.name}>{variant.name} : {variant.price || MISSING}</li>)}</ul>
-              ) : <p className="text-sm text-muted-foreground">Variantes et prix {MISSING.toLowerCase()}s.</p>}
+                <ul className="flex flex-wrap gap-2 text-sm">
+                  {theme.variants.map((variant) => (
+                    <li key={variant.i}><Link to={`/dofus/havresac/${variant.s}`} className="inline-block whitespace-nowrap rounded-full border border-primary/30 bg-card px-3 py-1 hover:border-primary/70">{variant.n}</Link></li>
+                  ))}
+                </ul>
+              ) : <p className="text-sm text-muted-foreground">Ce thème n'a pas de variante : il est vendu seul, via sa popoche, sans prix en kamas (les popoches se gagnent en jeu ou s'achètent en boutique).</p>}
             </section>
 
             <nav aria-label="Navigation entre thèmes" className="flex items-center justify-between gap-3 border-t pt-4 text-sm">

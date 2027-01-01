@@ -1,9 +1,11 @@
 {
-  "updatedAt": "2027-01-01T02:41:06.399Z",
+  "updatedAt": "2027-01-01T05:08:22.190Z",
   "datasets": [
     "monsters",
     "sets",
     "havenbag",
-    "dungeons"
+    "dungeons",
+    "challenges",
+    "achievements"
   ]
 }

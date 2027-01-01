@@ -13,11 +13,12 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { dofusSlug, buildSnapshotMonster, buildSnapshotSet } from "../src/lib/dofusSnapshotBuilders.js";
+import { buildSnapshotMonster, buildSnapshotSet } from "../src/lib/dofusSnapshotBuilders.js";
+import { buildSnapshotAchievement, buildSnapshotAchievementCategory, buildSnapshotChallenge, buildSnapshotHavenbag } from "../src/lib/dofusProgressionBuilders.js";
 
 const { values: args } = parseArgs({
   options: {
-    only: { type: "string", default: "monsters,sets,havenbag,dungeons" },
+    only: { type: "string", default: "monsters,sets,havenbag,achievements,challenges,dungeons" },
     "dungeons-url": { type: "string", default: "" },
     out: { type: "string", default: "public/data/dofus" },
   },
@@ -49,14 +50,35 @@ const query = (params) =>
     .flatMap(([key, value]) => (Array.isArray(value) ? value.map((entry) => `${encodeURIComponent(key)}=${encodeURIComponent(entry)}`) : [`${encodeURIComponent(key)}=${encodeURIComponent(value)}`]))
     .join("&");
 
-async function fetchAll(path, params, label) {
+// Certaines lignes DofusDB font échouer la population des sous-documents (HTTP 500) : la page est alors
+// relue ligne à ligne, et la ligne fautive sans sous-documents (`fallbackSelect`).
+async function getPageResilient(path, params, skip, limit, fallbackSelect) {
+  try {
+    return await getJson(`${API}/${path}?${query({ ...params, $limit: limit, $skip: skip })}`, 2);
+  } catch (error) {
+    if (!fallbackSelect) throw error;
+  }
+  const data = [];
+  for (let offset = 0; offset < limit; offset += 1) {
+    const single = { ...params, $limit: 1, $skip: skip + offset };
+    try {
+      data.push(...(await getJson(`${API}/${path}?${query(single)}`, 2)).data);
+    } catch {
+      const page = await getJson(`${API}/${path}?${query({ ...single, "$select[]": fallbackSelect })}`);
+      data.push(...page.data);
+    }
+  }
+  return { data };
+}
+
+async function fetchAll(path, params, label, fallbackSelect) {
   const limit = 50;
   const first = await getJson(`${API}/${path}?${query({ ...params, $limit: limit, $skip: 0 })}`);
   const rows = [...first.data];
   const offsets = [];
   for (let skip = limit; skip < first.total; skip += limit) offsets.push(skip);
   for (let index = 0; index < offsets.length; index += 4) {
-    const pages = await Promise.all(offsets.slice(index, index + 4).map((skip) => getJson(`${API}/${path}?${query({ ...params, $limit: limit, $skip: skip })}`)));
+    const pages = await Promise.all(offsets.slice(index, index + 4).map((skip) => getPageResilient(path, params, skip, limit, fallbackSelect)));
     for (const page of pages) rows.push(...page.data);
     process.stdout.write(`\r${label} ${rows.length}/${first.total}`);
   }
@@ -96,15 +118,36 @@ async function seedSets() {
 }
 
 async function seedHavenbag() {
-  const rows = await fetchAll("havenbag-themes", { $sort: "id" }, "havre-sac");
+  const [themes, popoches, furnitures] = await Promise.all([
+    fetchAll("havenbag-themes", { $sort: "id" }, "havre-sac"),
+    fetchAll("items", { $sort: "id", "name.fr[$regex]": "^Popoche de Havre-Sac", "$select[]": ["id", "name", "description", "level", "iconId", "img"] }, "popoches"),
+    fetchAll("havenbag-furnitures", { $sort: "id", "$select[]": ["id", "themeId", "gfxId", "blocksMovement", "isStackable", "skillId"] }, "meubles"),
+  ]);
   const overridesPath = new URL("../src/lib/dofusHavenbagData.json", import.meta.url);
-  const enrichments = existsSync(overridesPath) ? JSON.parse(readFileSync(overridesPath, "utf8")) : {};
-  write("havenbag", {
-    items: rows.map((theme) => {
-      const name = theme.name?.fr || `Thème ${theme.id}`;
-      return { i: theme.id, n: name, s: `${dofusSlug(name)}-${theme.id}`, m: theme.mapId || 0, ...(enrichments[theme.id] ? { e: enrichments[theme.id] } : {}) };
-    }),
-  });
+  const overrides = existsSync(overridesPath) ? JSON.parse(readFileSync(overridesPath, "utf8")) : {};
+  const items = buildSnapshotHavenbag(themes, popoches, furnitures).map((theme) => (overrides[theme.i] ? { ...theme, e: { ...theme.e, ...overrides[theme.i] } } : theme));
+  write("havenbag", { items });
+  console.log(`havre-sac : ${items.filter((theme) => theme.e?.gallery?.length).length}/${items.length} thèmes illustrés`);
+}
+
+async function seedAchievements() {
+  const [rows, categories] = await Promise.all([
+    fetchAll("achievements", { $sort: "id" }, "succès", ["id", "name", "description", "points", "level", "categoryId", "iconId"]),
+    fetchAll("achievement-categories", { $sort: "id" }, "catégories de succès"),
+  ]);
+  const items = rows.map(buildSnapshotAchievement).filter(Boolean);
+  write("achievements", { categories: categories.map(buildSnapshotAchievementCategory), items });
+}
+
+async function seedChallenges() {
+  const rows = await fetchAll("challenges", { $sort: "id" }, "challenges");
+  const targetIds = [...new Set(rows.map((row) => Number(row.targetMonsterId)).filter(Boolean))];
+  const monsterNames = {};
+  for (let index = 0; index < targetIds.length; index += 50) {
+    const page = await getJson(`${API}/monsters?${query({ "id[$in]": targetIds.slice(index, index + 50), $limit: 50, "$select[]": ["id", "name"] })}`);
+    for (const monster of page.data) monsterNames[monster.id] = monster.name?.fr || "";
+  }
+  write("challenges", { items: rows.map((row) => buildSnapshotChallenge(row, monsterNames)).filter(Boolean) });
 }
 
 async function seedDungeons() {
@@ -140,7 +183,7 @@ function defaultDungeonsUrl() {
     : "";
 }
 
-const steps = { monsters: seedMonsters, sets: seedSets, havenbag: seedHavenbag, dungeons: seedDungeons };
+const steps = { monsters: seedMonsters, sets: seedSets, havenbag: seedHavenbag, achievements: seedAchievements, challenges: seedChallenges, dungeons: seedDungeons };
 const failures = [];
 for (const [name, run] of Object.entries(steps)) {
   if (!wanted.has(name)) continue;
