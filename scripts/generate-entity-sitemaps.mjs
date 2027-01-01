@@ -5,7 +5,7 @@
  * (sans fonction ni query string). A relancer regulierement, puis deployer.
  * Usage : node scripts/generate-entity-sitemaps.mjs
  */
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 
 const SITE = "https://matrix-hub.app";
 const MAX_PAGES = 20;
@@ -13,8 +13,10 @@ const KINDS = [
   { kind: "fs-mod", prefix: "sitemap-fs-mods" },
   { kind: "fortnite-cosmetic", prefix: "sitemap-fortnite-cosmetics" },
   { kind: "rl-item", prefix: "sitemap-rocket-league-items" },
-  // Aucune map approuvee pour l'instant : un urlset vide est ecrit pour garder une URL statique stable.
-  { kind: "fortnite-map", prefix: "sitemap-fortnite-maps", allowEmpty: true },
+  // Source : entite FortniteMap (service role), is_approved != false, avec map_code valide et titre
+  // (sitemapEntities/entry.ts, mapPage). Un sitemap vide est invalide pour Search Console : aucun
+  // fichier n'est ecrit tant qu'il n'y a pas de map, et le fichier obsolete est supprime.
+  { kind: "fortnite-map", prefix: "sitemap-fortnite-maps", optional: true },
 ];
 
 async function fetchPage(kind, page) {
@@ -34,23 +36,20 @@ async function fetchPage(kind, page) {
   }
 }
 
-for (const { kind, prefix, allowEmpty } of KINDS) {
+for (const { kind, prefix, optional } of KINDS) {
   let file = 0;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const xml = await fetchPage(kind, page);
     const count = (xml.match(/<url>/g) || []).length;
-    if (count === 0) {
-      if (allowEmpty && page === 1) {
-        writeFileSync(new URL(`../public/${prefix}-1.xml`, import.meta.url), xml);
-        console.log(`${prefix}-1.xml : 0 URLs`);
-        file = 1;
-      }
-      break;
-    }
+    if (count === 0) break;
     if (!xml.split("<loc>").slice(1).every((part) => part.startsWith(`${SITE}/`))) throw new Error(`${kind} p${page} : domaine invalide`);
     file += 1;
     writeFileSync(new URL(`../public/${prefix}-${file}.xml`, import.meta.url), xml);
     console.log(`${prefix}-${file}.xml : ${count} URLs`);
   }
-  if (file === 0) throw new Error(`${kind} : aucun sitemap genere`);
+  if (file === 0) {
+    if (!optional) throw new Error(`${kind} : aucun sitemap genere`);
+    rmSync(new URL(`../public/${prefix}-1.xml`, import.meta.url), { force: true });
+    console.log(`${kind} : aucune URL, ${prefix}-1.xml non genere (a retirer de public/sitemap.xml)`);
+  }
 }
