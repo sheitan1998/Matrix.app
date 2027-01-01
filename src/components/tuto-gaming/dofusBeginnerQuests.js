@@ -8,6 +8,8 @@ import { DIMENSIONS_QUEST_DETAILS } from './dofusDimensionsQuests.js';
 import { MONDIALES_QUEST_DETAILS } from './dofusMondialesQuests.js';
 import { ELIOCALYPSE_QUEST_DETAILS } from './dofusEliocalypseQuests.js';
 import { ZONES_QUEST_DETAILS } from './dofusZonesQuests.js';
+import { REMAINING_QUEST_DETAILS } from './dofusRemainingQuests.js';
+import { linkQuestCatalogue } from './dofusCatalogueLinks.js';
 
 // Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
 const q = (slug) => (title) => `[${title}](/dofus/quetes/${slug})`;
@@ -155,81 +157,6 @@ export const BEGINNER_QUESTS = {
     plan: "Combats, drops/récoltes et donjon d'Incarnam.",
     important: "Regroupez les objectifs de collecte et de combat dans les mêmes zones d'Incarnam pour gagner du temps.",
     steps: ["Accomplir les quêtes annexes d'Incarnam (La galette secrète, Un peu de pigment, Mort au rat !, Cryptologie).", 'Valider les objectifs de collecte, de combat et de donjon.'],
-  },
-  'un-citoyen-modele': {
-    level: 'Niveau ~15–30',
-    prerequisites: [`Quête : ${EN_ROUTE}.`],
-    launch: 'Astrub [4,-19] (conseillère Archie).',
-    reward: '254 268 XP, 2 380 kamas et progression sur le Dofus Argenté.',
-    plan: '3 x combats (réalisable en groupe), 1 x combat (seul), 40 x Kamas.',
-    important: 'Gardez au moins 40 Kamas sur vous et prévoyez d\'être bien équipé avant les combats sur Astrub.',
-    steps: [
-      "Parler à la conseillère Archie en [4,-19] et enchaîner Les principes d'Archie m'aident, On marche sur des œufs, Conseil de classe et Quête de classe.",
-      `Terminer Ça sent le gaz et Balade en forêt pour ouvrir la suite d'Astrub (${LARRON}, ${q('la-grande-biblioquete')('La grande biblioquête')}, ${q('pas-le-temps-de-chomer')('Pas le temps de chômer')}, ${q('lhabitat-urbain')("L'habitat urbain")}, ${q('escapades-et-embuscades')('Escapades et embuscades')}).`,
-    ],
-  },
-  'loccasion-fait-le-larron': {
-    level: 'Niveau ~20–35',
-    prerequisites: [`Quête : ${CITOYEN}.`],
-    launch: 'Astrub.',
-    reward: `XP, Kamas et déblocage vers ${MERCENAIRE}.`,
-    plan: "Combats solo et passage par la mine d'Astrub.",
-    important: "Anticipez l'entrée dans la mine d'Astrub et les combats en solo avant de lancer la dernière étape.",
-    steps: ['Enchaîner Ça tombe à l\'eau, Six pieds sous terre et Tel est pris qui croyait prendre.', `Terminer l'enquête/combat dans la mine d'Astrub pour débloquer ${MERCENAIRE}.`],
-  },
-  'la-grande-biblioquete': {
-    level: 'Niveau ~20–35',
-    prerequisites: [`Quête : ${CITOYEN}.`],
-    launch: "Bibliothèque d'Astrub [7,-19] (Aisling).",
-    reward: "XP, Kamas et progression du lore d'Astrub.",
-    plan: 'Recherches, combats et ressources/drops.',
-    important: "Vérifiez bien les objets/ressources demandés à chaque étape pour éviter de revenir inutilement à la bibliothèque en [7,-19].",
-    steps: ["Parler à Aisling en [7,-19] et enchaîner L'histoire en mouvement, Restauration rapide, De vrais rats de bibliothèque et Légende d'automne."],
-  },
-  'mercenaire-dacier': {
-    level: 'Niveau ~20–40',
-    prerequisites: [`Quête : ${LARRON}.`],
-    launch: 'Astrub [5,-19] (Badufron).',
-    reward: 'XP, Kamas et progression sur le Dofus Argenté.',
-    plan: "Combats dans les environs d'Astrub et objets/ressources demandés.",
-    important: "Assurez-vous d'avoir les ressources ou objets requis avant de valider chaque étape auprès de Badufron.",
-    steps: ["Parler à Badufron en [5,-19] et réaliser Bière qui roule n'amasse pas mousse, Combat de rue et Comme un pichon hors de l'eau.", "Compléter Déjeuner à la fourchette, La coupe des vices et Les as de la cambriole."],
-  },
-  'pas-le-temps-de-chomer': {
-    level: 'Niveau ~25–40',
-    prerequisites: [`Quête : ${CITOYEN}.`],
-    launch: 'Astrub.',
-    reward: 'XP, Kamas et progression sur le Dofus Argenté.',
-    plan: 'Crafts/ressources et combat solo.',
-    important: 'Préparez les crafts/ressources en avance pour ne pas être bloqué lors des livraisons et combats solo.',
-    steps: ['Enchaîner Crise sanitaire, Livraison par intérim, Golémancien et Le rebelle de la forêt.'],
-  },
-  'lhabitat-urbain': {
-    level: 'Niveau ~25–40',
-    prerequisites: [`Quête : ${CITOYEN}.`],
-    launch: 'Astrub.',
-    reward: 'XP, Kamas et découverte des cités/alignements.',
-    plan: 'Étapes de dialogue et combats sur Astrub.',
-    important: "Lisez attentivement les dialogues d'orientation pour ne pas rater les étapes d'observation et de combat.",
-    steps: ["Enchaîner Chacha Blues, Les deux font l'impair et Attention à la Bête !."],
-  },
-  'escapades-et-embuscades': {
-    level: 'Niveau ~30–45',
-    prerequisites: [`Quête : ${CITOYEN}.`],
-    launch: 'Astrub (prairies, forêt et cimetière).',
-    reward: 'XP, Kamas et progression sur le Dofus Argenté.',
-    plan: 'Combats solo et en groupe.',
-    important: "Les zones d'Astrub (forêt et cimetière) demandent un meilleur équipement ; pensez à demander de l'aide pour les combats de groupe.",
-    steps: ["Enchaîner La petite mission dans la prairie, Qui sème le vent récolte l'Artempeth, Bûcherons en détresse et Le génie se meut.", "Terminer par L'invasion des profanateurs de sépulture et Le repos est dans le champ."],
-  },
-  'les-touffes-des-heros': {
-    level: 'Niveau débutant / Astrub',
-    prerequisites: [`Quête : ${CITOYEN}.`],
-    launch: 'Astrub (quête annexe hors succès).',
-    reward: "Récompense d'étape / cosmétique ou ressource selon mise à jour.",
-    plan: "Étapes d'exploration / interaction à Astrub.",
-    important: "Quête hors succès : vérifiez bien les conditions d'apparition/validation sur Astrub.",
-    steps: ['Localiser et accomplir les étapes de la quête annexe à Astrub.'],
   },
   'paulette-pain-beche-la-boulangere': {
     level: 'Niveau recommandé 40',
@@ -494,4 +421,5 @@ Cette quête débloque l'accès à la Tourbière sans fond pour le succès ${SAC
 // Fiches Incarnam (5 succès, 24 quêtes, 2 prérequis externes) générées depuis dofusIncarnamData.js.
 Object.assign(BEGINNER_QUESTS, buildIncarnamDetails(BEGINNER_QUESTS));
 Object.assign(BEGINNER_QUESTS, buildBontaDetails());
-Object.assign(BEGINNER_QUESTS, FRIGOST_DETAILS, FRIGOST_QUEST_DETAILS, BRAKMAR_QUEST_DETAILS, PANDALA_QUEST_DETAILS, DIMENSIONS_QUEST_DETAILS, MONDIALES_QUEST_DETAILS, ELIOCALYPSE_QUEST_DETAILS, ZONES_QUEST_DETAILS);
+Object.assign(BEGINNER_QUESTS, FRIGOST_DETAILS, FRIGOST_QUEST_DETAILS, BRAKMAR_QUEST_DETAILS, PANDALA_QUEST_DETAILS, DIMENSIONS_QUEST_DETAILS, MONDIALES_QUEST_DETAILS, ELIOCALYPSE_QUEST_DETAILS, ZONES_QUEST_DETAILS, REMAINING_QUEST_DETAILS);
+Object.values(BEGINNER_QUESTS).forEach(linkQuestCatalogue);
