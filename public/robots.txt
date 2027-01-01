@@ -125,20 +125,5 @@ User-agent: Google-Extended
 Allow: /
 
 # Les pages noindex (thin content) ne sont PAS bloquées ici : Google doit pouvoir lire la balise noindex.
-# Sitemaps : index principal (pages fixes + Dofus + jeux + GTA VI + entités Fortnite/Rocket League/FS25)
+# Sitemap unique : l'index /sitemap.xml référence tous les sous-sitemaps (pages fixes, Dofus, jeux, GTA VI, entités Fortnite/Rocket League/FS25, sitemapDynamic)
 Sitemap: https://matrix-hub.app/sitemap.xml
-Sitemap: https://matrix-hub.app/sitemap-pages.xml
-Sitemap: https://matrix-hub.app/sitemap-gaming.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-pages.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-pages-2.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-items-1.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-items-2.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-items-3.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-items-4.xml
-Sitemap: https://matrix-hub.app/sitemap-dofus-items-5.xml
-Sitemap: https://matrix-hub.app/sitemap-gta6.xml
-Sitemap: https://matrix-hub.app/functions/sitemapDynamic
-Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&page=1
-Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&page=1
-Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-map&page=1
-Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=rl-item&page=1
