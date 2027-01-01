@@ -159,7 +159,7 @@ export default function EntityPage({ entity, breadcrumb, seoTitle, schemaType = 
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only"> (ouvre un site externe dans un nouvel onglet)</span>
           </a>
-          <p className="max-w-md text-xs text-white/50 hidden">{entity.external.notice}</p>
+          
         </footer>
       }
     </article>);
