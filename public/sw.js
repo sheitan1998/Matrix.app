@@ -1,6 +1,6 @@
 // Matrix Service Worker — production only
 // Cache-first for static assets, network-first for everything else
-const CACHE_NAME = 'matrix-v1.0.4';
+const CACHE_NAME = 'matrix-v1.0.5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -28,6 +28,11 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Sitemaps, robots and XML files must always reach the network untouched
+  if (url.pathname.startsWith('/functions/sitemap') || url.pathname === '/robots.txt' || /\.xml$/.test(url.pathname)) {
+    return;
+  }
 
   // Never cache API calls, auth, or Vite dev chunks
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.hostname !== self.location.hostname) {
