@@ -37,7 +37,7 @@ test('robots.txt : sitemaps déclarés, sitemaps et routes publiques non bloqué
   const robots = read('robots.txt');
   const declared = robots.split(/\r?\n/).filter((line) => line.startsWith('Sitemap:')).map((line) => line.slice(8).trim());
   for (const url of declared) assert.ok(url.startsWith(`${SITE}/`), url);
-  for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-dofus-pages.xml', 'sitemap-gta6.xml']) assert.ok(declared.includes(`${SITE}/${file}`), file);
+  assert.deepEqual(declared, [`${SITE}/sitemap.xml`], 'robots.txt ne doit declarer que l\'index unique');
   const disallows = robots.split(/\r?\n/).filter((line) => line.startsWith('Disallow:')).map((line) => line.slice(9).trim());
   for (const path of ['/sitemap.xml', '/sitemap-gta6.xml', '/tuto-gaming/fortnite/cosmetiques/x', '/dofus/quetes/x', '/farming-simulator/mods/1-a', '/gta-6/armes', '/tuto-gaming/rocket-league/items/x']) {
     assert.ok(!disallows.some((rule) => rule && path.startsWith(rule)), `${path} bloqué`);
