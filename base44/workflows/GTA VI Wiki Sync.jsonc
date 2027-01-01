@@ -32,7 +32,7 @@
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "0 */6 * * *",
+      "cron_expression": "0 3 1 * *",
       "one_time_date": null,
       "timezone": "UTC",
       "interval_value": null,
@@ -43,5 +43,5 @@
       "ends_after_count": null
     }
   },
-  "description": "Toutes les 6 heures, rafra\u00eechit le cache des contenus GTA VI (GTA Wiki) ; un r\u00e9sultat vide ou en chute brutale est rejet\u00e9 et le dernier jeu valide reste servi."
+  "description": "Le 1er de chaque mois (03:00 UTC), rafra\u00eechit le cache des contenus GTA VI (GTA Wiki) ; un r\u00e9sultat vide ou en chute brutale est rejet\u00e9 et le dernier jeu valide reste servi entre deux mises \u00e0 jour."
 }

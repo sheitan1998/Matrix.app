@@ -5,7 +5,7 @@ export async function cached(key, ttl, load) {
   let state = cache.get(key);
   if (!state) {
     state = { data: undefined, expires: 0, pending: null };
-    if (cache.size >= 160) cache.delete(cache.keys().next().value);
+    if (cache.size >= 1000) cache.delete(cache.keys().next().value);
     cache.set(key, state);
   }
   if (Date.now() >= state.expires && !state.pending) {

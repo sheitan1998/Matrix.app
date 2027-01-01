@@ -61,6 +61,15 @@
       "format": "date-time",
       "description": "Derni\u00e8re synchronisation des metrics API"
     },
+    "credits_month": {
+      "type": "string",
+      "description": "Mois (AAAA-MM) du compteur de cr\u00e9dits d'int\u00e9gration Fortnite"
+    },
+    "credits_used": {
+      "type": "number",
+      "default": 0,
+      "description": "Cr\u00e9dits consomm\u00e9s ce mois-ci (coupe-circuit des appels Fortnite \u00e0 1 800)"
+    },
     "description": {
       "type": "string",
       "maxLength": 1000

@@ -1,14 +1,17 @@
 import { cached } from './cache.ts';
 import { buildMapStats, describeMap, extractMediaUrls, resolveDescription, summarizeHourly, summarizeMetrics, thumbnailVariants } from './media.ts';
 
+import { creditMeter, LIVE_TTL_MS, QuotaExceededError, STATIC_TTL_MS } from './quota.ts';
+
 const TTL = 15 * 60 * 1000;
 const EPIC = 'https://api.fortnite.com/ecosystem/v1';
 const FYI = 'https://hnnpaewhugfyoomcuiyg.supabase.co/functions/v1';
 const GENRES = { tycoon: 'simulation-tycoon', horreur: 'horror', deathrun: 'deathrun-platformer', parkour: 'deathrun-platformer', battle_royale: 'battle-royale', pve: 'adventure-rpg', rp: 'roleplaying-social', music: 'music-rhythm', puzzle: 'strategy', autre: 'party-mini-games' };
 const POPULAR = ['shooter', 'simulation-tycoon', 'survival', 'party-mini-games'];
 async function json(url) {
+  creditMeter.charge();
   const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error(`Source Créatif indisponible (${response.status})`);
+  if (!response.ok) throw Object.assign(new Error(`Source Créatif indisponible (${response.status})`), { status: response.status });
   return await response.json();
 }
 async function batches(items, callback, size = 8) {
@@ -20,7 +23,7 @@ export async function thumbnailHD(url) {
   if (!url || !/^https:\/\/cdn-[\w-]+\.qstv\.on\.epicgames\.com\//.test(url)) return url || null;
   const candidate = url.replace(/landscape_comp_s(?:_b)?\.jpeg$/, 'landscape_comp.jpeg');
   if (candidate === url) return url;
-  return await cached(`thumbnail:${candidate}`, 3600000, async () => {
+  return await cached(`thumbnail:${candidate}`, STATIC_TTL_MS, async () => {
     const response = await fetch(candidate, { method: 'HEAD', signal: AbortSignal.timeout(5000) }).catch(() => null);
     return response?.ok && response.headers.get('content-type')?.startsWith('image/') ? candidate : url;
   });
@@ -30,12 +33,32 @@ function category(tags = []) {
   const rules = [['tycoon', 'tycoon'], ['horror', 'horreur'], ['deathrun', 'deathrun'], ['parkour', 'parkour'], ['battle royale', 'battle_royale'], ['pve', 'pve'], ['roleplay', 'rp'], ['music', 'music'], ['puzzle', 'puzzle']];
   return rules.find(([tag]) => tags.some(value => value === tag || value.includes(tag)))?.[1] || 'autre';
 }
+// Métadonnées statiques (titre, description, visuels) : séparées des stats, rafraîchies au plus tous les 30 jours.
+async function islandMeta(code) {
+  return await cached(`meta:${code}`, STATIC_TTL_MS, async () => {
+    try {
+      return await json(`${EPIC}/islands/${code}`);
+    } catch (error) {
+      if (error?.status === 404) return null;
+      throw error;
+    }
+  });
+}
+// Stats live : rafraîchies à la demande seulement (cache 48 h), jamais par cron.
+async function islandLive(code) {
+  return await cached(`live:${code}`, LIVE_TTL_MS, () => json(`${FYI}/public-ccu?code=${code}`));
+}
+function settledValue(result) {
+  if (result.status === 'fulfilled') return result.value;
+  if (result.reason instanceof QuotaExceededError) throw result.reason;
+  return null;
+}
 export async function islandSnapshot(code) {
   if (!/^\d{4}-\d{4}-\d{4}$/.test(code)) return null;
-  return await cached(`island:${code}`, TTL, async () => {
-    const [epic, fyi] = await Promise.allSettled([json(`${EPIC}/islands/${code}`), json(`${FYI}/public-ccu?code=${code}`)]);
-    const meta = epic.status === 'fulfilled' ? epic.value : null;
-    const live = fyi.status === 'fulfilled' ? fyi.value : null;
+  return await cached(`island:${code}`, LIVE_TTL_MS, async () => {
+    const [epic, fyi] = await Promise.allSettled([islandMeta(code), islandLive(code)]);
+    const meta = settledValue(epic);
+    const live = settledValue(fyi);
     if (!meta && !live?.title) return null;
     const known = Number.isFinite(live?.ccu) && live?.updatedAt && Date.now() - Date.parse(live.updatedAt) < 3600000;
     const thumbnail = live?.thumbnailUrl || null;
@@ -120,21 +143,21 @@ export async function enrichMaps(maps) {
   });
 }
 async function imageExists(url) {
-  return await cached(`media:${url}`, 6 * 3600000, async () => {
+  return await cached(`media:${url}`, STATIC_TTL_MS, async () => {
     const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(5000) }).catch(() => null);
     return Boolean(response?.ok && response.headers.get('content-type')?.startsWith('image/'));
   }).catch(() => false);
 }
 async function islandMetrics(code) {
-  return await cached(`metrics:${code}`, TTL, async () => summarizeMetrics(await json(`${EPIC}/islands/${code}/metrics/day`))).catch(() => ({}));
+  return await cached(`metrics:${code}`, LIVE_TTL_MS, async () => summarizeMetrics(await json(`${EPIC}/islands/${code}/metrics/day`))).catch(() => ({}));
 }
 async function islandHourly(code) {
-  return await cached(`hourly:${code}`, 5 * 60 * 1000, async () => summarizeHourly(await json(`${EPIC}/islands/${code}/metrics/hour`))).catch(() => summarizeHourly(null));
+  return await cached(`hourly:${code}`, LIVE_TTL_MS, async () => summarizeHourly(await json(`${EPIC}/islands/${code}/metrics/hour`))).catch(() => summarizeHourly(null));
 }
 
 /** Relevé CCU léger pour la collecte périodique : une seule requête par île (série horaire Epic). */
 export async function islandCcuSample(code) {
-  const hourly = await islandHourly(code);
+  const hourly = summarizeHourly(await json(`${EPIC}/islands/${code}/metrics/hour`));
   return hourly.latestCcu != null ? { code, ccu: hourly.latestCcu, peak24h: hourly.peak24h, at: hourly.latestAt } : null;
 }
 
@@ -143,7 +166,11 @@ export async function islandCcuSample(code) {
  * `options.fetchDescription(code)` : source officielle optionnelle (service Liens Epic) ; `options.history` : relevés stockés.
  */
 export async function islandDetails(code, base = null, options = {}) {
-  const snapshot = await islandSnapshot(code);
+  // Quota atteint : on sert le cache (ou la fiche stockée) sans nouvel appel sortant.
+  const snapshot = await islandSnapshot(code).catch(error => {
+    if (error instanceof QuotaExceededError && base) return null;
+    throw error;
+  });
   if (!snapshot && !base) return null;
   const filled = Object.fromEntries(Object.entries(base || {}).filter(([, value]) => value != null && value !== '' && !(Array.isArray(value) && !value.length)));
   const map = { ...(snapshot || {}), ...filled };

@@ -3,6 +3,7 @@ import { getCatalogPage, getCatalog, clearCatalogCache } from './catalog.ts';
 import { creativePage, enrichMaps, islandDetails, islandSnapshot } from './creative.ts';
 import { loadHistory, snapshotActiveMaps, touchTracking } from './history.ts';
 import { cached } from './cache.ts';
+import { creditMeter, LIVE_TTL_MS, MONTHLY_CREDIT_LIMIT, STATIC_TTL_MS } from './quota.ts';
 import { waitUntil } from 'base44:runtime';
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
 import { createEntityCache, entityErrorResponse, entityResponse, EntityNotFoundError } from "../../shared/entityCache.ts";
@@ -30,6 +31,24 @@ async function getConfig(base44, fresh = false) {
   if (fresh) return await load();
   if (!configPending) configPending = load().finally(() => { configPending = null; });
   return await configPending;
+}
+
+// ─── Compteur mensuel de crédits (coupe-circuit) : persisté dans FortniteConfig, réconcilié au plus tous les 5 min ───
+let creditsHydratedAt = 0;
+async function hydrateCredits(base44) {
+  if (Date.now() - creditsHydratedAt < 300_000) return;
+  creditsHydratedAt = Date.now();
+  try {
+    const record = (await base44.asServiceRole.entities.FortniteConfig.filter({}, { limit: 1 })).items?.[0];
+    if (!record) return;
+    creditMeter.hydrate({ month: record.credits_month, used: record.credits_used });
+    let lastSaved = Date.now();
+    creditMeter.onChange(usage => {
+      if (Date.now() - lastSaved < 10_000 && usage.used < MONTHLY_CREDIT_LIMIT) return;
+      lastSaved = Date.now();
+      waitUntil(base44.asServiceRole.entities.FortniteConfig.update(record.id, { credits_month: usage.month, credits_used: usage.used }).catch(() => {}));
+    });
+  } catch { /* compteur en mémoire seulement */ }
 }
 
 // ─── EOS OAuth (client_credentials) ───
@@ -94,9 +113,10 @@ async function cosmeticEntity(id) {
 // Description officielle via le service Liens d'Epic (nécessite le jeton EOS configuré) ; null si indisponible.
 async function officialDescription(base44, code) {
   try {
-    return await cached(`description:${code}`, 6 * 3600_000, async () => {
+    return await cached(`description:${code}`, STATIC_TTL_MS, async () => {
       const config = await getConfig(base44);
       if (!config?.client_id || !config?.client_secret) return null;
+      creditMeter.charge();
       const token = await getEosToken(config);
       const response = await fetch(`https://links-public-service-live.ol.epicgames.com/links/api/fn/mnemonic/${code}`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
@@ -130,8 +150,14 @@ async function getEntity(req, base44, body) {
     if (body.kind === 'map') {
       const code = normalizeMapCode(body.code);
       if (!code) throw new EntityNotFoundError('Code de map invalide.');
-      const { value, state } = await entityCache.read(`map:${code}`, () => mapEntity(base44, code), { ttlMs: 900_000, staleMs: 86_400_000, waitUntil: promise => waitUntil(promise.catch(() => {})) });
-      return entityResponse(value, state, { sMaxAge: 900 });
+      if (creditMeter.isBlocked()) {
+        // Coupe-circuit : on sert le cache existant (« Dernier relevé : … »), sans aucun appel Fortnite.
+        const stale = entityCache.peek(`map:${code}`) || await mapEntity(base44, code);
+        const flagged = { ...stale, extra: { ...stale.extra, quotaBlocked: true } };
+        return entityResponse(flagged, 'QUOTA', { maxAge: 300, sMaxAge: 300, swr: 0 });
+      }
+      const { value, state } = await entityCache.read(`map:${code}`, () => mapEntity(base44, code), { ttlMs: LIVE_TTL_MS, staleMs: STATIC_TTL_MS, waitUntil: promise => waitUntil(promise.catch(() => {})) });
+      return entityResponse(value, state, { sMaxAge: 3600 });
     }
     if (body.kind === 'cosmetic') {
       const id = String(body.id || '').trim().slice(0, 200);
@@ -151,7 +177,7 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
     const action = body.action;
-
+    if (['getMaps', 'getEntity', 'getMapDetails', 'getCreativeMaps', 'getApiFeaturedMaps', 'snapshotActiveMaps'].includes(action)) await hydrateCredits(base44);
     // Stored maps are returned immediately, without any external island API call.
     if (action === 'getMaps') {
       const query = {};
