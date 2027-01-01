@@ -1,6 +1,8 @@
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
 import { createEntityCache, entityErrorResponse, entityResponse, EntityNotFoundError } from "../../shared/entityCache.ts";
-import { entityIdFromSlug, entityPath, entitySlug, rocketLeagueItemToEntity, slugify } from "../../shared/entity.ts";
+import { entityIdFromSlug } from "../../shared/entity.ts";
+import { resolveRocketLeagueEntity, rocketLeagueEntityPath, rocketLeagueSitemapItems } from "../../shared/rocketLeagueEntity.ts";
+import { shopItemToItem } from "../../shared/rocketLeagueResolver.ts";
 import { rateLimitByIp } from "../../shared/security.ts";
 import {
   COMMUNITY_CATALOG_URL,
@@ -133,20 +135,37 @@ async function catalogResponse(body) {
 }
 
 const entityCache = createEntityCache({ maxEntries: 1000 });
-const baseItemId = id => String(id || '').replace(/:paint-.*$/i, '');
-
-async function itemEntity(id, nameSlug = '') {
-  const { result } = await loadCatalogResult();
-  const wanted = baseItemId(id);
-  const item = result.items.find(entry => entry.id === id) || result.items.find(entry => baseItemId(entry.id) === wanted)
-    // Les ids de la boutique du jour (itemshop.gg) peuvent différer du catalogue : repli sur le nom.
-    || (nameSlug ? result.items.find(entry => slugify(entry.name) === nameSlug) : undefined);
-  if (!item) throw new EntityNotFoundError('Item introuvable.');
-  const similar = result.items.filter(entry => entry.id !== item.id && baseItemId(entry.id) !== wanted
-    && entry.type === item.type && entry.rarity === item.rarity);
-  return rocketLeagueItemToEntity(item, similar);
+async function fetchRawShop() {
+  const cacheKey = 'dailyshop:raw';
+  const cached = getCached(cacheKey, CACHE_TTL_STATS);
+  if (cached) return cached;
+  const shopResponse = await fetch('https://itemshop.gg/api/v1/shop/rocket-league', {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!shopResponse.ok) throw new Error(`dailyshop_http_${shopResponse.status}`);
+  const shop = (await shopResponse.json())?.data;
+  if (!shop || !Array.isArray(shop.sections)) throw new Error('dailyshop_malformed');
+  setCached(cacheKey, shop);
+  return shop;
 }
 
+// La boutique est une source de secours : son indisponibilité ne doit jamais casser une fiche du catalogue.
+async function loadShopItems() {
+  try {
+    const shop = await fetchRawShop();
+    return shop.sections.flatMap(section => (section.items || []).map(raw => shopItemToItem(raw, section.title || '')).filter(Boolean));
+  } catch {
+    return [];
+  }
+}
+
+async function itemEntity(id, nameSlug = '') {
+  const [{ result }, shopItems] = await Promise.all([loadCatalogResult(), loadShopItems()]);
+  const resolved = resolveRocketLeagueEntity(result.items, shopItems, id, nameSlug);
+  if (!resolved) throw new EntityNotFoundError('Item introuvable.');
+  return resolved.entity;
+}
 const nameSlugOf = slug => { const value = String(slug ?? ''); return value.includes('--') ? value.slice(0, value.indexOf('--')) : ''; };
 
 async function getEntity(req, body) {
@@ -156,7 +175,7 @@ async function getEntity(req, body) {
   try {
     const id = entityIdFromSlug('rl-item', body.slug ?? body.id);
     if (!id) throw new EntityNotFoundError('Item introuvable.');
-    const { value, state } = await entityCache.read(`rl-item:${id}`, () => itemEntity(id, nameSlugOf(body.slug)));
+    const { value, state } = await entityCache.read(`rl-item:${id}:${nameSlugOf(body.slug)}`, () => itemEntity(id, nameSlugOf(body.slug)));
     return entityResponse(value, state);
   } catch (error) {
     return entityErrorResponse(error);
@@ -178,16 +197,8 @@ export default async function(req) {
       const size = 5000;
       const page = Math.max(1, Math.floor(Number(body.page) || 1));
       const { result } = await loadCatalogResult();
-      const seen = new Set();
-      const eligible = result.items.filter(item => {
-        const id = baseItemId(item.id);
-        if (!id || !item.name || !(item.image || item.images?.length) || seen.has(id)) return false;
-        seen.add(id);
-        return true;
-      });
-      const urls = eligible.slice((page - 1) * size, page * size).map(item => ({
-        path: entityPath('rl-item', entitySlug('rl-item', baseItemId(item.id), item.name)), priority: 0.5,
-      }));
+      const eligible = rocketLeagueSitemapItems(result.items, await loadShopItems());
+      const urls = eligible.slice((page - 1) * size, page * size).map(item => ({ path: rocketLeagueEntityPath(item), priority: 0.5 }));
       return dataResponse({ urls, total: eligible.length }, 3600);
     }
 
@@ -195,14 +206,7 @@ export default async function(req) {
       const cacheKey = 'dailyshop:rocket-league';
       const cached = getCached(cacheKey, CACHE_TTL_STATS);
       if (cached) return dataResponse(cached, 300);
-      const shopResponse = await fetch('https://itemshop.gg/api/v1/shop/rocket-league', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!shopResponse.ok) throw new Error(`dailyshop_http_${shopResponse.status}`);
-      const shopData = await shopResponse.json();
-      const shop = shopData?.data;
-      if (!shop || !Array.isArray(shop.sections)) throw new Error('dailyshop_malformed');
+      const shop = await fetchRawShop();
       const items = [];
       for (const section of shop.sections) {
         for (const raw of section.items || []) {

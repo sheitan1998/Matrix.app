@@ -1,4 +1,5 @@
 import { cached } from './cache.ts';
+import { describeMap, extractMediaUrls, summarizeMetrics, thumbnailVariants } from './media.ts';
 
 const TTL = 15 * 60 * 1000;
 const EPIC = 'https://api.fortnite.com/ecosystem/v1';
@@ -43,7 +44,7 @@ export async function islandSnapshot(code) {
       creator_name: meta?.creatorCode || live?.creatorName || 'Créateur non fourni',
       image_url: image, thumbnail_url: thumbnail, live_players: known ? live.ccu : null,
       last_synced_at: known ? live.updatedAt : null, category: category(meta?.tags), tags: meta?.tags || [],
-      created_in: meta?.createdIn || null, description: meta?.description || meta?.longDescription || live?.description || '', is_api: true, players_kind: 'peak_ccu_10_minutes',
+      created_in: meta?.createdIn || null, description: meta?.description || meta?.longDescription || live?.description || '', earns_payout: meta?.earnsPayout ?? null, media_urls: extractMediaUrls(meta, live), is_api: true, players_kind: 'peak_ccu_10_minutes',
       source: 'Epic Games + fortnite.fyi', cached_at: new Date().toISOString() };
   });
 }
@@ -114,4 +115,43 @@ export async function enrichMaps(maps) {
       last_synced_at: snapshot?.last_synced_at || null, api_description: snapshot?.description || null,
       players_kind: 'peak_ccu_10_minutes' };
   });
+}
+async function imageExists(url) {
+  return await cached(`media:${url}`, 6 * 3600000, async () => {
+    const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(5000) }).catch(() => null);
+    return Boolean(response?.ok && response.headers.get('content-type')?.startsWith('image/'));
+  }).catch(() => false);
+}
+async function islandMetrics(code) {
+  return await cached(`metrics:${code}`, TTL, async () => summarizeMetrics(await json(`${EPIC}/islands/${code}/metrics/day`))).catch(() => ({}));
+}
+
+/** Fiche complète : visuels vérifiés côté serveur (jamais d'URL morte), métriques et description exploitable. */
+export async function islandDetails(code, base = null) {
+  const snapshot = await islandSnapshot(code);
+  if (!snapshot && !base) return null;
+  const filled = Object.fromEntries(Object.entries(base || {}).filter(([, value]) => value != null && value !== '' && !(Array.isArray(value) && !value.length)));
+  const map = { ...(snapshot || {}), ...filled };
+  const [metrics, verified] = await Promise.all([
+    islandMetrics(code),
+    (async () => {
+      const candidates = [...new Set([
+        ...thumbnailVariants(snapshot?.image_url), ...thumbnailVariants(snapshot?.thumbnail_url),
+        ...(snapshot?.media_urls || []), ...extractMediaUrls(base),
+      ])].slice(0, 12);
+      const checks = await Promise.all(candidates.map(async url => (await imageExists(url)) ? url : null));
+      return checks.filter(Boolean);
+    })(),
+  ]);
+  const description = String(map.description || map.api_description || '').trim();
+  return {
+    ...map,
+    gallery: verified,
+    image_url: verified[0] || map.image_url || null,
+    metrics,
+    views: map.views ?? metrics.plays ?? null,
+    votes: map.votes ?? map.likes ?? metrics.favorites ?? null,
+    description: description || describeMap({ ...map, metrics }),
+    description_source: description ? 'api' : 'generated',
+  };
 }

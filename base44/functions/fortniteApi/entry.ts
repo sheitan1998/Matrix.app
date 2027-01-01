@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getCatalogPage, getCatalog, clearCatalogCache } from './catalog.ts';
-import { creativePage, enrichMaps, islandSnapshot } from './creative.ts';
+import { creativePage, enrichMaps, islandDetails, islandSnapshot } from './creative.ts';
 import { cached } from './cache.ts';
 import { waitUntil } from 'base44:runtime';
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
@@ -93,7 +93,8 @@ async function cosmeticEntity(id) {
 async function mapEntity(base44, code) {
   const stored = await base44.entities.FortniteMap.filter({ map_code: code }, { limit: 1 }).catch(() => null);
   const record = stored?.items?.[0];
-  const map = record ? (await enrichMaps([record]))[0] : await islandSnapshot(code);
+  const base = record ? (await enrichMaps([record]))[0] : null;
+  const map = await islandDetails(code, base);
   if (!map) throw new EntityNotFoundError('Map introuvable.');
   return fortniteMapToEntity(map);
 }

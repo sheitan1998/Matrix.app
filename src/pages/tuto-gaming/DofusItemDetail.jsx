@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { snapshotQueryOptions, writeSnapshot } from "@/lib/persistentSnapshot";
 import { ChevronRight, Loader2, PackageSearch, RotateCcw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import usePageSEO from "@/hooks/usePageSEO";
@@ -41,6 +42,7 @@ export default function DofusItemDetail() {
   const query = useQuery({
     queryKey: ["dofus-item-page", id],
     enabled: id > 0,
+    ...snapshotQueryOptions(`dofus-item:${id}`),
     retry: false,
     staleTime: 60 * 60 * 1000,
     queryFn: async () => {
@@ -48,6 +50,7 @@ export default function DofusItemDetail() {
         const { data } = await base44.functions.invoke("dofusApi", { action: "getItemDetails", id, lang: "fr" });
         if (data?.notFound) return { notFound: true };
         if (data?.error) throw new Error(data.error);
+        writeSnapshot(`dofus-item:${id}`, data);
         return data;
       } catch (error) {
         if (isNotFoundError(error)) return { notFound: true };
