@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import useDofusSnapshot from "@/lib/dofusSnapshot";
 import { base44 } from "@/api/base44Client";
 
 const readItems = (value) => (Array.isArray(value) ? value : value?.items || []);
@@ -15,8 +17,14 @@ async function loadDungeons() {
     records.push(...readItems(page));
   }
 
-  return records
-    .map((record) => ({
+  return sortDungeons(records.map(mapDungeonRecord));
+}
+
+export const sortDungeons = (list) =>
+  [...list].sort((left, right) => left.level - right.level || left.name.localeCompare(right.name, "fr"));
+
+export function mapDungeonRecord(record) {
+  return ({
       id: record.slug,
       slug: record.slug,
       dungeonId: record.dungeon_id,
@@ -35,8 +43,29 @@ async function loadDungeons() {
       isLegacy: Boolean(record.is_legacy),
       hasDropData: Boolean(record.has_drop_data || record.is_legacy || (record.boss_drops || []).length),
       source: record.source,
-    }))
-    .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name, "fr"));
+  });
+}
+
+/** Catalogue instantané : snapshot statique d'abord, entité Base44 en arrière-plan. */
+export function useDofusDungeonCatalogue() {
+  const snapshot = useDofusSnapshot("dungeons");
+  const live = useQuery({
+    queryKey: ["dofus-dungeons"],
+    queryFn: loadDungeons,
+    staleTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  const fromSnapshot = useMemo(
+    () => (snapshot.data?.items ? sortDungeons(snapshot.data.items.map(mapDungeonRecord)) : null),
+    [snapshot.data],
+  );
+  const data = live.data || fromSnapshot || [];
+  return {
+    data,
+    isPending: !live.data && !fromSnapshot && !snapshot.isError && !live.isError,
+    isError: !data.length && snapshot.isError && live.isError,
+    isRefreshing: live.isFetching || snapshot.isRefreshing,
+  };
 }
 
 export default function useDofusDungeons() {

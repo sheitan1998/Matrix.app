@@ -115,6 +115,9 @@ const DofusQuestListingPage = lazy(() => import('@/pages/tuto-gaming/DofusQuestL
 const DofusQuestListingDetail = lazy(() => import('@/pages/tuto-gaming/DofusQuestListingDetail'));
 const DofusItemDetail = lazy(() => import('@/pages/tuto-gaming/DofusItemDetail'));
 const DofusSectionPage = lazy(() => import('@/pages/tuto-gaming/DofusSectionPage'));
+const DofusMonsterDetail = lazy(() => import('@/pages/tuto-gaming/DofusMonsterDetail'));
+const DofusSetDetail = lazy(() => import('@/pages/tuto-gaming/DofusSetDetail'));
+const DofusHavenbagDetail = lazy(() => import('@/pages/tuto-gaming/DofusHavenbagDetail'));
 const DonjonDropSimulation = lazy(() => import('@/pages/tuto-gaming/DonjonDropSimulation'));
 const GTA6 = lazy(() => import('@/pages/tuto-gaming/GTA6'));
 const Rust = lazy(() => import('@/pages/tuto-gaming/Rust'));
@@ -231,6 +234,15 @@ const AuthenticatedApp = () => {
           <Route path="/dofus/succes" element={<DofusSectionPage section="achievements" />} />
           <Route path="/dofus/challenges" element={<DofusSectionPage section="challenges" />} />
           <Route path="/dofus/havresac" element={<DofusSectionPage section="havenbag" />} />
+          <Route path="/dofus/havresac/:slug" element={<DofusHavenbagDetail />} />
+          <Route path="/dofus/monstres" element={<Navigate to="/dofus?tab=catalogue&category=monsters" replace />} />
+          <Route path="/dofus/monstres/:slug" element={<DofusMonsterDetail />} />
+          <Route path="/dofus/panoplies" element={<Navigate to="/dofus?tab=catalogue&category=sets" replace />} />
+          <Route path="/dofus/panoplies/:slug" element={<DofusSetDetail />} />
+          <Route path="/tuto-gaming/dofus/monstres/:slug" element={<ParamRedirect to="/dofus/monstres" />} />
+          <Route path="/tuto-gaming/dofus/panoplies/:slug" element={<ParamRedirect to="/dofus/panoplies" />} />
+          <Route path="/tuto-gaming/dofus/havre-sac/:slug" element={<ParamRedirect to="/dofus/havresac" />} />
+          <Route path="/tuto-gaming/dofus/havresac/:slug" element={<ParamRedirect to="/dofus/havresac" />} />
           <Route path="/dofus/quetes-par-succes" element={<Navigate to="/dofus/quetes" replace />} />
           <Route path="/dofus/quetes-par-succes/:slug" element={<DofusQuestListingDetail />} />
           <Route path="/dofus/donjon-drop" element={<DonjonDropSimulation />} />

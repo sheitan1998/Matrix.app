@@ -1,0 +1,9 @@
+{
+  "updatedAt": "2027-01-01T02:41:06.399Z",
+  "datasets": [
+    "monsters",
+    "sets",
+    "havenbag",
+    "dungeons"
+  ]
+}

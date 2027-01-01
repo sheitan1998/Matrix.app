@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import DofusTopNav from '@/components/tuto-gaming/DofusTopNav';
 import DofusPagedList from '@/components/tuto-gaming/DofusPagedList';
+import DofusHavenbagList from '@/components/tuto-gaming/DofusHavenbagList';
 
 const SECTIONS = {
   achievements: {
@@ -62,7 +63,7 @@ export default function DofusSectionPage({ section }) {
       <DofusTopNav />
       <div className="max-w-7xl mx-auto pt-6">
         <Link to="/dofus" className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-5"><ArrowLeft className="w-4 h-4" />Retour à Dofus</Link>
-        <DofusPagedList {...SECTIONS[section]} />
+        {section === 'havenbag' ? <DofusHavenbagList /> : <DofusPagedList {...SECTIONS[section]} />}
       </div>
     </main>
   );

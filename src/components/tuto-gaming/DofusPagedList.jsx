@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import CatalogueImage from '@/components/tuto-gaming/CatalogueImage';
 
 // Liste paginée et filtrable alimentée par une action de la fonction dofusApi.
+// Pages déjà vues rejouées depuis localStorage puis revalidées en arrière-plan (pas d'écran de chargement).
+const CACHE_PREFIX = 'matrix-dofus-list:';
+const readCache = (key) => {
+  try { return JSON.parse(localStorage.getItem(CACHE_PREFIX + key)) || undefined; } catch { return undefined; }
+};
+const writeCache = (key, value) => {
+  try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value)); } catch { /* quota */ }
+};
+
 export default function DofusPagedList({ title, intro, action, listKey, queryKey, searchPlaceholder, renderItem }) {
   const [page, setPage] = useState(1);
   const [input, setInput] = useState('');
@@ -13,10 +22,12 @@ export default function DofusPagedList({ title, intro, action, listKey, queryKey
     queryKey: [queryKey, page, search],
     placeholderData: keepPreviousData,
     retry: 1,
+    initialData: () => readCache(`${queryKey}:${page}:${search}`),
     staleTime: 30 * 60 * 1000,
     queryFn: async () => {
       const response = await base44.functions.invoke('dofusApi', { action, lang: 'fr', page, search });
       if (response.data?.error) throw new Error(response.data.error);
+      writeCache(`${queryKey}:${page}:${search}`, response.data);
       return response.data;
     },
   });
@@ -35,7 +46,7 @@ export default function DofusPagedList({ title, intro, action, listKey, queryKey
         </label>
         <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Rechercher</button>
       </form>
-      {isLoading && <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />Chargement…</p>}
+      {isLoading && <ul aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 9 }, (_, index) => <li key={index} className="h-20 animate-pulse rounded-xl border bg-card/60" />)}</ul>}
       {isError && <div role="alert" className="rounded-xl border border-destructive/40 p-4"><p>Données temporairement indisponibles.</p><button type="button" onClick={() => refetch()} className="mt-2 rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground">Réessayer</button></div>}
       {data && !rows.length && <p className="py-8 text-center text-muted-foreground">Aucun résultat.</p>}
       {rows.length > 0 && <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map((row) => <li key={row.id} className="flex gap-3 rounded-xl border bg-card p-3">{renderItem(row, CatalogueImage)}</li>)}</ul>}

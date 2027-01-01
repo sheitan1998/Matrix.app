@@ -1,0 +1,50 @@
+import React, { useDeferredValue, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Search } from "lucide-react";
+import useDofusSnapshot from "@/lib/dofusSnapshot";
+import { expandHavenbagTheme, havenbagPath, normalizeText } from "@/lib/dofusCatalogue";
+
+export default function DofusHavenbagList() {
+  const { data } = useDofusSnapshot("havenbag");
+  const [input, setInput] = useState("");
+  const search = useDeferredValue(input);
+  const themes = useMemo(() => {
+    const query = normalizeText(search.trim());
+    return (data?.items || []).map(expandHavenbagTheme).filter((theme) => !query || normalizeText(theme.name).includes(query));
+  }, [data, search]);
+
+  return (
+    <section aria-labelledby="havenbag-title" className="space-y-4">
+      <div>
+        <h1 id="havenbag-title" className="text-xl font-bold">Havre-sac</h1>
+        <p className="text-sm text-muted-foreground">Thèmes de Havre-sac : chaque thème a sa page dédiée (description, galerie, variantes et navigation).</p>
+      </div>
+      <label className="relative block max-w-sm">
+        <span className="sr-only">Rechercher un thème</span>
+        <Search aria-hidden="true" className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+        <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Rechercher un thème" className="w-full rounded-lg border bg-background py-2 pl-9 pr-3 text-sm" />
+      </label>
+      {!data && (
+        <ul aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 9 }, (_, index) => <li key={index} className="h-20 animate-pulse rounded-xl border bg-card/60" />)}
+        </ul>
+      )}
+      {data && !themes.length && <p className="py-8 text-center text-muted-foreground">Aucun résultat.</p>}
+      {themes.length > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {themes.map((theme) => (
+            <li key={theme.id}>
+              <Link to={havenbagPath(theme)} className="flex h-full gap-3 rounded-xl border border-primary/20 bg-card p-3 transition-colors hover:border-primary/50">
+                {theme.gallery?.[0] ? <img src={theme.gallery[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <div aria-hidden="true" className="h-14 w-14 shrink-0 rounded-lg bg-gradient-to-br from-primary/40 via-background to-primary/10" />}
+                <div className="min-w-0">
+                  <h2 className="font-semibold leading-tight">{theme.name}</h2>
+                  <p className="text-xs text-muted-foreground">Thème n° {theme.id}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
