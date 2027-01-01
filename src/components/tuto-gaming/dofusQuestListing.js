@@ -6,6 +6,8 @@ import { DIMENSIONS_CHILD_QUESTS } from './dimensions/children.js';
 import { MONDIALES_CHILD_QUESTS } from './mondiales/children.js';
 import { ELIOCALYPSE_CHILD_QUESTS, VALONIA_CHILD_QUESTS } from './eliocalypse/children.js';
 import { ASTRUB_CHILD_QUESTS, AMAKNA_CHILD_QUESTS, SUFOKIA_CHILD_QUESTS, BONTA_BRAKMAR_CHILD_QUESTS, FORET_CHILD_QUESTS, KOALAKS_CHILD_QUESTS } from './zones/children.js';
+import { REMAINING_CHILD_ENTRIES } from './zones/remainingChildren.js';
+import { REMAINING_EXTRA_ENTRIES } from './zones/remainingExtra.js';
 
 export const CHILD_GROUP_PREFIX = 'Quêtes de ';
 const FRIGOST_CHILD_ENTRIES = (() => {
@@ -178,6 +180,16 @@ const RAW_SECTIONS = [
   },
 ];
 
+const HIDE_CHILD_CATEGORIES = new Set();
+for (const section of RAW_SECTIONS) {
+  for (const category of section.categories) {
+    const extra = (REMAINING_CHILD_ENTRIES[`${section.id}|${category[0]}`] || []).concat(REMAINING_EXTRA_ENTRIES[`${section.id}|${category[0]}`] || []);
+    if (!extra.length) continue;
+    category[1] = category[1].concat(extra);
+    HIDE_CHILD_CATEGORIES.add(`${section.id}|${category[0]}`);
+  }
+}
+
 export const QUEST_LISTING_BASE = '/dofus/quetes';
 export const LEGACY_QUEST_LISTING_BASE = '/dofus/quetes-par-succes';
 export const QUEST_SINGULAR_BASE = '/dofus/quete';
@@ -285,6 +297,9 @@ const ZONE_AGGREGATES = ['Toutes les quêtes de Bonta et Brâkmar', 'Toutes les 
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && ZONE_SUCCESS_CATEGORIES.includes(quest.category) && !(quest.group || '').startsWith(CHILD_GROUP_PREFIX) && !ZONE_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
 const PANDALA_AGGREGATES = ['Toutes les quêtes de Pandala', 'Toutes les quêtes du Pandamonium'].map(questSlug);
 SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.sectionId === 'succes' && quest.category === 'Île de Pandala' && !quest.group && !PANDALA_AGGREGATES.includes(quest.slug)).map((quest) => quest.slug));
+const REMAINING_GROUP_TITLES = new Set();
+for (const [key, entries] of Object.entries(REMAINING_CHILD_ENTRIES)) if (!key.startsWith('anciennes|')) for (const entry of entries) if (entry.startsWith('# ')) REMAINING_GROUP_TITLES.add(questSlug(entry.slice(2).replace(/^Quêtes de « | »$/g, '').replace(/ »$/, '')));
+SUCCESS_SLUGS.push(...ALL_LISTED_QUESTS.filter((quest) => quest.slug === 'second-temps' || quest.slug === 'poil-de-cawotte' || (HIDE_CHILD_CATEGORIES.has(`${quest.sectionId}|${quest.category}`) && !quest.group && REMAINING_GROUP_TITLES.has(quest.slug))).filter((quest) => !SUCCESS_SLUGS.includes(quest.slug)).map((quest) => quest.slug));
 export const isSuccessSlug = (slug) => SUCCESS_SLUGS.includes(slug);
 export const questListingPath = (slug) => `${isSuccessSlug(slug) ? SUCCESS_BASE : QUEST_LISTING_BASE}/${slug}`;
 
@@ -304,6 +319,10 @@ export function successOnlyListing(listing = QUEST_LISTING) {
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }
       if (section.id === 'succes' && (category.name === 'Île de Pandala' || category.name === 'Dimensions Divines' || category.name === 'Quêtes Mondiales' || category.name === 'Eliocalypse' || category.name === 'Archipel de Valonia' || ZONE_SUCCESS_CATEGORIES.includes(category.name))) {
+        const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
+        return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
+      }
+      if (HIDE_CHILD_CATEGORIES.has(`${section.id}|${category.name}`)) {
         const groups = category.groups.filter((group) => !group.name.startsWith(CHILD_GROUP_PREFIX));
         return { ...category, groups, quests: groups.flatMap((group) => group.quests) };
       }

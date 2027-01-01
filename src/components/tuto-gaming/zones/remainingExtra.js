@@ -1,0 +1,50 @@
+// Quêtes citées en prérequis ou en déblocage qui n'avaient pas encore d'entrée dans l'index.
+export const REMAINING_EXTRA_ENTRIES = {
+  'evenements|Île de Nowel': [
+    "Fraîcheur de l'ivre",
+    'Métamorphoooose !',
+    'Préparatifs de Nowel',
+    'Joyeux Nowel',
+    'Les boutiques de Nowel',
+    "L'Étoile de l'Atelier",
+    "L'Étoile des Was Mages",
+    'Comme les Was Mages ont galéré',
+    'Bien lubrifier pour mieux tirer',
+    'G.O. pardi !',
+    "L'Étoile du Sapik",
+    "L'Étoile des Glutins Farceurs",
+    "L'Étoile des Donjons",
+    "L'Étoile des Grincheux",
+    "L'empire de la jetée",
+    'Souvenirs entomologiques',
+  ],
+  'evenements|Archipel de Vulkania': [
+    'Nostalgie, quand tu nous tiens',
+    'Premier Contact',
+    'Prise de sang',
+    'Cueillette Vulkaine',
+    'Déboisement Vulkain',
+    'Écrémage Vulkain',
+    'Pêche Vulkaine',
+    'Récolte Vulkaine',
+  ],
+  'succes|Île de Pandala': ['Eau courante', 'Boisson pour un champion'],
+};
+
+// Variantes de titres rencontrées dans les prérequis, rattachées à l'entrée existante.
+export const QUEST_TITLE_ALIASES = {
+  'On recherche Maxi-Malle': 'On recherche la Maxi-Malle',
+  "On recherche YeCh'Ti": "On recherche le YeCh'Ti",
+  'On recherche Docteur Eggob': 'On recherche le Docteur Eggob',
+  'On recherche Hyperscampe': "On recherche l'Hyperscampe",
+  'On recherche Psikopompe': 'On recherche le Psikopompe',
+  'On recherche Chevalier de Glace': 'On recherche le Chevalier de Glace',
+  'On recherche Ogivol Scalarcin': 'On recherche Ogivol Scarlarcin',
+  'Wambo des bacs à sables': 'Wambo des bacs à sable',
+  'La raison de plus fort': 'La raison du plus fort',
+  "Le monde à l'envers": "Le monde à l'envers (partie 1)",
+  'Éklate vulkaine pour…': 'Éklate vulkaine',
+  'Éklate vulkaine pour ...': 'Éklate vulkaine',
+  'Kilukru pour…': 'Kilukru',
+  'On recherche Fouduglen L’écureuil': "On recherche Foudulgen L'écureuil",
+};
