@@ -10,7 +10,9 @@ test('sitemap.xml : uniquement des URLs https://matrix-hub.app, sans index imbri
   assert.ok(locs.length > 0);
   for (const loc of locs) assert.ok(loc.startsWith(`${SITE}/`), loc);
   assert.ok(!locs.includes(`${SITE}/functions/sitemapEntities`), 'sitemapEntities est un index : il doit être aplati');
-  for (const loc of ['/sitemap-dofus-pages.xml', '/sitemap-gta6.xml', '/functions/sitemapGta6']) assert.ok(locs.includes(SITE + loc), loc);
+  for (const loc of ['/sitemap-dofus-pages.xml', '/sitemap-dofus-pages-2.xml', '/sitemap-gta6.xml']) assert.ok(locs.includes(SITE + loc), loc);
+  assert.equal(new Set(locs).size, locs.length, 'doublon dans l\'index');
+  assert.ok(!locs.includes(`${SITE}/functions/sitemapGta6`), 'GTA VI est servi par le sitemap statique');
   for (const kind of ['fs-mod', 'fortnite-cosmetic', 'fortnite-map', 'rl-item']) {
     assert.ok(locs.some((loc) => loc.includes(`sitemapEntities?kind=${kind}&page=`)), kind);
   }
