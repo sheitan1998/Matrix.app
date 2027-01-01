@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import GameSeoBlock from "@/components/seo/GameSeoBlock";
-import { ArrowLeft, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import DofusFilters from '@/components/tuto-gaming/DofusFilters';
 import DofusItemCard from '@/components/tuto-gaming/DofusItemCard';
 import DofusItemModal from '@/components/tuto-gaming/DofusItemModal';
@@ -14,6 +14,8 @@ import DofusClasses from '@/components/tuto-gaming/DofusClasses';
 import DofusAlmanax from '@/components/tuto-gaming/DofusAlmanax';
 import DofusMap from '@/components/tuto-gaming/DofusMap';
 import DofusDungeonCatalogue from '@/components/tuto-gaming/DofusDungeonCatalogue';
+import DofusMonsterCatalogue from '@/components/tuto-gaming/DofusMonsterCatalogue';
+import DofusSetCatalogue from '@/components/tuto-gaming/DofusSetCatalogue';
 import DofusTopNav from '@/components/tuto-gaming/DofusTopNav';
 import { DOFUS_EXTRA_LINKS, parseDofusSearch } from '@/components/tuto-gaming/dofusNavItems';
 import { decodeBuild } from '@/components/tuto-gaming/dofusBuildShare';
@@ -73,10 +75,10 @@ export default function Dofus() {
     {tab === 'dungeons' && <div role="tabpanel" id="dofus-panel-dungeons" aria-label="Contenu Dofus"><DofusDungeonCatalogue /></div>}
     <section role="tabpanel" id="dofus-panel-catalogue" aria-label="Contenu Dofus" hidden={tab !== 'catalogue'}>
     <DofusFilters query={query} onChange={setQuery} />
-    {data.source === 'reference' && <p role="status" className="mb-4 text-sm text-muted-foreground">Catalogue de référence sauvegardé : statistiques et recettes consultables immédiatement.{data.message ? ' DofusDB est temporairement indisponible.' : ''}</p>}
-    {isFetching && <p className="flex items-center gap-2 mb-4 text-xs text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" />Actualisation DofusDB en cours...</p>}
+    {query.category === 'monsters' ? <DofusMonsterCatalogue /> : query.category === 'sets' ? <DofusSetCatalogue /> : <>{data.source === 'reference' && <p role="status" className="mb-4 text-sm text-muted-foreground">Catalogue de référence sauvegardé : statistiques et recettes consultables immédiatement.{data.message ? ' DofusDB est temporairement indisponible.' : ''}</p>}
+    {isFetching && <p role="status" className="sr-only">Mise à jour en arrière-plan</p>}
     {data.items.length ? <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">{data.items.map((item) => query.category === 'sets' ? <DofusSetCard key={item.id} set={item} onClick={() => setSelectedItem(item)} /> : <DofusItemCard key={item.id} item={item} onClick={() => setSelectedItem(item)} />)}</div> : <p className="text-center py-12 text-muted-foreground">{data.message && ['monsters', 'sets', 'resources'].includes(query.category) ? 'Cette section est temporairement indisponible.' : 'Aucun objet ne correspond à ces filtres.'}</p>}
-    <div className="flex items-center justify-center gap-4 mt-8"><button aria-label="Page précédente" disabled={query.page <= 1 || isFetching} onClick={() => setQuery({ ...query, page: query.page - 1 })} className="p-2 rounded-lg bg-secondary disabled:opacity-30"><ChevronLeft className="w-5 h-5" /></button><span className="text-sm text-muted-foreground">Page {query.page} · {data.total} résultats</span><button aria-label="Page suivante" disabled={!data.has_more || isFetching} onClick={() => setQuery({ ...query, page: query.page + 1 })} className="p-2 rounded-lg bg-secondary disabled:opacity-30"><ChevronRight className="w-5 h-5" /></button></div>
+    <div className="flex items-center justify-center gap-4 mt-8"><button aria-label="Page précédente" disabled={query.page <= 1 || isFetching} onClick={() => setQuery({ ...query, page: query.page - 1 })} className="p-2 rounded-lg bg-secondary disabled:opacity-30"><ChevronLeft className="w-5 h-5" /></button><span className="text-sm text-muted-foreground">Page {query.page} · {data.total} résultats</span><button aria-label="Page suivante" disabled={!data.has_more || isFetching} onClick={() => setQuery({ ...query, page: query.page + 1 })} className="p-2 rounded-lg bg-secondary disabled:opacity-30"><ChevronRight className="w-5 h-5" /></button></div></>}
     {selectedItem && (selectedItem.category === 'sets' ? <DofusSetModal set={selectedItem} onClose={() => setSelectedItem(null)} /> : <DofusItemModal item={selectedItem} category={query.category} onClose={() => setSelectedItem(null)} />)}
     </section>
     {tab !== 'simulation' && <GameSeoBlock page="dofus" />}

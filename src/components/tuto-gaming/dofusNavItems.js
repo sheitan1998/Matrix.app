@@ -40,6 +40,8 @@ export function activeIdFromPath(pathname) {
   if (pathname === '/dofus/succes') return 'achievements';
   if (pathname.startsWith('/dofus/challenges')) return 'challenges';
   if (pathname.startsWith('/dofus/havresac')) return 'havenbag';
+  if (pathname.startsWith('/dofus/monstres')) return 'monsters';
+  if (pathname.startsWith('/dofus/panoplies')) return 'sets';
   return null;
 }
 

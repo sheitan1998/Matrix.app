@@ -1,51 +1,43 @@
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, Loader2, Search } from "lucide-react";
-import useDofusDungeons from "@/hooks/useDofusDungeons";
+import { AlertTriangle, Search } from "lucide-react";
+import { useDofusDungeonCatalogue } from "@/hooks/useDofusDungeons";
 import { LEVEL_BRACKET_OPTIONS } from "@/lib/dungeonVisuals";
 import DofusDungeonCard from "@/components/tuto-gaming/DofusDungeonCard";
-
-const normalize = (value) =>
-  String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+import { normalizeText } from "@/lib/dofusCatalogue";
 
 export default function DofusDungeonCatalogue() {
-  const { data = [], isLoading, isError } = useDofusDungeons();
+  const { data, isPending, isError, isRefreshing } = useDofusDungeonCatalogue();
   const [search, setSearch] = useState("");
   const [bracket, setBracket] = useState("all");
 
   const filteredDungeons = useMemo(() => {
-    const query = normalize(search.trim());
+    const query = normalizeText(search.trim());
     return data.filter((dungeon) => {
       const bracketMatch = bracket === "all" || dungeon.levelBracket === bracket;
       const searchMatch =
         !query ||
-        normalize(dungeon.name).includes(query) ||
-        normalize(dungeon.bossName).includes(query) ||
-        normalize(dungeon.zone).includes(query);
+        normalizeText(dungeon.name).includes(query) ||
+        normalizeText(dungeon.bossName).includes(query) ||
+        normalizeText(dungeon.zone).includes(query);
       return bracketMatch && searchMatch;
     });
   }, [data, search, bracket]);
 
   return (
-    <section>
+    <section aria-busy={isRefreshing && !data.length}>
       <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-5">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-          Catalogue officiel
-        </p>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">Catalogue officiel</p>
         <h2 className="mt-1 text-2xl font-black">Tous les donjons Dofus</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {data.length} fiches, dont {data.filter((dungeon) => !dungeon.isLegacy).length} officielles DofusDB et {data.filter((dungeon) => dungeon.isLegacy).length} legacy conservées, avec leur portrait officiel et, quand il existe, leur gardien. Chaque carte ouvre sa fiche dédiée ; le bouton Simuler lance le simulateur de ce donjon.
+          {data.length} fiches, dont {data.filter((dungeon) => !dungeon.isLegacy).length} officielles DofusDB et{" "}
+          {data.filter((dungeon) => dungeon.isLegacy).length} legacy conservées, avec leur portrait officiel et, quand il
+          existe, leur gardien. Chaque carte ouvre sa fiche dédiée ; le bouton Simuler lance le simulateur de ce donjon.
         </p>
 
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
           <label className="relative block w-full lg:max-w-sm">
             <span className="sr-only">Rechercher un donjon, un boss ou une zone</span>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               type="search"
               value={search}
@@ -78,11 +70,12 @@ export default function DofusDungeonCatalogue() {
         </div>
       </div>
 
-      {isLoading && (
-        <p role="status" className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Chargement des donjons DofusDB…
-        </p>
+      {isPending && (
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className="h-56 animate-pulse rounded-2xl border border-primary/10 bg-card/60" />
+          ))}
+        </div>
       )}
 
       {isError && (
@@ -92,13 +85,13 @@ export default function DofusDungeonCatalogue() {
         </p>
       )}
 
-      {!isLoading && !isError && filteredDungeons.length === 0 && (
+      {!isPending && !isError && filteredDungeons.length === 0 && (
         <p className="mt-5 rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           Aucun donjon ne correspond à cette recherche.
         </p>
       )}
 
-      {!isLoading && !isError && filteredDungeons.length > 0 && (
+      {filteredDungeons.length > 0 && (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredDungeons.map((dungeon) => (
             <DofusDungeonCard key={dungeon.slug} dungeon={dungeon} />

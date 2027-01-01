@@ -763,6 +763,47 @@ export default async function(req) {
       return dataResponse({themes:filtered,total:filtered.length,source:'DofusDB'});
     }
 
+    if (action === 'getMonster') {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ error: 'Identifiant de monstre invalide' }, { status: 400 });
+      const cacheKey = `monster:v1:${lang}:${id}`;
+      const cached = getCached(cacheKey);
+      if (cached) return dataResponse(cached);
+      const response = await fetchDofusCollection('monsters', { '$limit': '1', 'id': String(id) }, 12000);
+      const monster = response.data?.[0];
+      if (!monster) return Response.json({ error: 'Monstre introuvable' }, { status: 404 });
+      const drops = (monster.drops || []).filter(drop => Number.isSafeInteger(Number(drop.objectId)));
+      const [items, races, areas] = await Promise.all([
+        drops.length ? fetchDofusByIds('items', [...new Set(drops.map(drop => Number(drop.objectId)))].slice(0, 100)).catch(() => []) : [],
+        monster.race ? fetchDofusByIds('monster-races', [Number(monster.race)]).catch(() => []) : [],
+        (monster.subareas || []).length ? fetchDofusByIds('subareas', monster.subareas.map(Number).slice(0, 50)).catch(() => []) : [],
+      ]);
+      const itemById = new Map(items.map(item => [Number(item.id), item]));
+      const result = {
+        id,
+        name: monster.name?.[lang] || monster.name?.fr || `Monstre ${id}`,
+        img: monster.img || null,
+        family: races[0]?.name?.[lang] || races[0]?.name?.fr || '',
+        zones: areas.map(area => ({ id: Number(area.id), name: area.name?.[lang] || area.name?.fr || `Zone ${area.id}` })),
+        drops: drops.map(drop => {
+          const item = itemById.get(Number(drop.objectId));
+          const name = item?.name?.[lang] || item?.name?.fr || '';
+          return {
+            id: Number(drop.objectId),
+            name: name || `Objet ${drop.objectId}`,
+            slug: name ? dofusItemSlug(name) : '',
+            img: item ? imgUrl(item) : null,
+            level: Number(item?.level) || 0,
+            rates: (drop.percentDropsForGrades || []).map(Number),
+            prospectingRequired: Number(drop.hasCriteria) ? true : false,
+          };
+        }),
+        source: 'DofusDB',
+      };
+      setCached(cacheKey, result);
+      return dataResponse(result);
+    }
+
     return Response.json({ error: 'Action inconnue' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

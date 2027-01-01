@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { ALL_LISTED_QUESTS, CHILD_GROUP_PREFIX, QUEST_LISTING_BASE, SUCCESS_BASE, findListedQuest, isSuccessSlug, questListingPath, resolveQuestSlug } from '@/components/tuto-gaming/dofusQuestListing';
 import { QUEST_DETAILS } from '@/components/tuto-gaming/dofusQuestDetails';
 import { BEGINNER_QUESTS } from '@/components/tuto-gaming/dofusBeginnerQuests';
+import { questCompleteness } from '@/components/tuto-gaming/dofusQuestStatus';
 import QuestComments from '@/components/tuto-gaming/QuestComments';
 import AuthModal from '@/components/landing/AuthModal';
 import CoordText from '@/components/tuto-gaming/CopyCoordinates';
@@ -116,6 +117,7 @@ export default function DofusQuestListingDetail() {
       <span>{quest.category}</span><ChevronRight className="w-3 h-3" /><span aria-current="page" className="text-foreground">{quest.title}</span>
     </nav>
     <h1 className="text-3xl font-bold mb-2 text-center uppercase">{quest.title}</h1>
+    <p className="mb-3 text-center"><span data-quest-status={questCompleteness(quest.slug).status} className={`inline-block rounded-full border px-3 py-0.5 text-xs font-semibold ${questCompleteness(quest.slug).status === 'verified' ? 'border-emerald-500/40 text-emerald-300' : 'border-amber-500/40 text-amber-300'}`}>{questCompleteness(quest.slug).status === 'verified' ? 'Fiche vérifiée' : 'Fiche en cours de rédaction'}</span></p>
     <p className="text-sm text-muted-foreground mb-6 text-center">Section : {quest.sectionTitle} · Catégorie : {quest.category}{quest.group ? ` · ${quest.group}` : ''}{quest.note ? ` · ${quest.note}` : ''}</p>
     <section aria-label="Fiche d'informations" className="rounded-xl border border-border bg-card p-4 mb-4"><dl>
       <InfoRow label="Prérequis">

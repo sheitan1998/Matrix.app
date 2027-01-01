@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Dices, MapPin, Skull } from "lucide-react";
 import DungeonArtwork from "@/components/tuto-gaming/donjon-drop/DungeonArtwork";
+import { monsterPathById } from "@/lib/dofusCatalogue";
 
 export default function DofusDungeonCard({ dungeon }) {
   const boss = dungeon.bossName || dungeon.boss || "Expédition";
@@ -43,7 +44,16 @@ export default function DofusDungeonCard({ dungeon }) {
         </div>
       </Link>
 
-      <div className="px-4 pb-4">
+      <div className="flex flex-col gap-2 px-4 pb-4">
+        {dungeon.monsterId ? (
+          <Link
+            to={monsterPathById(dungeon.monsterId, boss)}
+            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-primary/30 px-2 text-xs font-semibold text-foreground transition-colors hover:bg-primary/10"
+          >
+            <Skull className="h-3.5 w-3.5" aria-hidden="true" />
+            Fiche du boss
+          </Link>
+        ) : null}
         <Link
           to={simulationLink}
           className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-primary px-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
