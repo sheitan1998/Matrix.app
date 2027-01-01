@@ -195,24 +195,31 @@ export function fortniteCosmeticToEntity(item: any, setItems: any[] = []): Entit
 
 export function fortniteMapToEntity(map: any): Entity {
   const code = normalizeMapCode(map?.map_code || map?.code);
+  const metrics = map?.metrics || {};
+  const creator = map?.creator_name && !/non fourni/i.test(map.creator_name) ? map.creator_name : map?.api_creator || map?.creator_name;
   return buildEntity('fortnite-map', {
     id: code,
-    title: map?.title,
-    subtitle: map?.creator_name ? `Par ${clean(map.creator_name, 80)}` : '',
+    title: map?.title || map?.api_title,
+    subtitle: creator ? `Par ${clean(creator, 80)}` : '',
     category: map?.category,
-    description: map?.description,
-    images: [...(map?.gallery || []), map?.image_url, map?.thumbnail_url],
-    facts: [
-      ['Code d’île', code], ['Créateur', map?.creator_name], ['Catégorie', map?.category],
-      ['Joueurs en ce moment', map?.live_players != null ? map.live_players : ''],
-      ['Vues', map?.views], ['Votes', map?.votes ?? map?.likes],
+    description: map?.description || map?.api_description,
+    images: [
+      ...(map?.gallery || []), map?.image_url, map?.api_thumbnail, map?.thumbnail_url, map?.api_thumbnail_url,
+      map?.banner_url, ...(Array.isArray(map?.images) ? map.images : []), ...(Array.isArray(map?.screenshots) ? map.screenshots : []),
     ],
-    tags: [...(Array.isArray(map?.tags) ? map.tags : []), map?.category],
-    extra: { code },
-    updatedAt: map?.updated_date || map?.created_date,
+    facts: [
+      ['Code d’île', code], ['Créateur', creator], ['Catégorie', map?.category],
+      ['Mode de création', map?.created_in],
+      ['Joueurs en ce moment', map?.live_players != null ? map.live_players : ''],
+      ['Pic de joueurs (24 h)', metrics.peakCCU], ['Parties (24 h)', metrics.plays],
+      ['Vues', map?.views], ['Votes', map?.votes ?? map?.likes ?? metrics.favorites],
+      ['Monétisée', map?.earns_payout === true ? 'Oui' : map?.earns_payout === false ? 'Non' : ''],
+    ],
+    tags: [...(Array.isArray(map?.tags) ? map.tags : []), map?.category, map?.created_in],
+    extra: { code, metrics, descriptionSource: map?.description_source || (map?.description ? 'api' : null) },
+    updatedAt: map?.updated_date || map?.created_date || map?.last_synced_at,
   });
 }
-
 export function rocketLeagueItemToEntity(item: any, similar: any[] = []): Entity {
   const variants = Array.isArray(item?.variants) ? item.variants : [];
   const paints = variants.map((variant: any) => variant?.color_name).filter(Boolean);
@@ -222,15 +229,19 @@ export function rocketLeagueItemToEntity(item: any, similar: any[] = []): Entity
     subtitle: [item?.type, item?.rarity].filter(Boolean).join(' · '),
     category: item?.type,
     description: item?.description || '',
-    images: [...(item?.images || []), item?.image],
+    images: [...(item?.images || []), item?.image, ...variants.map((variant: any) => variant?.image_url)],
     facts: [
       ['Type', item?.type], ['Rareté', item?.rarity], ['Peinture', item?.paint],
       ['Peintures disponibles', paints.length ? paints.slice(0, 12).join(', ') : ''],
       ['Prix catalogue', item?.price != null ? `${item.price} crédits${item.priceEstimated ? ' (estimé)' : ''}` : ''],
       ['Carrosseries compatibles', Array.isArray(item?.compatibleBodies) ? item.compatibleBodies.slice(0, 8).join(', ') : ''],
-      ['Source', item?.source === 'epic' ? 'Catalogue Epic' : 'Snapshot communautaire'],
+      ['Source', item?.source === 'epic' ? 'Catalogue Epic' : item?.source === 'itemshop.gg' ? 'Boutique du jour' : 'Snapshot communautaire'],
+      ['Échangeable', item?.tradable === true ? 'Oui' : item?.tradable === false ? 'Non' : ''],
+      ['Peintable', item?.paintable === true ? 'Oui (15 peintures)' : item?.paintable === false ? 'Non' : ''],
+      ['Contenu', Array.isArray(item?.contents) ? item.contents.slice(0, 8).join(', ') : ''],
+      ['Section boutique', item?.section],
     ],
-    tags: [item?.type, item?.rarity, item?.category],
+    tags: [item?.type, item?.rarity, item?.category, ...paints.slice(0, 4)],
     related: similar.filter(other => other?.id !== item?.id).slice(0, 8).map(other => ({
       id: other.id, title: other.name, subtitle: [other.type, other.rarity].filter(Boolean).join(' · '), image: other.image || null,
       path: entityPath('rl-item', entitySlug('rl-item', other.id, other.name)),

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { readSnapshot, writeSnapshot } from '@/lib/persistentSnapshot';
 
 export default function useFortniteMaps(search, category) {
   const client = useQueryClient();
@@ -9,8 +10,11 @@ export default function useFortniteMaps(search, category) {
     const timer = setTimeout(() => setTerm(search), 200);
     return () => clearTimeout(timer);
   }, [search]);
+  const snapKey = `fortnite-maps:${term}:${category}`;
+  const snap = readSnapshot(snapKey);
   const result = useInfiniteQuery({
     queryKey: ['fortniteMaps', term, category],
+    ...(snap ? { initialData: { pages: [snap.data], pageParams: [null] }, initialDataUpdatedAt: snap.updatedAt } : {}),
     initialPageParam: null,
     staleTime: 900000,
     refetchInterval: 900000,
@@ -21,6 +25,7 @@ export default function useFortniteMaps(search, category) {
       });
       if (data?.error) throw new Error(data.error);
       if (!data) throw new Error('Réponse de cartes invalide');
+      if (pageParam == null) writeSnapshot(snapKey, data);
       return data;
     },
     getNextPageParam: page => page.has_more ? page.next_cursor : undefined,

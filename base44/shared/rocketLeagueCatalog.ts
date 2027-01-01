@@ -28,6 +28,9 @@ export type RocketLeagueCatalogItem = {
   accent: string;
   compatibleBodies: string[];
   variants: RocketLeaguePaintVariant[];
+  tradable?: boolean | null;
+  tradeIn?: boolean | null;
+  paintable?: boolean | null;
   source: 'epic' | 'community-snapshot' | 'remote';
 };
 
@@ -222,6 +225,9 @@ export function normalizeRocketLeagueCatalogItem(
     accent: paintMetadata.colorHex,
     compatibleBodies: compatibleBodies(value),
     variants: [variant],
+    tradable: typeof value.tradable === 'boolean' ? value.tradable : null,
+    tradeIn: typeof value.tradeIn === 'boolean' ? value.tradeIn : null,
+    paintable: typeof value.paintable === 'boolean' ? value.paintable : null,
     source: options.source || 'remote',
   };
 }

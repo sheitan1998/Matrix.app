@@ -7,6 +7,7 @@ import { PANDALA_QUEST_DETAILS } from './dofusPandalaQuests.js';
 import { DIMENSIONS_QUEST_DETAILS } from './dofusDimensionsQuests.js';
 import { MONDIALES_QUEST_DETAILS } from './dofusMondialesQuests.js';
 import { ELIOCALYPSE_QUEST_DETAILS } from './dofusEliocalypseQuests.js';
+import { GENERATED_QUEST_DETAILS } from './dofusGeneratedQuests.js';
 import { ZONES_QUEST_DETAILS } from './dofusZonesQuests.js';
 
 // Fiches des quetes debutants (tutoriel guide, Incarnam, Astrub). Les liens [texte](/dofus/quetes/<slug>) sont rendus comme liens internes.
@@ -495,3 +496,8 @@ Cette quête débloque l'accès à la Tourbière sans fond pour le succès ${SAC
 Object.assign(BEGINNER_QUESTS, buildIncarnamDetails(BEGINNER_QUESTS));
 Object.assign(BEGINNER_QUESTS, buildBontaDetails());
 Object.assign(BEGINNER_QUESTS, FRIGOST_DETAILS, FRIGOST_QUEST_DETAILS, BRAKMAR_QUEST_DETAILS, PANDALA_QUEST_DETAILS, DIMENSIONS_QUEST_DETAILS, MONDIALES_QUEST_DETAILS, ELIOCALYPSE_QUEST_DETAILS, ZONES_QUEST_DETAILS);
+
+// Fiches générées depuis DofusDB : ne remplacent jamais une fiche rédigée à la main.
+for (const [slug, details] of Object.entries(GENERATED_QUEST_DETAILS)) {
+  if (!BEGINNER_QUESTS[slug]) BEGINNER_QUESTS[slug] = details;
+}

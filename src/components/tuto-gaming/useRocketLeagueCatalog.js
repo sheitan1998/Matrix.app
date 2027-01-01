@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { readSnapshot, writeSnapshot } from '@/lib/persistentSnapshot';
 import {
   emptyRocketLeagueCatalog,
   ROCKET_LEAGUE_CATEGORY_LABELS,
@@ -8,7 +9,15 @@ import { DAILY_SHOP_CATEGORY_LABELS } from '@/components/tuto-gaming/rocketLeagu
 
 const CATALOG_TIMEOUT_MS = 20_000;
 let catalogPromise = null;
+const SNAPSHOT_KEY = 'rocket-league-daily-shop';
 let catalogValue = null;
+let revalidating = false;
+
+function seedFromSnapshot() {
+  const hit = readSnapshot(SNAPSHOT_KEY);
+  if (!hit || !Array.isArray(hit.data?.items) || !hit.data.items.length) return null;
+  return groupCatalog(hit.data.items.map(normalizeShopItem), { source: 'itemshop.gg', version: hit.data.shopDate || null, fallbackReason: null, fetchedAt: hit.data.updatedAt || new Date(hit.updatedAt).toISOString() });
+}
 
 const ALL_CATEGORY_KEYS = [
   ...new Set([...Object.keys(ROCKET_LEAGUE_CATEGORY_LABELS), ...Object.keys(DAILY_SHOP_CATEGORY_LABELS)]),
@@ -67,6 +76,7 @@ async function requestCatalog() {
   if (!data || !Array.isArray(data.items)) throw new Error('catalog_malformed');
   const items = data.items.map(normalizeShopItem);
   if (!items.length) throw new Error('catalog_empty');
+  writeSnapshot(SNAPSHOT_KEY, data);
   return groupCatalog(items, {
     source: 'itemshop.gg',
     version: data.shopDate || null,
@@ -76,7 +86,7 @@ async function requestCatalog() {
 }
 
 function loadCatalog() {
-  if (catalogValue) return Promise.resolve(catalogValue);
+  if (catalogValue && !revalidating) return Promise.resolve(catalogValue);
   if (!catalogPromise) {
     catalogPromise = withTimeout(requestCatalog())
       .then(value => { catalogValue = value; return value; })
@@ -87,6 +97,14 @@ function loadCatalog() {
 
 export default function useRocketLeagueCatalog() {
   const [attempt, setAttempt] = useState(0);
+  const [snapshotUsed] = useState(() => {
+    if (catalogValue) return false;
+    const seeded = seedFromSnapshot();
+    if (!seeded) return false;
+    catalogValue = seeded;
+    revalidating = true;
+    return true;
+  });
   const [state, setState] = useState(() => ({
     data: catalogValue,
     loading: !catalogValue,
@@ -95,10 +113,14 @@ export default function useRocketLeagueCatalog() {
 
   useEffect(() => {
     let active = true;
-    setState(current => ({ ...current, loading: true, error: '' }));
+    const seeded = snapshotUsed ? catalogValue : null;
+    if (seeded) setState({ data: seeded, loading: false, error: '' });
+    else setState(current => ({ ...current, loading: true, error: '' }));
     loadCatalog()
-      .then(data => { if (active) setState({ data, loading: false, error: '' }); })
+      .then(data => { revalidating = false; if (active) setState({ data, loading: false, error: '' }); })
       .catch(() => {
+        revalidating = false;
+        if (active && seeded) return;
         if (active) {
           setState({
             data: emptyRocketLeagueCatalog({ source: 'unavailable' }),
