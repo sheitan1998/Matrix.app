@@ -1,0 +1,24 @@
+{
+  "name": "DofusProgress",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Identifiant du proprietaire (progression strictement isolee par utilisateur)"
+    },
+    "achievement_ids": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "description": "Identifiants DofusDB des succes coches par le joueur"
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "create": { "data.user_id": "{{user.id}}" },
+    "read": { "data.user_id": "{{user.id}}" },
+    "update": { "data.user_id": "{{user.id}}" },
+    "delete": { "data.user_id": "{{user.id}}" }
+  }
+}

@@ -16,7 +16,7 @@ const CATEGORY_SUPER_TYPES = {
 
 // Les équipements d'élevage (abreuvoir, mangeoire…) sont répartis dans plusieurs types DofusDB
 // (Ressource de quête, Île de Frigost…) hors des super-types du catalogue : ils se retrouvent par leur nom.
-const BREEDING_NAME_PATTERN = '(Abreuvoir|Mangeoire|Baffeur|Foudroyeur|Caresseur|Dragofesse)';
+const BREEDING_NAME_PATTERN = '(Abreuvoir|Mangeoire|Baffeur|Foudroyeur|Caresseur|Dragofesse|Eau Potable)';
 
 async function getItemTypes() {
   const cacheKey = 'item_types_complete_v3';

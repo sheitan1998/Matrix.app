@@ -31,14 +31,16 @@ export default function DofusHavenbagList() {
       )}
       {data && !themes.length && <p className="py-8 text-center text-muted-foreground">Aucun résultat.</p>}
       {themes.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {themes.map((theme) => (
             <li key={theme.id}>
-              <Link to={havenbagPath(theme)} className="flex h-full gap-3 rounded-xl border border-primary/20 bg-card p-3 transition-colors hover:border-primary/50">
-                {theme.gallery?.[0] ? <img src={theme.gallery[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <div aria-hidden="true" className="h-14 w-14 shrink-0 rounded-lg bg-gradient-to-br from-primary/40 via-background to-primary/10" />}
-                <div className="min-w-0">
+              <Link to={havenbagPath(theme)} className="flex h-full flex-col overflow-hidden rounded-xl border border-primary/20 bg-card/80 backdrop-blur transition-all hover:border-primary/60 hover:shadow-[0_0_24px_rgba(139,92,246,0.25)]">
+                <div className="flex h-28 items-center justify-center bg-gradient-to-br from-primary/30 via-background to-primary/10">
+                  {theme.gallery?.[0] && <img src={theme.gallery[0]} alt={`Havre-sac ${theme.name}`} loading="lazy" className="h-20 w-20 object-contain" />}
+                </div>
+                <div className="min-w-0 p-3">
                   <h2 className="font-semibold leading-tight">{theme.name}</h2>
-                  <p className="text-xs text-muted-foreground">Thème n° {theme.id}</p>
+                  <p className="text-xs text-muted-foreground">{theme.stats ? `${theme.stats.total} éléments de décor` : `Thème n° ${theme.id}`}{theme.variants?.length ? ` · ${theme.variants.length} variante(s)` : ""}</p>
                 </div>
               </Link>
             </li>
