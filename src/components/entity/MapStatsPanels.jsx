@@ -45,10 +45,15 @@ function PlatformShare({ share }) {
 export default function MapStatsPanels({ entity }) {
   const stats = entity?.extra?.stats;
   const revenue = entity?.extra?.revenue;
-  if (!stats) return null;
+  const asOf = entity?.extra?.dataAsOf ? new Date(entity.extra.dataAsOf).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : null;
+  const notice = entity?.extra?.quotaBlocked && asOf
+    ? <p className="mt-6 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-100">Dernier relevé : {asOf}</p>
+    : null;
+  if (!stats) return notice;
   const tiles = buildEngagementTiles(stats);
   return (
     <div className="mt-6 space-y-6">
+      {notice && <div className="-mt-6">{notice}</div>}
       <section aria-labelledby="map-players">
         <h2 id="map-players" className="mb-3 text-lg font-black">Joueurs en temps réel</h2>
         <div className="grid gap-3 sm:grid-cols-3">

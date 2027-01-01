@@ -1,8 +1,10 @@
 import { islandCcuSample } from './creative.ts';
+import { creditMeter } from './quota.ts';
 
 const RETENTION_DAYS = 30;
 const TOUCH_INTERVAL_MS = 6 * 3600_000;
-const MAX_TRACKED_PER_RUN = 150;
+// Suivi limité au Top 10, une fois par jour : ~300 crédits/mois.
+const MAX_TRACKED_PER_RUN = 10;
 const BATCH = 8;
 
 /** Relevés stockés + pic historique d'une map ; une lecture échouée ne doit jamais casser la fiche. */
@@ -32,8 +34,9 @@ export async function touchTracking(base44, code, record) {
 }
 
 /**
- * Collecte périodique : une requête Epic (série horaire) par map suivie, par lots de 8, plafonnée à 150 maps
- * par passage (cartes du catalogue + cartes récemment consultées). Les relevés de plus de 30 jours sont purgés.
+ * Collecte quotidienne : une requête Epic (série horaire) par map du Top 10 du catalogue (jamais plus de
+ * 10 maps par passage). Elle s'arrête dès que le coupe-circuit mensuel est atteint. Les relevés de plus
+ * de 30 jours sont purgés.
  */
 export async function snapshotActiveMaps(base44) {
   const db = base44.asServiceRole.entities;
@@ -42,12 +45,13 @@ export async function snapshotActiveMaps(base44) {
     db.FortniteMapPeak.filter({}, { sort: '-last_seen_at', limit: MAX_TRACKED_PER_RUN }).catch(() => null),
   ]);
   const peaks = new Map((viewed?.items || []).map(item => [item.map_code, item]));
-  const codes = [...new Set([...(curated?.items || []).map(item => item.map_code), ...peaks.keys()])]
+  const codes = [...new Set((curated?.items || []).map(item => item.map_code))]
     .filter(code => /^\d{4}-\d{4}-\d{4}$/.test(code || ''))
     .slice(0, MAX_TRACKED_PER_RUN);
 
   let stored = 0;
   for (let i = 0; i < codes.length; i += BATCH) {
+    if (creditMeter.isBlocked()) break;
     await Promise.all(codes.slice(i, i + BATCH).map(async code => {
       const sample = await islandCcuSample(code).catch(() => null);
       if (!sample) return;
@@ -66,5 +70,5 @@ export async function snapshotActiveMaps(base44) {
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 86_400_000).toISOString();
   const old = await db.FortniteMapSnapshot.filter({ taken_at: { $lt: cutoff } }, { limit: 200 }).catch(() => null);
   for (const item of old?.items || []) await db.FortniteMapSnapshot.delete(item.id).catch(() => {});
-  return { tracked: codes.length, stored, purged: old?.items?.length || 0 };
+  return { tracked: codes.length, stored, purged: old?.items?.length || 0, blocked: creditMeter.isBlocked() };
 }

@@ -69,7 +69,13 @@ export function createEntityCache({ maxEntries = 500, now = () => Date.now(), sl
     return { value: await refresh(key, load, ttlMs, staleMs, retries, negativeTtlMs), state: 'MISS' as const };
   }
 
-  return { read, clear: () => entries.clear(), size: () => entries.size };
+  /** Dernière valeur connue, même périmée (0 appel) ; undefined si absente. */
+  const peek = <T>(key: string) => {
+    const entry = entries.get(key);
+    return entry && !entry.error ? entry.value as T : undefined;
+  };
+
+  return { read, peek, clear: () => entries.clear(), size: () => entries.size };
 }
 
 /** En-têtes CDN : le edge sert la version périmée pendant la revalidation. */

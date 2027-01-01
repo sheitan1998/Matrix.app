@@ -1,8 +1,8 @@
 import { createEntityCache, entityErrorResponse, entityResponse } from "../../shared/entityCache.ts";
 import { GTA6_SYNC_SOURCES, guardSyncResult, syncGta6Source } from "../../shared/gta6Wiki.ts";
 
-const TTL_MS = 6 * 60 * 60 * 1000;
-const STALE_MS = 7 * 24 * 60 * 60 * 1000;
+const TTL_MS = 31 * 24 * 60 * 60 * 1000;
+const STALE_MS = 31 * 24 * 60 * 60 * 1000;
 const cache = createEntityCache({ maxEntries: 32 });
 // Dernier jeu valide par rubrique : sert au garde-fou et de secours si le wiki renvoie un résultat suspect.
 const lastGood = new Map();

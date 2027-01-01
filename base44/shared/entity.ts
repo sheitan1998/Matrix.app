@@ -231,6 +231,7 @@ export function fortniteMapToEntity(map: any): Entity {
       code, metrics,
       descriptionSource: map?.description_source || (map?.description ? 'api' : null),
       stats: map?.stats || null,
+    dataAsOf: map?.cached_at || map?.last_synced_at || null,
       revenue: estimateIslandRevenue({
         minutesPerDay: metrics.minutesPerDay,
         peakCCU: map?.stats?.peak24h ?? metrics.peakCCU,
