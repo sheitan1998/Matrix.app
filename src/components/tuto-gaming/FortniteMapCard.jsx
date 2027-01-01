@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Copy, Check, User, Images } from "lucide-react";
-import { getCategoryMeta } from "@/components/tuto-gaming/fortniteMapsData";
+import { getCategoryMeta, getMapImages } from "@/components/tuto-gaming/fortniteMapsData";
 import VoteButtons from "@/components/tuto-gaming/VoteButtons";
 import LivePlayersBadge from '@/components/fortnite/LivePlayersBadge';
 import FortniteMapImage from "@/components/fortnite/FortniteMapImage";
@@ -11,7 +11,7 @@ export default function FortniteMapCard({ map, index = 0, onClick, user, feature
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const cat = getCategoryMeta(map.category);
-  const imageCount = (map.gallery?.length || 0) || (map.image_url ? 1 : 0);
+  const imageCount = getMapImages(map).length;
 
   const handleCopy = async (e) => {
     e.preventDefault();

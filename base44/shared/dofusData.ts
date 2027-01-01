@@ -16,7 +16,7 @@ export function normalizeDofusItem(item,lang='fr') {
     name,
     slug:dofusItemSlug(item.slug?.[lang]||item.slug?.fr||name)||String(item.id),
     level:item.level||0,
-    img:item.img||(item.iconId?`https://api.dofusdb.fr/img/items/${item.iconId}.png`:null),
+    img:item.img&&!/\/undefined\.png$/.test(item.img)?item.img:(item.iconId?`https://api.dofusdb.fr/img/items/${item.iconId}.png`:null),
     type:item.type?.name?.[lang]||item.type?.name?.fr||'',
     typeId:item.typeId,
     superTypeId:superType??null,

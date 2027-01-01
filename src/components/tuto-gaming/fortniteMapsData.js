@@ -1,5 +1,22 @@
 export const FORTNITE_BANNER = "https://media.base44.com/images/public/69e14a987a927963a9924d5a/719de61e0_Gemini_Generated_Image_q2fpd6q2fpd6q2fp.jpg";
 
+const MAP_IMAGE_FIELDS = ["image_url", "thumbnail_url", "api_thumbnail", "api_thumbnail_url", "banner_url", "bannerUrl", "cover_url", "coverUrl"];
+const MAP_IMAGE_LISTS = ["gallery", "images", "screenshots", "media", "media_urls", "galleryUrls"];
+
+/** Toutes les images d'une map (vignette, galerie, screenshots, bannières, médias additionnels), dédupliquées. */
+export function getMapImages(map) {
+  if (!map || typeof map !== "object") return [];
+  const urls = [];
+  const add = (value) => {
+    const url = typeof value === "string" ? value : value?.url || value?.src;
+    if (typeof url === "string" && /^https:\/\/\S+$/i.test(url)) urls.push(url);
+  };
+  (map.gallery || []).forEach(add);
+  MAP_IMAGE_FIELDS.forEach((field) => add(map[field]));
+  MAP_IMAGE_LISTS.forEach((field) => Array.isArray(map[field]) && map[field].forEach(add));
+  return [...new Set(urls)];
+}
+
 export const MAP_CATEGORIES = [
   { id: "all", label: "Tous", color: "#BF5AF2" },
   { id: "tycoon", label: "Tycoon", color: "#FBBF24" },

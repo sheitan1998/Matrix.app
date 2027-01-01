@@ -124,6 +124,8 @@ const DofusSetDetail = lazy(() => import('@/pages/tuto-gaming/DofusSetDetail'));
 const DofusHavenbagDetail = lazy(() => import('@/pages/tuto-gaming/DofusHavenbagDetail'));
 const DonjonDropSimulation = lazy(() => import('@/pages/tuto-gaming/DonjonDropSimulation'));
 const GTA6 = lazy(() => import('@/pages/tuto-gaming/GTA6'));
+const GTA6CategoryPage = lazy(() => import('@/pages/tuto-gaming/GTA6CategoryPage'));
+const GTA6ItemPage = lazy(() => import('@/pages/tuto-gaming/GTA6ItemPage'));
 const Rust = lazy(() => import('@/pages/tuto-gaming/Rust'));
 const Valheim = lazy(() => import('@/pages/tuto-gaming/Valheim'));
 const Valorant = lazy(() => import('@/pages/tuto-gaming/Valorant'));
@@ -275,6 +277,8 @@ const AuthenticatedApp = () => {
           <Route path="/tuto-gaming/farming-simulator-25/mods" element={<FarmingMods />} />
           <Route path="/tuto-gaming/farming-simulator-25/:categoryId" element={<FarmingSimCategory />} />
           <Route path="/gta-6" element={<GTA6 />} />
+          <Route path="/gta-6/:category" element={<GTA6CategoryPage />} />
+          <Route path="/gta-6/:category/:itemId" element={<GTA6ItemPage />} />
           <Route path="/rust" element={<Rust />} />
           <Route path="/valheim" element={<Valheim />} />
           <Route path="/valorant" element={<Valorant />} />

@@ -1,10 +1,9 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
 import { SITE_URL } from "@/lib/seoRoutes";
+import BreadcrumbPills from "@/components/ui/BreadcrumbPills";
 
 /**
- * SeoBreadcrumbs — fil d'Ariane visible + données structurées BreadcrumbList.
+ * SeoBreadcrumbs — fil d'Ariane visible (pilules) + données structurées BreadcrumbList.
  * items: [{ label, href }] — le dernier élément est la page courante (sans href).
  */
 export default function SeoBreadcrumbs({ items = [], className = "" }) {
@@ -34,27 +33,5 @@ export default function SeoBreadcrumbs({ items = [], className = "" }) {
 
   if (!items.length) return null;
 
-  return (
-    <nav aria-label="Fil d'Ariane" className={`mb-3 ${className}`}>
-      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      
-    </nav>);
-
+  return <BreadcrumbPills items={items} className={className} />;
 }

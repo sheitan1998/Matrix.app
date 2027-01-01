@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getCategoryMeta } from "@/components/tuto-gaming/fortniteMapsData";
+import { getCategoryMeta, getMapImages } from "@/components/tuto-gaming/fortniteMapsData";
 import { useViewTracker } from "@/hooks/useViewTracker";
 import LivePlayersBadge from "@/components/fortnite/LivePlayersBadge";
 import FortniteMapImage from "@/components/fortnite/FortniteMapImage";
@@ -19,7 +19,7 @@ export default function MapDetailModal({ map, onClose, user, onEdit }) {
   const [copied, setCopied] = useState("");
   const [actionError, setActionError] = useState("");
   const cat = getCategoryMeta(map?.category);
-  const images = map?.gallery?.length ? map.gallery : (map?.image_url ? [map.image_url] : []);
+  const images = getMapImages(map);
   const { trackView } = useViewTracker();
 
   useEffect(() => {
