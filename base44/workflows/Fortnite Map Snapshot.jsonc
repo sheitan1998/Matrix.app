@@ -1,0 +1,47 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "fortnite_map_snapshot",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "snapshot_maps": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "fortniteApi",
+            "args": {
+              "action": "snapshotActiveMaps"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Relev\u00e9 CCU des maps suivies",
+            "description": "150 maps max par passage, 1 requ\u00eate Epic par map, purge des relev\u00e9s > 30 jours"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Fortnite Map Snapshot",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/30 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Toutes les 30 minutes, enregistre le nombre de joueurs des maps suivies pour alimenter les courbes et les pics (24 h / historique) des fiches maps Fortnite."
+}

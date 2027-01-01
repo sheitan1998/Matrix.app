@@ -1,6 +1,7 @@
 // Schéma unifié des fiches « entité » (mods FS25, cosmétiques et maps Fortnite, items Rocket League).
 // Les builders de chemins doivent rester alignés avec src/lib/entityRoutes.js.
 export const SITE_URL = 'https://matrix-hub.app';
+import { estimateIslandRevenue } from './revenue.ts';
 export const ENTITY_KINDS = ['fs-mod', 'fortnite-cosmetic', 'fortnite-map', 'rl-item'] as const;
 export type EntityKind = typeof ENTITY_KINDS[number];
 
@@ -91,6 +92,8 @@ export function buildEntity(kind: EntityKind, input: {
   subtitle?: unknown;
   category?: unknown;
   description?: unknown;
+  /** Vraie description source : jamais complétée par le résumé de faits auto-généré. */
+  preserveDescription?: boolean;
   images?: Array<string | null | undefined>;
   facts?: Array<[string, unknown]>;
   tags?: unknown[];
@@ -111,7 +114,7 @@ export function buildEntity(kind: EntityKind, input: {
     .filter(fact => fact.value);
   const tags = [...new Set((input.tags || []).map(tag => clean(tag, 40)).filter(Boolean))].slice(0, 20);
   let description = clean(input.description, 8000);
-  if (description.length < 40 && facts.length >= 2) {
+  if (!input.preserveDescription && description.length < 40 && facts.length >= 2) {
     const summary = facts.slice(0, 6).map(fact => `${fact.label} : ${fact.value}`).join(' · ');
     description = `${title}${input.category ? ` (${clean(input.category, 80)})` : ''} — ${summary}.${description ? ` ${description}` : ''}`.slice(0, 8000);
   }
@@ -208,6 +211,7 @@ export function fortniteMapToEntity(map: any): Entity {
     subtitle: creator ? `Par ${clean(creator, 80)}` : '',
     category: map?.category,
     description: map?.description || map?.api_description,
+    preserveDescription: map?.description_source === 'api' || map?.description_source === 'stored',
     images: [
       ...(map?.gallery || []), map?.image_url, map?.api_thumbnail, map?.thumbnail_url, map?.api_thumbnail_url,
       map?.banner_url, map?.bannerUrl, map?.cover_url, ...(map?.media_urls || []),
@@ -218,12 +222,22 @@ export function fortniteMapToEntity(map: any): Entity {
       ['Code d’île', code], ['Créateur', creator], ['Catégorie', map?.category],
       ['Mode de création', map?.created_in],
       ['Joueurs en ce moment', map?.live_players != null ? map.live_players : ''],
-      ['Pic de joueurs (24 h)', metrics.peakCCU], ['Parties (24 h)', metrics.plays],
+      ['Pic de joueurs (24 h)', map?.stats?.peak24h ?? metrics.peakCCU], ['Parties (24 h)', metrics.plays],
       ['Vues', map?.views], ['Votes', map?.votes ?? map?.likes ?? metrics.favorites],
       ['Monétisée', map?.earns_payout === true ? 'Oui' : map?.earns_payout === false ? 'Non' : ''],
     ],
     tags: [...(Array.isArray(map?.tags) ? map.tags : []), map?.category, map?.created_in],
-    extra: { code, metrics, descriptionSource: map?.description_source || (map?.description ? 'api' : null) },
+    extra: {
+      code, metrics,
+      descriptionSource: map?.description_source || (map?.description ? 'api' : null),
+      stats: map?.stats || null,
+      revenue: estimateIslandRevenue({
+        minutesPerDay: metrics.minutesPerDay,
+        peakCCU: map?.stats?.peak24h ?? metrics.peakCCU,
+        retentionD7: metrics.retentionD7,
+        earnsPayout: map?.earns_payout,
+      }),
+    },
     updatedAt: map?.updated_date || map?.created_date || map?.last_synced_at,
   });
 }

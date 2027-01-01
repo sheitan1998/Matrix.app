@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getCatalogPage, getCatalog, clearCatalogCache } from './catalog.ts';
 import { creativePage, enrichMaps, islandDetails, islandSnapshot } from './creative.ts';
+import { loadHistory, snapshotActiveMaps, touchTracking } from './history.ts';
 import { cached } from './cache.ts';
 import { waitUntil } from 'base44:runtime';
 import { createApiCache, dataResponse } from "../../shared/apiCache.ts";
@@ -90,12 +91,34 @@ async function cosmeticEntity(id) {
   return fortniteCosmeticToEntity(item, siblings);
 }
 
+// Description officielle via le service Liens d'Epic (nécessite le jeton EOS configuré) ; null si indisponible.
+async function officialDescription(base44, code) {
+  try {
+    return await cached(`description:${code}`, 6 * 3600_000, async () => {
+      const config = await getConfig(base44);
+      if (!config?.client_id || !config?.client_secret) return null;
+      const token = await getEosToken(config);
+      const response = await fetch(`https://links-public-service-live.ol.epicgames.com/links/api/fn/mnemonic/${code}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return null;
+      const metadata = (await response.json())?.metadata || {};
+      return String(metadata.introduction || metadata.description || '').trim() || null;
+    });
+  } catch {
+    return null;
+  }
+}
+
 async function mapEntity(base44, code) {
   const stored = await base44.entities.FortniteMap.filter({ map_code: code }, { limit: 1 }).catch(() => null);
   const record = stored?.items?.[0];
   const base = record ? (await enrichMaps([record]))[0] : null;
-  const map = await islandDetails(code, base);
+  const history = await loadHistory(base44, code).catch(() => null);
+  const map = await islandDetails(code, base, { history: history || undefined, fetchDescription: id => officialDescription(base44, id) });
   if (!map) throw new EntityNotFoundError('Map introuvable.');
+  waitUntil(touchTracking(base44, code, history?.record || null).catch(() => {}));
   return fortniteMapToEntity(map);
 }
 
@@ -148,6 +171,15 @@ export default async function(req) {
     }
 
     if (action === 'getEntity') return await getEntity(req, base44, body);
+
+    if (action === 'snapshotActiveMaps') {
+      const secret = req.headers.get('x-cron-secret') || req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+      let user = null;
+      try { user = await base44.auth.me(); } catch { /* non authentifié */ }
+      const allowed = (secret && secret === process.env.CRON_SECRET) || user?.role === 'admin';
+      if (!allowed) return Response.json({ error: user ? 'Forbidden' : 'Unauthorized' }, { status: user ? 403 : 401 });
+      return Response.json(await snapshotActiveMaps(base44));
+    }
 
     if (action === 'getSitemapEntries') {
       const size = 5000;
