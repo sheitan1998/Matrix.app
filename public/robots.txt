@@ -10,13 +10,24 @@ Allow: /sitemap.xml$
 Allow: /sitemap-pages.xml$
 Allow: /sitemap-gaming.xml$
 Allow: /sitemap-dofus-pages.xml$
+Allow: /sitemap-dofus-pages-2.xml$
 Allow: /sitemap-dofus-items-1.xml$
 Allow: /sitemap-dofus-items-2.xml$
 Allow: /sitemap-dofus-items-3.xml$
 Allow: /sitemap-dofus-items-4.xml$
 Allow: /sitemap-dofus-items-5.xml$
+Allow: /sitemap-gta6.xml$
 Allow: /nexus-game$
 Allow: /nexus-game/
+
+# Routes publiques indexables (explicites : aucune règle Disallow ne doit les couvrir)
+Allow: /tuto-gaming/
+Allow: /dofus/
+Allow: /farming-simulator/
+Allow: /gta-6
+Allow: /jeu/
+Allow: /servers/
+Allow: /createur/
 
 # Espace administrateur et outils internes
 Disallow: /admin
@@ -50,6 +61,10 @@ Disallow: /auth/
 
 # Pages de résultats et de lecture générées dynamiquement
 Disallow: /search
+# Paramètres de recherche/filtre sans valeur SEO (les pages noindex restent, elles, explorables)
+Disallow: /*?q=
+Disallow: /*?search=
+Disallow: /*&search=
 
 # API et fonctions techniques : tout reste exclu, sauf les sitemaps publics.
 # Google retient la regle la plus precise, independamment de son ordre.
@@ -64,6 +79,7 @@ Allow: /functions/sitemapEntities
 Allow: /functions/sitemapEntities?*
 Allow: /functions/sitemapDofusItems
 Allow: /functions/sitemapDofusItems?page=*
+Allow: /functions/sitemapGta6
 
 # Robots des moteurs de recherche IA : accès aux pages publiques autorisé
 User-agent: GPTBot
@@ -108,5 +124,22 @@ Disallow: /oauth
 User-agent: Google-Extended
 Allow: /
 
-# Sitemap unique du site (index : pages fixes + annonces serveurs/créateurs)
+# Les pages noindex (thin content) ne sont PAS bloquées ici : Google doit pouvoir lire la balise noindex.
+# Sitemaps : index principal (pages fixes + Dofus + jeux + GTA VI + entités Fortnite/Rocket League/FS25)
 Sitemap: https://matrix-hub.app/sitemap.xml
+Sitemap: https://matrix-hub.app/sitemap-pages.xml
+Sitemap: https://matrix-hub.app/sitemap-gaming.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-pages.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-pages-2.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-items-1.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-items-2.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-items-3.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-items-4.xml
+Sitemap: https://matrix-hub.app/sitemap-dofus-items-5.xml
+Sitemap: https://matrix-hub.app/sitemap-gta6.xml
+Sitemap: https://matrix-hub.app/functions/sitemapGta6
+Sitemap: https://matrix-hub.app/functions/sitemapDynamic
+Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fs-mod&page=1
+Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-cosmetic&page=1
+Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=fortnite-map&page=1
+Sitemap: https://matrix-hub.app/functions/sitemapEntities?kind=rl-item&page=1
