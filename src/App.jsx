@@ -75,6 +75,7 @@ const CreatorGuideDetail = lazy(() => import('@/pages/prospecteurs/CreatorGuideD
 const ServerProfile = lazy(() => import('@/pages/prospecteurs/ServerProfile'));
 const CommunitySubscription = lazy(() => import('@/pages/community/CommunitySubscription'));
 const Wallet = lazy(() => import('@/pages/Wallet'));
+const CaseOpening = lazy(() => import('@/pages/CaseOpening'));
 const VideoStudio = lazy(() => import('@/pages/VideoStudio'));
 const Progression = lazy(() => import('@/pages/Progression'));
 const Notifications = lazy(() => import('@/pages/Notifications'));
@@ -321,6 +322,7 @@ const AuthenticatedApp = () => {
             <Route path="/market/:id" element={<ListingDetail />} />
             <Route path="/community/subscription" element={<CommunitySubscription />} />
             <Route path="/wallet" element={<Wallet />} />
+            <Route path="/case-opening" element={<CaseOpening />} />
             <Route path="/trix-store" element={<TrixStore />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/progression" element={<Progression />} />

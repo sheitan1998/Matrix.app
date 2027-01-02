@@ -4,22 +4,24 @@ import { base44 } from "@/api/base44Client";
 import { useProgression } from "@/context/ProgressionContext";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
-import { Zap, Coins, Award, ShoppingBag, Sparkles, Check, Trash2, AlertTriangle, X, Star, Rocket, Search, Clock } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Zap, Coins, Award, ShoppingBag, Sparkles, Check, Trash2, AlertTriangle, X, Star, Rocket, Search, Clock, Package } from "lucide-react";
 import { BADGES, RARITIES } from "@/lib/progressionData";
 import CosmeticPreview from "@/components/cosmetics/CosmeticPreview";
 import TrixIcon from "@/components/TrixIcon";
 import BoosterActivateModal from "@/components/profile/BoosterActivateModal";
+import CaseCard from "@/components/cases/CaseCard";
 
 const RARITY_COLORS = {
-  common: "#9ca3af", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b"
+  common: "#9ca3af", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b", mythic: "#f5153b"
 };
 
 const RARITY_GLOW = {
-  common: "rgba(156,163,175,0.15)", rare: "rgba(59,130,246,0.18)", epic: "rgba(168,85,247,0.2)", legendary: "rgba(245,158,11,0.22)"
+  common: "rgba(156,163,175,0.15)", rare: "rgba(59,130,246,0.18)", epic: "rgba(168,85,247,0.2)", legendary: "rgba(245,158,11,0.22)", mythic: "rgba(245,21,59,0.25)"
 };
 
 const CATEGORY_LABELS = {
+  case_item: "Récompense de caisse",
   badge: "Badges",
   avatar_animation: "Animations",
   profile_cover: "Couvertures",
@@ -45,7 +47,8 @@ const FILTER_TABS = [
 { key: "all", label: "Tout", icon: ShoppingBag },
 { key: "booster", label: "Boosters", icon: Rocket },
 { key: "cosmetic", label: "Cosmétiques", icon: Award },
-{ key: "badge", label: "Badges", icon: Sparkles }];
+{ key: "badge", label: "Badges", icon: Sparkles },
+{ key: "cases", label: "Caisses", icon: Package }];
 
 
 function formatRemaining(expiresAt) {
@@ -72,6 +75,20 @@ export default function InventoryPanel({ user }) {
   const { data: cosmetics = [] } = useQuery({
     queryKey: ["user-cosmetics", user?.email],
     queryFn: () => base44.entities.UserCosmetic.filter({ user_email: user.email }, "-created_date", 200),
+    enabled: !!user?.email
+  });
+
+  const navigate = useNavigate();
+  const { data: ownedCases = [] } = useQuery({
+    queryKey: ["user-cases", user?.email],
+    queryFn: async () => {
+      const [types, owned] = await Promise.all([
+        base44.entities.CaseType.list("sort_order", 200),
+        base44.entities.UserCase.filter({ user_email: user.email }, "-created_date", 500)
+      ]);
+      const counts = new Map(owned.map((o) => [o.case_id, o.count || 0]));
+      return types.filter((t) => t.is_active !== false).map((t) => ({ ...t, count: counts.get(t.id) || 0 }));
+    },
     enabled: !!user?.email
   });
 
@@ -244,7 +261,7 @@ export default function InventoryPanel({ user }) {
       <div className="flex items-center gap-2 flex-wrap">
         <div className="flex items-center gap-1 p-1 rounded-xl" style={{ background: "rgba(15,10,25,0.6)", border: "1px solid rgba(255,255,255,0.05)" }}>
           {FILTER_TABS.map((tab) => {
-            const count = tab.key === "all" ? allItems.length : allItems.filter((i) => i.type === tab.key).length;
+            const count = tab.key === "cases" ? ownedCases.reduce((s, c) => s + c.count, 0) : tab.key === "all" ? allItems.length : allItems.filter((i) => i.type === tab.key).length;
             return (
               <button key={tab.key} onClick={() => setFilter(tab.key)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition tap-sm"
@@ -265,7 +282,14 @@ export default function InventoryPanel({ user }) {
       </div>
 
       {/* Grid */}
-      {filteredItems.length > 0 ?
+      {filter === "cases" ?
+      <div className="mcase-grid">
+          {ownedCases.length === 0 && <p className="text-white/30 text-sm col-span-full">Vous ne possédez aucune caisse.</p>}
+          {ownedCases.map((c) =>
+        <CaseCard key={c.id} caseType={c} count={c.count} onSelect={() => navigate("/case-opening")} />
+        )}
+        </div> :
+      filteredItems.length > 0 ?
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
           {filteredItems.map((item) =>
         <InventoryCard

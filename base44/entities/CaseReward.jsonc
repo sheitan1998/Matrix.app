@@ -1,0 +1,31 @@
+{
+  "name": "CaseReward",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "description": "Nom de la récompense" },
+    "description": { "type": "string", "maxLength": 1000 },
+    "rarity": {
+      "type": "string",
+      "enum": ["common", "rare", "epic", "legendary", "mythic"],
+      "default": "common",
+      "description": "Rareté de la récompense ; elle entre dans le pool de toutes les caisses de rareté supérieure ou égale"
+    },
+    "image_url": { "type": "string" },
+    "reward_type": {
+      "type": "string",
+      "enum": ["item", "trix"],
+      "default": "item",
+      "description": "item = objet ajouté à l'inventaire ; trix = crédit de Trix"
+    },
+    "reward_value": { "type": "number", "default": 0, "description": "Montant de Trix si reward_type = trix" },
+    "weight": { "type": "number", "default": 1, "description": "Taux de drop relatif dans le pool (normalisé en %)" },
+    "is_active": { "type": "boolean", "default": true }
+  },
+  "required": ["name", "rarity"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {},
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

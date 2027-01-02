@@ -16,6 +16,7 @@ import SubscriptionPlansManager from "@/components/admin/SubscriptionPlansManage
 import GithubDownloadsDashboard from "@/components/admin/GithubDownloadsDashboard";
 import BroadcastPanel from "@/components/admin/BroadcastPanel";
 import CasinoManager from "@/components/admin/CasinoManager";
+import CaseManager from "@/components/admin/CaseManager";
 import TutoGamingManager from "@/components/admin/TutoGamingManager";
 import ContentModerationPanel from "@/components/admin/ContentModerationPanel";
 import StickerManager from "@/components/admin/StickerManager";
@@ -98,6 +99,7 @@ export default function AdminPanel() {
     { id: "tickets", label: "Support & Tickets", icon: Ticket, section: "Général" },
     { id: "users", label: "Utilisateurs", icon: Users },
     { id: "casino", label: "Gestion du Casino", icon: Dices, section: "Casino & Mini-jeux" },
+    { id: "cases", label: "Caisses & Récompenses", icon: Dices, section: "Casino & Mini-jeux" },
     { id: "tuto", label: "Tuto & Entraide Gaming", icon: Gamepad2, section: "Guides & Tutoriels" },
     { id: "shop", label: "Boutique", icon: ShoppingBag, section: "Système" },
     { id: "ownership", label: "Attributions", icon: Boxes },
@@ -200,6 +202,7 @@ export default function AdminPanel() {
         {tab === "tickets" && <AdminTicketList tickets={tickets} user={user} onRefresh={loadData} />}
         {tab === "users" && <AdminUserList users={users} onRefresh={loadData} />}
         {tab === "casino" && <CasinoManager />}
+        {tab === "cases" && <CaseManager />}
         {tab === "tuto" && <TutoGamingManager />}
         {tab === "pages" && <DynamicPageManager />}
         {tab === "home-carousel" && <HomeCarouselManager />}

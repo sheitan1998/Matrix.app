@@ -1,0 +1,28 @@
+{
+  "name": "CaseOpeningHistory",
+  "type": "object",
+  "properties": {
+    "user_email": { "type": "string" },
+    "case_id": { "type": "string" },
+    "case_name": { "type": "string" },
+    "case_rarity": { "type": "string" },
+    "reward_id": { "type": "string" },
+    "reward_name": { "type": "string" },
+    "reward_rarity": { "type": "string" },
+    "reward_type": { "type": "string" },
+    "reward_value": { "type": "number", "default": 0 },
+    "reward_image": { "type": "string" }
+  },
+  "required": ["user_email", "case_id", "reward_id"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.user_email": "{{user.email}}" },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
